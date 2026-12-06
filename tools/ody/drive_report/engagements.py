@@ -3,6 +3,7 @@
 import json, sys, numpy as np, collections
 
 FLAG_NAMES=['enable','noEntry','warning','userDisable','softDisable','immediateDisable','preEnable','permanent','ovLat','ovLong']
+MPH=2.23694
 
 def episodes_from_messages(ev, evt):
     # An episode starts at the first onroadEvents message that has the event and ends at the next message that doesn't.
@@ -59,6 +60,53 @@ def event_summary(D):
         lines.append(f"  {name:32s} first {start/60:5.2f}m  episodes {len(el)}  total {sum(durs):6.1f}s  longest {max(durs):6.1f}s {flags}")
     return lines
 
+def edge_times(D):
+    # Times where sd enabled, cc latActive or cc longActive changes value between consecutive rows.
+    out=set()
+    for key,idx in (('sd',2),('cc',2),('cc',3)):
+        rows=D.get(key,[])
+        for a,b in zip(rows,rows[1:]):
+            if a[idx]!=b[idx]: out.add(float(b[0]))
+    return sorted(out)
+
+def tx_block_episodes(D, edge_window=1.0, gap=0.5):
+    base={}; incs=[]; prev_t=None; k=0
+    for row in D.get('ps',[]):
+        t=row[0]
+        k=k+1 if t==prev_t else 0
+        prev_t=t
+        val=row[3]
+        if k in base and val>base[k]: incs.append((t,val-base[k]))
+        base[k]=val
+    incs.sort(key=lambda x:x[0])
+    eps=[]
+    for t,n in incs:
+        if eps and t-eps[-1]['end']<=gap:
+            eps[-1]['end']=t; eps[-1]['added']+=n
+        else: eps.append({'start':t,'end':t,'added':n})
+    cs=D.get('cs',[])
+    edges=edge_times(D)
+    for e in eps:
+        if cs: e['speed']=min(cs,key=lambda r:abs(r[0]-e['start']))[1]
+        else: e['speed']=None
+        e['edge_t']=None; e['dist']=None; e['edge']=False
+        for x in edges:
+            d=0.0 if e['start']<=x<=e['end'] else min(abs(x-e['start']),abs(x-e['end']))
+            if e['dist'] is None or d<e['dist']: e['edge_t']=x; e['dist']=d
+        if e['dist'] is not None: e['edge']=e['dist']<=edge_window
+    return eps
+
+def tx_block_summary(D):
+    if not D.get('ps',[]): return []
+    eps=tx_block_episodes(D)
+    lines=[]
+    for e in eps:
+        sp="speed   n/a" if e['speed'] is None else f"speed {e['speed']*MPH:5.1f} mph"
+        ne="none" if e['edge_t'] is None else f"{e['edge_t']/60:.2f}m ({e['dist']:.2f} s)"
+        lines.append(f"  t={e['start']/60:6.2f}m  +{e['added']} blocks  {sp}  nearest engage/disengage {ne}  {'edge' if e['edge'] else 'AWAY'}")
+    lines.append(f"  {len(eps)} episodes, {sum(1 for e in eps if not e['edge'])} away from edges")
+    return lines
+
 def main(path):
     D=json.load(open(path))
     MPH=2.23694
@@ -81,18 +129,21 @@ def main(path):
         t=st[i]
         if en[i]:
             prev=t
-            vs=at(t,T,v)*MPH; vcs=[at(t+d,T,vc)*MPH*(1/MPH)*0.621371 for d in (0.5,2.0)]
+            vs=at(t,T,v)*MPH
             # vCruise in km/h
             print(f"ENGAGE  t={t/60:5.2f}m speed {vs:5.1f} mph  setspeed@+0.5s {at(t+0.5,T,vc)*0.621371:5.1f} mph @+2s {at(t+2,T,vc)*0.621371:5.1f} mph")
         else:
             if prev is not None: eng_time+=t-prev
             near=[e for e in ev if abs(e[0]-t)<0.6 and (e[5] or e[6] or e[7] or e[3])]
             names=sorted(set(e[1] for e in near))
-            j=np.searchsorted(T,t)
-            win=slice(max(0,j-50),j+5)
+            win=(T>=t-1.0)&(T<=t+0.05)
             print(f"DISENG  t={t/60:5.2f}m speed {at(t,T,v)*MPH:5.1f} mph  brake={brkP[win].any()} gas={gasP[win].any()} events={names}")
     if en[-1] and prev is not None: eng_time+=st[-1]-prev
     print(f"engaged {eng_time/60:.1f} of {T[-1]/60:.1f} min ({eng_time/T[-1]*100:.0f}%)")
+    tx=tx_block_summary(D)
+    if tx:
+        print("\n== panda TX blocks ==")
+        for line in tx: print(line)
     print("\n== events (first time, episodes, total and longest s) ==")
     for line in event_summary(D): print(line)
     print("\n== errors ==")
