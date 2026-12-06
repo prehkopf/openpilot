@@ -18,7 +18,8 @@ def load_profile(path: str = PROFILE_PATH) -> dict | None:
 
 def apply_settings_profile(params, force: bool = False, path: str = PROFILE_PATH) -> list[str]:
   """Apply RehkopfPilot's baseline settings. Without force, only when this profile version hasn't been applied yet
-  (a reinstall wipes params, so it applies again). Keys this build doesn't have are skipped. Returns keys written."""
+  (a reinstall wipes params, so it applies again). Keys this build doesn't have are skipped.
+  Entries whose value type doesn't match the key are skipped with a warning. Returns keys written."""
   profile = load_profile(path)
   if not profile:
     return []
@@ -30,10 +31,11 @@ def apply_settings_profile(params, force: bool = False, path: str = PROFILE_PATH
   for key, value in profile.get("params", {}).items():
     if key not in known:
       continue
-    if isinstance(value, bool):
-      params.put_bool(key, value, block=True)
-    else:
-      params.put(key, value, block=True)
+    try:
+      params.put(key, value, block=True)  # put checks the value's type against the key's type (put_bool doesn't)
+    except (TypeError, ValueError):
+      cloudlog.warning(f"settings profile: skipped {key}, its value has the wrong type for this key")
+      continue
     written.append(key)
   params.put(APPLIED_KEY, version, block=True)
   cloudlog.warning(f"settings profile v{version} applied ({'forced' if force else 'new'}): {', '.join(written)}")
