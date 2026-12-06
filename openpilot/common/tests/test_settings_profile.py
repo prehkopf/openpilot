@@ -1,7 +1,7 @@
 """RehkopfPilot settings profile (settings_profile.json): baseline settings after a reinstall or a sunnylink restore."""
 import json
 
-from openpilot.common.params import Params
+from openpilot.common.params import Params, ParamKeyType
 from openpilot.common.prefix import OpenpilotPrefix
 from openpilot.common.settings_profile import APPLIED_KEY, PROFILE_PATH, apply_settings_profile, load_profile
 
@@ -20,6 +20,13 @@ def test_repo_profile_is_valid():
     known = {k.decode() if isinstance(k, bytes) else k for k in known}
   # every key in the shipped profile exists on this build (load-preset keys are the only allowed exception)
   assert set(profile["params"]) <= known
+  accepted = {ParamKeyType.BOOL: (bool,), ParamKeyType.INT: (int,), ParamKeyType.STRING: (str,), ParamKeyType.JSON: (dict, list)}
+  with OpenpilotPrefix():
+    p = Params()
+    for key, value in profile["params"].items():
+      t = p.get_type(key)
+      assert t in accepted, f"{key}: key type {t.name} isn't allowed in the profile"
+      assert type(value) in accepted[t], f"{key}: shipped {type(value).__name__} doesn't fit a {t.name} key"
 
 
 def test_applies_once_then_stays_out_of_the_way(tmp_path):
@@ -60,3 +67,15 @@ def test_unknown_keys_skipped_and_missing_file_ok(tmp_path):
     p = Params()
     assert apply_settings_profile(p, path=write_profile(tmp_path, {"NoSuchKeyOnThisBuild": 1, "Mads": True})) == ["Mads"]
     assert apply_settings_profile(p, force=True, path=str(tmp_path / "missing.json")) == []
+
+
+def test_mistyped_entries_are_skipped(tmp_path):
+  path = write_profile(tmp_path, {"Mads": 1, "LongitudinalPersonality": "x", "DisableUpdates": False})
+  with OpenpilotPrefix():
+    p = Params()
+    p.put_bool("Mads", False, block=True)
+    p.put("LongitudinalPersonality", 2, block=True)
+    p.put_bool("DisableUpdates", True, block=True)
+    assert apply_settings_profile(p, path=path) == ["DisableUpdates"]
+    assert not p.get_bool("Mads") and p.get("LongitudinalPersonality") == 2 and not p.get_bool("DisableUpdates")
+    assert p.get(APPLIED_KEY) == "1"
