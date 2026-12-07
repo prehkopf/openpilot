@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 
 import requests
 
+from openpilot.common.params import Params, ParamKeyFlag
 from openpilot.selfdrive.navigation.pmtiles import PMTiles
 from openpilot.selfdrive.navigation.tests.test_navigation import make_archive, road_tile, route_engine
 from openpilot.selfdrive.navigation.tiles import LocalTiles, open_tiles
@@ -83,6 +84,37 @@ class TestMapboxToken(unittest.TestCase):
       self.assertNotIn('34.05', line)
       self.assertNotIn('34.09', line)
     self.assertIsNone(engine.route)
+
+  def test_rejected_request_logs_only_the_status(self):
+    for status in (422, 401):
+      with self.subTest(status=status):
+        engine = route_engine(MagicMock(), MagicMock(), {'MapboxToken': TOKEN})
+        engine.last_position = (-84.68, 34.05)
+        logged = []
+        log = SimpleNamespace(**{name: (lambda *a, **kw: logged.append(repr((a, kw)))) for name in ('warning', 'exception', 'event', 'error')})
+        resp = MagicMock()
+        resp.status_code = status
+        resp.text = f'{{"code":"InvalidInput","message":"Coordinate -84.68,34.05;-84.60,34.09 invalid","token":"{TOKEN}"}}'
+        resp.raise_for_status.side_effect = requests.exceptions.HTTPError(
+          f"{status} Client Error for url: https://api.mapbox.com/directions/v5/mapbox/driving-traffic/-84.68,34.05;-84.60,34.09?access_token={TOKEN}",
+          response=resp)
+        with patch('openpilot.selfdrive.navigation.navd.cloudlog', log), \
+             patch('openpilot.selfdrive.navigation.navd.requests.get', return_value=resp):
+          engine.calculate_route((-84.60, 34.09))
+        self.assertTrue(logged)
+        for line in logged:
+          for secret in (TOKEN, '34.05', '34.09', '84.68', '84.60'):
+            self.assertNotIn(secret, line)
+        self.assertTrue(any(str(status) in line for line in logged))
+        self.assertIsNone(engine.route)
+
+
+class TestNavParamsNotLogged(unittest.TestCase):
+  def test_nav_keys_are_dont_log(self):
+    keys = set(Params().all_keys(ParamKeyFlag.DONT_LOG))
+    for key in (b"NavDestination", b"MapboxToken", b"NavFavorites"):
+      self.assertIn(key, keys)
+    self.assertIn(b"AccessToken", keys)  # sanity check
 
 
 class TestDestination(unittest.TestCase):
