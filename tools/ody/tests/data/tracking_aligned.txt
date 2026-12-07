@@ -1,0 +1,21 @@
+== steerFaultTemporary runs ==
+== cruiseState.enabled while OP disengaged runs (cruiseMismatch src) ==
+== context before brake disengages (last 6s) ==
+== gas override runs > 1s (while engaged) ==
+
+== long: engaged-long 30s; accel tracking err (aEgo@+0.5s - cmd): mean +0.10 rms 0.10
+   cmd -1..-0.3: n=    8s mean err +0.10
+   cmd -0.3..+0.3: n=   12s mean err +0.10
+   cmd +0.3..+1: n=    9s mean err +0.10
+   min cmd -0.50, min aEgo engaged -0.40, max aEgo +0.60
+   |jerk|>3 m/s3 frac 0.0%  >5: 0.00%
+== standstill episodes while engaged ==
+pitch range engaged +0.6..+0.6 deg
+
+== lateral (latActive, no steer override) ==
+  35-45 mph:    30s  |desLatAcc| p95 1.00  err rms 0.050  |cmd| p99 0.20 max 0.20  |can| max 1000  at>=2550 0.0%  >2560 0.00%  saturated 0.00%
+== steer override runs while engaged > 0.5s ==
+== saturated runs ==
+
+torque learner last: [0.0, True, 1.0, 0.1, 0.0, 100, 10]
+panda: rxInvalid max 0 txBlocked max 0 faults Counter({'none': 1}) safety Counter({('hondaBosch', 259): 1})
