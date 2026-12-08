@@ -83,6 +83,8 @@ This builds the base in `~/spbase`, records its outputs on comma's Honda test ro
 - brikowski's `longControlState` ordering fix in controlsd.
 - The Odyssey controller.
 
+`replay_ab.sh` ends with `replay_ab_verdict.py`, and its exit status is the verdict. It fails on a replay crash, a missing new or reference log, "Route did not have enough valid messages", or "Expected messages" for this build. It passes with value or message-count differences, which it lists by process and field with counts by message type; each one must still trace to a deliberate change. Stale logs and diff.txt are deleted before each run.
+
 ## 4. Replay on my own drives
 
 ```bash
