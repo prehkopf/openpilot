@@ -10,12 +10,12 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-import replay_ab_verdict as rv  # noqa: E402
+import replay_ab_verdict as rv
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 SEG = "a|b--0"
 CARD_SUBS = ["sendcan", "carState", "carParams", "carOutput", "radarTracks"]
-CARD_OK = {t: 10 for t in CARD_SUBS}
+CARD_OK = dict.fromkeys(CARD_SUBS, 10)
 
 
 def find_bash():
