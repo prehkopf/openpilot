@@ -1,6 +1,9 @@
 """RehkopfPilot onroad status pills: what each row says for a given state (pure logic, no window)."""
+import copy
+
 import pytest
 
+from openpilot.selfdrive.ui.sunnypilot.mici.onroad.pill_fit import fit_rows
 from openpilot.selfdrive.ui.sunnypilot.mici.onroad.status_pills import pill_rows, PillInputs
 
 
@@ -28,3 +31,42 @@ def texts(p: PillInputs):
 ])
 def test_pill_rows(p, want):
   assert texts(p) == want
+
+
+def fake(text):
+  return 16 * len(text) + 20
+
+
+GAP = 6
+
+
+def fitted_texts(rows_texts, max_width):
+  rows = [[(t, None) for t in row] for row in rows_texts]
+  return [[t for t, _ in row] for row in fit_rows(rows, max_width, fake, GAP)]
+
+
+@pytest.mark.parametrize("rows_texts, max_width, want", [
+  ([["LUGGAGE", "2.1s", "STOCK ACC"]], 251, [["STOCK ACC"], ["LUGGAGE", "2.1s"]]),
+  ([["LUGGAGE", "2.1s", "STOCK ACC"]], 452, [["LUGGAGE", "2.1s", "STOCK ACC"]]),
+  ([["STOP AHEAD", "DEC•EXP"]], 251, [["DEC•EXP"], ["STOP AHEAD"]]),
+  ([["STOP AHEAD", "DEC•EXP"]], 452, [["STOP AHEAD", "DEC•EXP"]]),
+  ([["COLLISION", "DEC•EXP"]], 251, [["DEC•EXP"], ["COLLISION"]]),
+  ([["COLLISION", "DEC•EXP"]], 452, [["COLLISION", "DEC•EXP"]]),
+  ([["LUGGAGE", "2.1s", "OP LONG"], ["STOP AHEAD", "DEC•EXP"]], 251, [["2.1s", "OP LONG"], ["LUGGAGE"], ["DEC•EXP"], ["STOP AHEAD"]]),
+  ([["CURVE", "EXP", "OP"]], 100, [["OP"], ["EXP"], ["CURVE"]]),
+  ([["LUGGAGE", "2.1s"]], 222, [["LUGGAGE", "2.1s"]]),
+  ([["LUGGAGE", "2.1s"]], 221, [["2.1s"], ["LUGGAGE"]]),
+])
+def test_fit_rows(rows_texts, max_width, want):
+  assert fitted_texts(rows_texts, max_width) == want
+
+
+def test_fit_rows_keeps_overwide_pill():
+  assert fitted_texts([["STOCK ACC"]], 100) == [["STOCK ACC"]]
+
+
+def test_fit_rows_does_not_mutate():
+  rows = [[("LUGGAGE", None), ("2.1s", None), ("OP LONG", None)], [("STOP AHEAD", None), ("DEC•EXP", None)]]
+  before = copy.deepcopy(rows)
+  fit_rows(rows, 251, fake, GAP)
+  assert rows == before

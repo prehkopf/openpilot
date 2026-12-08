@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import pyray as rl
 
 from openpilot.common.filter_simple import FirstOrderFilter
+from openpilot.selfdrive.ui.sunnypilot.mici.onroad.pill_fit import fit_rows
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.lib.application import gui_app, FontWeight
 from openpilot.system.ui.lib.text_measure import measure_text_cached
@@ -122,13 +123,17 @@ class StatusPills(Widget):
       return
     self.draw_rows(rect, self._current(), alpha)
 
+  def _pill_width(self, text: str) -> float:
+    return measure_text_cached(self._font, text, FONT_SIZE).x + 2 * PAD_X
+
   def draw_rows(self, rect: rl.Rectangle, rows: list[list[tuple[str, rl.Color]]], alpha: float = 1.0) -> None:
+    rows = fit_rows(rows, rect.width - 2 * MARGIN, self._pill_width, GAP)
     y = rect.y + MARGIN
     for row in rows:
       x = rect.x + rect.width - MARGIN
       for text, color in reversed(row):  # right-aligned: draw the rightmost pill first
         size = measure_text_cached(self._font, text, FONT_SIZE)
-        w = size.x + 2 * PAD_X
+        w = self._pill_width(text)
         x -= w
         pill = rl.Rectangle(x, y, w, PILL_H)
         rl.draw_rectangle_rounded(pill, 1.0, 10, rl.Color(0, 0, 0, int(150 * alpha)))
