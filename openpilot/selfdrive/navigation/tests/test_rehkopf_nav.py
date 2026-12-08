@@ -91,7 +91,8 @@ class TestMapboxToken(unittest.TestCase):
         engine = route_engine(MagicMock(), MagicMock(), {'MapboxToken': TOKEN})
         engine.last_position = (-84.68, 34.05)
         logged = []
-        record = lambda *a, _logged=logged, **kw: _logged.append(repr((a, kw)))
+        def record(*a, _logged=logged, **kw):
+          _logged.append(repr((a, kw)))
         log = SimpleNamespace(warning=record, exception=record, event=record, error=record)
         resp = MagicMock()
         resp.status_code = status
