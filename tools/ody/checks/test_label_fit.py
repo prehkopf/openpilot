@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script dir from sys.path
-from label_fit import check_label  # noqa: E402
+from label_fit import check_label
 
 
 def measure(t):
@@ -12,7 +12,7 @@ def measure(t):
 
 
 def check(lines, **kw):
-  args = dict(card_w=402, card_h=180, pad_x=40, pad_y=23, width_hint=322, line_height=0.81, top_aligned=False, icon_w=64, icon_h=64)
+  args = {"card_w": 402, "card_h": 180, "pad_x": 40, "pad_y": 23, "width_hint": 322, "line_height": 0.81, "top_aligned": False, "icon_w": 64, "icon_h": 64}
   args.update(kw)
   return check_label(lines, measure, **args)
 

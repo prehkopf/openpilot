@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "drive_report"))
-import engagements as eng  # noqa: E402
+import engagements as eng
 
 
 def make(n, changes, active):
@@ -132,9 +132,12 @@ class TestTxBlocks(unittest.TestCase):
 
   def test_reset_no_false_episode(self):
     def val(t):
-      if t < 20.0: return 0
-      if t < 40.0: return 5
-      if t < 50.0: return 0
+      if t < 20.0:
+        return 0
+      if t < 40.0:
+        return 5
+      if t < 50.0:
+        return 0
       return 2
     D = {"ps": [ps_row(t, val(t)) for t in grid(700)]}
     eps = eng.tx_block_episodes(D)
@@ -163,7 +166,9 @@ class TestTxBlocks(unittest.TestCase):
   def _full(self, extra_brake=None):
     def brake(t):
       return 18.0 <= t <= 18.4 or (extra_brake is not None and abs(t - extra_brake) < 1e-9)
-    on = lambda i: 50 <= i < 200
+    def on(i):
+      return 50 <= i < 200
+
     return {
       "cs": [cs_row(i / 20, brake=brake(i / 20)) for i in range(601)],
       "sd": [sd_row(i / 10, on(i)) for i in range(301)],

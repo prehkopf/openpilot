@@ -32,7 +32,7 @@ What it checks, and why:
 - **honda_car / honda_safety:** opendbc's Honda car tests (including `test_odyssey_port.py`) and panda safety tests.
 - **honda_car_parallel:** the same car tests split across workers. The Odyssey `get_params` sets class-level `CarControllerParams` values, so a test can pass serially only because an earlier test built Odyssey params in the same process. A downhill test did exactly that from Atlanta through Buckhead.
 - **replay:** card + controlsd + plannerd from this build on the newest recorded Odyssey segment with openpilot long (`--rlogs DIR`, default `Documents\openpilot\rlogs`). Fails on a crash, invalid messages, wrong fingerprint, missing safety config, empty sendcan or no controlsd/plannerd output.
-- **ody_tests:** tests for these tools (`tests/`), e.g. that `opendbc_test.sh` fails when opendbc's suite fails.
+- **ody_tests:** tests for these tools (`tests/`), e.g. that `opendbc_test.sh` fails when opendbc's suite fails, and that `tracking.py` lines up carState, carControl, carOutput and controlsState by time.
 - **pins (informational):** whether our tinygrad contains the pin comma master expects, and how msgq/rednose/panda compare.
 - **release_audit:** compares with the published branch (`checks/release_audit.py`). Fails if a params key changed type, and lists every reader of that key. Fails on any commit authored as `root` in openpilot or in the opendbc pin range. Warns about params keys added or removed.
 - **release bump (warning):** a push should carry the next codename in `BUILD_NAME` and today's date as the version.
@@ -82,6 +82,8 @@ This builds the base in `~/spbase`, records its outputs on comma's Honda test ro
 - MVL Honda tuning: ki 0 on Nidec, Bosch delay 0.25.
 - brikowski's `longControlState` ordering fix in controlsd.
 - The Odyssey controller.
+
+`replay_ab.sh` ends with `replay_ab_verdict.py`, and its exit status is the verdict. It fails on a replay crash, a missing new or reference log, "Route did not have enough valid messages", or "Expected messages" for this build. It passes with value or message-count differences, which it lists by process and field with counts by message type; each one must still trace to a deliberate change. Stale logs and diff.txt are deleted before each run.
 
 ## 4. Replay on my own drives
 
