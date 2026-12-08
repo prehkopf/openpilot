@@ -195,6 +195,18 @@ class TestLoggerd(OpenpilotTestCase):
       assert getattr(initData, initData_key) == v
       assert logged_params[param_key].decode() == v
 
+  def test_init_data_hides_nav_params(self):
+    params = Params()
+    params.put("MapboxToken", "pk.test-token", block=True)
+    params.put("NavFavorites", [{"name": "home", "latitude": 34.05, "longitude": -84.68}], block=True)
+    params.put("NavDestination", {"latitude": 34.09, "longitude": -84.60}, block=True)
+
+    lr = list(LogReader(str(self._gen_bootlog())))
+    logged = {e.key: e.value for e in lr[0].initData.params.entries}
+    for key in ("MapboxToken", "NavFavorites", "NavDestination"):
+      assert key in logged, key
+      assert logged[key] == b'', f"DONT_LOG param value was logged: {key}"
+
   def test_rotation(self):
     Params().put("RecordFront", True, block=True)
 

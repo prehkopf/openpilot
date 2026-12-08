@@ -164,10 +164,13 @@ size_t params_keys_by_flag(ParamsHandle *handle, uint32_t flag, ParamsBuffer *ou
   return translate_exceptions(size_t{0}, [&]() {
     auto filtered = handle->params.allKeys(static_cast<ParamKeyFlag>(flag));
     size_t count = std::min(filtered.size(), out_size);
+    // return_string() reuses one buffer, so every entry would alias the last key; keep them all alive instead
+    static thread_local std::vector<std::string> flag_keys;
+    flag_keys = std::move(filtered);
     for (size_t i = 0; i < count; i++) {
-      out[i] = return_string(filtered[i]);
+      out[i] = {flag_keys[i].data(), flag_keys[i].size()};
     }
-    return filtered.size();
+    return flag_keys.size();
   });
 }
 
