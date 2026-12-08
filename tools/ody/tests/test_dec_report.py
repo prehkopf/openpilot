@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "drive_report"))
-import dec_report  # noqa: E402
+import dec_report
 
 ROOT = Path(__file__).resolve().parents[3]
 DT = dec_report.DT

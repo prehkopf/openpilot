@@ -41,7 +41,7 @@ def check_labels(widget, name):
     width = item._title_width_hint()
     lines = wrap_text(font, item.text, size, width, spacing)
 
-    def measure(t):
+    def measure(t, font=font, size=size, spacing=spacing):
       if not t:
         return (0, size * FONT_SCALE)
       v = measure_text_cached(font, t, size, spacing)

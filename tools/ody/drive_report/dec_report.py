@@ -16,9 +16,21 @@ HIGH = ">55 mph"
 PEDAL_WINDOW = 3.0
 GAP = 0.2  # a time step larger than this between rows of one route ends an episode
 
-Row = typing.NamedTuple("Row", [("route", str), ("t", float), ("mph", float), ("gas", bool), ("brake", bool),
-                                ("long_active", bool), ("exp", bool), ("dec_enabled", bool), ("dec_active", bool),
-                                ("state", str), ("reason", str), ("source", str), ("a_target", float), ("lead", bool)])
+class Row(typing.NamedTuple):
+  route: str
+  t: float
+  mph: float
+  gas: bool
+  brake: bool
+  long_active: bool
+  exp: bool
+  dec_enabled: bool
+  dec_active: bool
+  state: str
+  reason: str
+  source: str
+  a_target: float
+  lead: bool
 
 
 def read_seg(fn, route):

@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "drive_report"))
-import uphill  # noqa: E402
+import uphill
 
 SCRIPT = Path(__file__).resolve().parents[1] / "drive_report" / "uphill.py"
 
@@ -21,7 +21,7 @@ def mk(req=lambda t: 0.1, aego=lambda t: -0.1, pitch_deg=1.8, v=20.0, hole=None,
   cc = [[t, True, True, True, float(req(t)), 0.0, 'pid', float(np.radians(pitch_deg))]
         for t in ts if not (hole and hole[0] < t < hole[1])]
   co = [[t, float(req(t)), 0.0, 0, 1500.0, 0.0] for t in ts]
-  return dict(cs=cs, cc=cc, co=co)
+  return {"cs": cs, "cc": cc, "co": co}
 
 
 def capture(rows):
@@ -52,7 +52,7 @@ class TestUphill(unittest.TestCase):
 
   def test_nothing_qualifies(self):
     self.assertEqual(uphill.rows_from_extract(mk(v=5.0)), [])
-    self.assertEqual(uphill.rows_from_extract(dict(cs=[], cc=[], co=[])), [])
+    self.assertEqual(uphill.rows_from_extract({"cs": [], "cc": [], "co": []}), [])
     self.assertEqual(capture([]).strip(), 'no steady samples')
 
   def test_cli_no_samples(self):
