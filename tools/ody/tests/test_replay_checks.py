@@ -1,5 +1,7 @@
 import pathlib
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -122,6 +124,43 @@ class TestWiring(unittest.TestCase):
     s = (ROOT / "tools/ody/prepush.sh").read_text()
     self.assertIn("--pick-newest-long", s)
     self.assertNotIn("tail -40", s)
+
+  def test_prepush_runs_ody_tests(self):
+    s = (ROOT / "tools/ody/prepush.sh").read_text()
+    self.assertIn("step ody_tests python -m pytest -q -p no:cacheprovider tools/ody/tests", s)
+
+
+def scan(files):
+  with tempfile.TemporaryDirectory() as tmp:
+    for rel, text in files.items():
+      p = pathlib.Path(tmp) / rel
+      p.parent.mkdir(parents=True, exist_ok=True)
+      p.write_text(text, encoding="utf-8")
+    r = subprocess.run([sys.executable, "-I", str(ROOT / "tools/ody/checks/importscan.py"), tmp], capture_output=True, text=True)
+  return r.returncode, r.stdout.replace("\\", "/")
+
+
+GOOD = {"openpilot/common/good.py": "X = 1\n", "tools/ody/ok.py": "from openpilot.common.good import X\n"}
+
+
+class TestImportScan(unittest.TestCase):
+  def test_tools_ody_scanned(self):
+    files = dict(GOOD)
+    files["openpilot/common/tests/test_skip.py"] = "from openpilot.common.missing import Y\n"
+    files["tools/ody/broken.py"] = "from openpilot.common.good import Z\n"
+    files["tools/ody/tests/test_gone.py"] = "import openpilot.gone\n"
+    code, out = scan(files)
+    self.assertEqual(code, 1)
+    self.assertIn("scanned 4 files", out)
+    self.assertIn("tools/ody/broken.py:  from openpilot.common.good import Z: name missing", out)
+    self.assertIn("tools/ody/tests/test_gone.py:  import openpilot.gone: module missing", out)
+    self.assertIn("2 problems", out)
+    self.assertNotIn("openpilot.common.missing", out)
+
+  def test_clean_tree_passes(self):
+    code, out = scan(GOOD)
+    self.assertEqual(code, 0)
+    self.assertIn("0 problems", out)
 
 
 if __name__ == "__main__":
