@@ -1,6 +1,7 @@
 # ruff: noqa
 """Static check: every `openpilot.*` / `opendbc.*` / `cereal` import resolves to a module, and every
-`from X import name` names something X defines (top-level def/class/assign/import, or a submodule)."""
+`from X import name` names something X defines (top-level def/class/assign/import, or a submodule).
+Scans openpilot/ (minus SKIP) and all of tools/ody/."""
 import ast, sys, pathlib
 ROOT = pathlib.Path(sys.argv[1])            # /root/odynext
 PKGS = {'openpilot': ROOT / 'openpilot', 'opendbc': ROOT / 'opendbc_repo' / 'opendbc'}
@@ -22,7 +23,7 @@ def names_in(p):
   if p in cache: return cache[p]
   out = set(); star = False
   if isinstance(p, pathlib.Path) and p.is_file():
-    try: tree = ast.parse(p.read_text())
+    try: tree = ast.parse(p.read_text(encoding='utf-8'))
     except Exception: cache[p] = (None, True); return cache[p]
     for n in tree.body:
       for node in ([n] + (n.body + n.orelse if isinstance(n, (ast.If, ast.Try)) else [])
@@ -41,9 +42,12 @@ def names_in(p):
   cache[p] = (out, star); return cache[p]
 
 bad = []
-files = [f for f in (ROOT / 'openpilot').rglob('*.py') if not any(s in str(f) for s in SKIP)]
+def skipped(f):
+  return any(s in '/' + f.relative_to(ROOT).as_posix() for s in SKIP)
+files = [f for f in (ROOT / 'openpilot').rglob('*.py') if not skipped(f)]
+files += sorted((ROOT / 'tools' / 'ody').rglob('*.py'))  # our own tools: scanned whole, SKIP is for openpilot/ only
 for f in files:
-  try: tree = ast.parse(f.read_text())
+  try: tree = ast.parse(f.read_text(encoding='utf-8'))
   except SyntaxError as e: bad.append((f, f'SYNTAX {e}')); continue
   for node in ast.walk(tree):
     if isinstance(node, ast.Import):
