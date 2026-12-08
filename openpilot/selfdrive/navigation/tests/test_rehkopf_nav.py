@@ -91,7 +91,8 @@ class TestMapboxToken(unittest.TestCase):
         engine = route_engine(MagicMock(), MagicMock(), {'MapboxToken': TOKEN})
         engine.last_position = (-84.68, 34.05)
         logged = []
-        log = SimpleNamespace(**{name: (lambda *a, **kw: logged.append(repr((a, kw)))) for name in ('warning', 'exception', 'event', 'error')})
+        record = lambda *a, _logged=logged, **kw: _logged.append(repr((a, kw)))
+        log = SimpleNamespace(warning=record, exception=record, event=record, error=record)
         resp = MagicMock()
         resp.status_code = status
         resp.text = f'{{"code":"InvalidInput","message":"Coordinate -84.68,34.05;-84.60,34.09 invalid","token":"{TOKEN}"}}'
