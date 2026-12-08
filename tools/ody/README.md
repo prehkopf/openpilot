@@ -34,7 +34,7 @@ What it checks, and why:
 - **replay:** card + controlsd + plannerd from this build on the newest recorded Odyssey segment with openpilot long (`--rlogs DIR`, default `Documents\openpilot\rlogs`). Fails on a crash, invalid messages, wrong fingerprint, missing safety config, empty sendcan or no controlsd/plannerd output.
 - **ody_tests:** tests for these tools (`tests/`), e.g. that `opendbc_test.sh` fails when opendbc's suite fails, and that `tracking.py` lines up carState, carControl, carOutput and controlsState by time.
 - **pins (informational):** whether our tinygrad contains the pin comma master expects, and how msgq/rednose/panda compare.
-- **release_audit:** compares with the published branch (`checks/release_audit.py`). Fails if a params key changed type, and lists every reader of that key. Fails on any commit authored as `root` in openpilot or in the opendbc pin range. Warns about params keys added or removed.
+- **release_audit:** compares with the published branch (`checks/release_audit.py`). Fails if a params key changed type, and lists every reader of that key. Fails if a key present on both sides lost `DONT_LOG` (its value would start going into logs, e.g. `AccessToken`, `SecOCKey`). Fails on any commit authored as `root` or with an empty email, in openpilot or in the opendbc pin range. Warns about params keys added or removed, other flag changes, and when the opendbc pin range isn't available locally. Tests: `tests/test_release_audit.py`.
 - **release bump (warning):** a push should carry the next codename in `BUILD_NAME` and today's date as the version.
 
 ## Setup (once)
