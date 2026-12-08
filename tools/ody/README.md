@@ -24,7 +24,7 @@ tools/ody/prepush.sh --full     # + opendbc's whole suite and the A/B replay
 What it checks, and why:
 
 - **models:** loads and runs the stock driving model and driver monitoring through their real entry points (`checks/model_e2e.py`). No unit test starts these processes. In October 2026 a tinygrad pin that didn't match comma's model code crashed driver monitoring on the device and blocked onboarding. With that pin put back, this check fails.
-- **imports / params / services:** static scans (`checks/`) for imports of modules or names that no longer exist, params keys that aren't registered, and SubMaster/PubMaster services cereal doesn't know. Upstream merges break all three silently.
+- **imports / params / services:** static scans (`checks/`) for imports of modules or names that no longer exist, params keys that aren't registered, and SubMaster/PubMaster services cereal doesn't know. Upstream merges break all three silently. `imports` also scans all of `tools/ody/`, so an upstream rename that breaks one of our tools fails here.
 - **pytest:** openpilot + sunnypilot unit and UI tests. Three locationd/calibrationd scenario tests are deselected because they assert comma's thresholds, which MVL widened on purpose for mount tolerance.
 - **locationd_gps:** sunnypilot's `test_params_gps` waits a fixed 5 s for a param, so it runs alone after the parallel step. Prepush first waits up to 60 s for the load average to drop, then retries with a pause. It passes 10/10 on a quiet machine but failed 3 back-to-back retries right after the parallel run.
 - **settings_ui:** builds the comma four settings home and every settings group offscreen and renders each onto one wide canvas (`checks/settings_render.py`, PNGs in the prepush log dir). It also opens and renders every page inside the software and system groups and the branch switcher (fork list and one fork's branches, with GitHub faked), and any crash fails the step. Unit tests never build these pages. It also measures every `BigButton` card label (font and size the button draws) against the card width and the icon, and fails with page, label and overflow in px.
@@ -82,6 +82,8 @@ This builds the base in `~/spbase`, records its outputs on comma's Honda test ro
 - MVL Honda tuning: ki 0 on Nidec, Bosch delay 0.25.
 - brikowski's `longControlState` ordering fix in controlsd.
 - The Odyssey controller.
+
+`replay_ab.sh` ends with `replay_ab_verdict.py`, and its exit status is the verdict. It fails on a replay crash, a missing new or reference log, "Route did not have enough valid messages", or "Expected messages" for this build. It passes with value or message-count differences, which it lists by process and field with counts by message type; each one must still trace to a deliberate change. Stale logs and diff.txt are deleted before each run.
 
 ## 4. Replay on my own drives
 

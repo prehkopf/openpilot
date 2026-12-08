@@ -140,7 +140,8 @@ class TestVCruiseHelper(OpenpilotTestCase):
 
   def test_initialize_v_cruise(self):
     """
-    Asserts allowed cruise speeds on enabling with SET.
+    Asserts the exact engage speed on SET: the current speed clipped to [V_CRUISE_INITIAL, V_CRUISE_MAX],
+    with Experimental mode and DEC on or off (brikowski/openpilot fix: no jump to V_CRUISE_INITIAL_EXPERIMENTAL_MODE).
     """
 
     for experimental_mode in (True, False):
@@ -150,5 +151,7 @@ class TestVCruiseHelper(OpenpilotTestCase):
           assert not self.v_cruise_helper.v_cruise_initialized
 
           self.enable(float(v_ego), experimental_mode, dynamic_experimental_control)
-          assert V_CRUISE_INITIAL <= self.v_cruise_helper.v_cruise_kph <= V_CRUISE_MAX
+          expected = int(np.clip(round(float(v_ego) * CV.MS_TO_KPH), V_CRUISE_INITIAL, V_CRUISE_MAX))
+          assert self.v_cruise_helper.v_cruise_kph == expected, (experimental_mode, dynamic_experimental_control, float(v_ego))
+          assert self.v_cruise_helper.v_cruise_cluster_kph == expected
           assert self.v_cruise_helper.v_cruise_initialized
