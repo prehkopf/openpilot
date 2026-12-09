@@ -142,6 +142,7 @@ python tools/ody/drive_report/uphill.py /tmp/r8.json [...]  # shortfall against 
 python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # time at the 2560 steering limit / opened to 3840, by speed band
 python tools/ody/drive_report/stop_launch_report.py ~/rlogs/<route> [...]  # Brake Hold, op-long stops and launches
 python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires and what is in front
+python tools/ody/drive_report/bookmarks.py ~/rlogs/<route> [...]            # every bookmark: segment, minute, speed, engaged/long, DEC, alert, 10 s before; lost wheel bookmarks
 python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph
 ```
 
@@ -153,6 +154,7 @@ What to look at after a drive:
 - **Disengage causes.** Brake disengages should be driver choice.
 - **Panda TX blocks.** They're benign when they happen only at engage and disengage edges.
 - **Event durations.** They come from `onroadEvents` message times (sent once a second or when the events change). Extracts made before this change show approximate durations, with a note.
+- **Bookmarks.** Each one marks a moment I wanted to look at; a lost wheel bookmark means a CANCEL double-tap was counted but no bookmark was saved.
 
 ## Updating from upstream
 
