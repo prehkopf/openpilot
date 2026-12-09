@@ -65,6 +65,8 @@ step locationd_gps bash -c "cd openpilot && for i in 1 2 3; do timeout 120 pytho
 #    settings pages are built only at UI start and drawn only when opened: build + render every one offscreen;
 #    also fails on card labels that don't fit (run into the icon or wrap past the card)
 step settings_ui python tools/ody/checks/settings_render.py "$LOG/settings"
+#    onroad status pills: every pill layout fits beside the navigation panel and the side panel (real font, offscreen)
+step pills_ui python tools/ody/checks/status_pills_fit.py
 step label_fit python -I "$CHECKS/test_label_fit.py"
 step honda_car env PYTHONPATH="$ROOT/opendbc_repo:$ROOT" python -m pytest -q -p no:cacheprovider opendbc_repo/opendbc/car/honda/tests
 #    same tests split across workers: the Odyssey get_params sets class-level CarControllerParams values, so a test
