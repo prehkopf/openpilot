@@ -17,7 +17,7 @@ A change goes onto the comma only after every layer below passes. Then it gets a
 ## 0. Pre-push checklist
 
 ```bash
-tools/ody/prepush.sh            # ~90 s: build, models on PC, scans, tests, Honda car + safety, own-drive replay, pins, release bump
+tools/ody/prepush.sh            # ~90 s: build, models on PC, scans, tests, Honda car + safety, own-drive replay, pins, pins pushed, release bump
 tools/ody/prepush.sh --full     # + opendbc's whole suite and the A/B replay
 ```
 
@@ -34,6 +34,7 @@ What it checks, and why:
 - **replay:** card + controlsd + plannerd from this build on the newest recorded Odyssey segment with openpilot long (`--rlogs DIR`, default `Documents\openpilot\rlogs`). Fails on a crash, invalid messages, wrong fingerprint, missing safety config, empty sendcan or no controlsd/plannerd output.
 - **ody_tests:** tests for these tools (`tests/`), e.g. that `opendbc_test.sh` fails when opendbc's suite fails, and that `tracking.py` lines up carState, carControl, carOutput and controlsState by time.
 - **pins (informational):** whether our tinygrad contains the pin comma master expects, and how msgq/rednose/panda compare.
+- **pins_pushed:** fetches every submodule pin (`git rev-parse HEAD:<path>`) with `--depth=1` from its `.gitmodules` URL into a throwaway repo (`checks/pins_pushed.py`). Fails when the remote doesn't have it ("push prehkopf/opendbc first"): a device update runs `git submodule update` against those URLs, so one unpushed opendbc commit breaks every update. Warns when a remote can't be reached, when the opendbc pin isn't on prehkopf/opendbc's branch named like `--target`, or when `.gitmodules`' `branch=` differs from `--target`.
 - **release_audit:** compares with the published branch (`checks/release_audit.py`). Fails if a params key changed type, and lists every reader of that key. Fails if a key present on both sides lost `DONT_LOG` (its value would start going into logs, e.g. `AccessToken`, `SecOCKey`). Fails on any commit authored as `root` or with an empty email, in openpilot or in the opendbc pin range. Warns about params keys added or removed, other flag changes, and when the opendbc pin range isn't available locally. Tests: `tests/test_release_audit.py`.
 - **release bump (warning):** a push should carry the next codename in `BUILD_NAME` and today's date as the version.
 
@@ -159,7 +160,7 @@ What to look at after a drive:
 1. Run `freshness.sh` to see what's new.
 2. Merge, in this order: sunnypilot sync, then MVL dev, then comma master, then brikowski's Odyssey commits.
 3. Run layers 1 through 4.
-4. Push code only: `GIT_LFS_SKIP_PUSH=1 git push origin <branch>`. In my clone this is the `git push-code` alias. Models come from sunnypilot's Hugging Face store, so they never need to go to GitHub.
+4. Push code only: `GIT_LFS_SKIP_PUSH=1 git push origin <branch>`. In my clone this is the `git push-code` alias. Models come from sunnypilot's Hugging Face store, so they never need to go to GitHub. If `opendbc_repo` has new commits, push them to `prehkopf/opendbc` first (`git -C opendbc_repo push origin HEAD:<branch>`). `pins_pushed` fails otherwise.
 
 ## Lessons learned
 
@@ -178,4 +179,5 @@ Add one line each time Q/A finds something new. Turn it into a prepush check whe
 - **Settings pages only exist once the UI builds them.** Unit tests didn't catch a crash on first render (a `ui_state` attribute that the UI main loop sets at startup). Covered by `settings_ui`. To review a layout, open the PNGs it writes; scrolled screenshots cut cards in half.
 - **Settings card labels fit about 9 characters per line next to the icon.** Longer first lines run into the icon; longer second lines get cut to "...". Check the `settings_ui` renders after renaming anything. Covered by `settings_ui` (a line counts as next to the icon when its vertical middle is at the icon's height).
 - **The `replay` step runs plannerd, but only checks that it works.** It checks for a crash, valid messages, output, and the `aTarget` comparison. Judging *behaviour* of a planner change (like Dahlonega's green-light launch), such as where the launch fires and what is in front, still needs `drive_report/launch_eval.py` over recorded drives.
+- **Push opendbc before openpilot.** Prepush tests the local opendbc_repo, but the device fetches the pin from GitHub; an unpushed pin makes every device update fail. Covered by pins_pushed.
 - **Check upstream fixes against your own drives before porting.** Dahlonega dropped two of three candidates that way (stops were already gentle; Brake Hold never turned on). `drive_report/stop_launch_report.py` does that check.
