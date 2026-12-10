@@ -2,8 +2,8 @@
 # usage: stop_launch_report.py <route prefix> [<route prefix> ...]
 #  - brake hold: when CarState.brakeHoldActive turns on, and whether openpilot long was active then
 #  - stops: openpilot-long stops to standstill: decel in the last 1.5 s, peak jerk, how long "stopping" ran
-#  - launches: openpilot-long launches from standstill: delay to move, accel in the first 3 s, and what comma's
-#    what the green-light launch (`launch_boost.py`) would have asked for from the recorded model plan
+#  - launches: openpilot-long launches from standstill: delay to move, accel in the first 3 s, and what
+#    the shipped green-light launch (launch_boost.GreenLightLaunch, fed every frame like the planner) asked for in the second before moving
 import glob
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -11,24 +11,28 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from openpilot.selfdrive.controls.lib.launch_boost import GreenLightLaunch
-from openpilot.tools.lib.logreader import LogReader
 
 ACTION_T = 0.55  # Odyssey actuator delay 0.5 s + one model step, as launch_eval.py
-NO_MODEL_ASK = -10.0  # below any real accel, so GreenLightLaunch reports its own ask
 
 
-def green_light_accel(model_v, model_a, v_ego, should_stop):
-  """What the green-light launch (launch_boost.GreenLightLaunch, the same code as the planner) asks for from this plan."""
+def green_light_accel(frames, action_t=ACTION_T):
+  """One GreenLightLaunch fed every frame in order, as the planner and launch_eval.py run it.
+  frames: (standstill, v_ego, is_e2e, a_e2e, should_stop, model_v, model_a) per frame. Returns [(ask, active), ...]."""
   launch = GreenLightLaunch()
-  ask = launch.update(True, v_ego, True, NO_MODEL_ASK, should_stop, model_v, model_a, ACTION_T)
-  return ask if launch.active else None
+  out = []
+  for standstill, v_ego, is_e2e, a_e2e, should_stop, model_v, model_a in frames:
+    ask = launch.update(standstill, v_ego, is_e2e, a_e2e, should_stop, model_v, model_a, action_t)
+    out.append((ask, launch.active))
+  return out
 
 
 def read_route_seg(fn):
+  from openpilot.tools.lib.logreader import LogReader  # lazy: the report's launch logic is testable without the log tooling
   rows, model = [], None
   cc = {"long": False, "lcs": "", "accel": 0.0}
   ss = {"enabled": False, "exp": False}
   plan_a = 0.0
+  e2e = False
   try:
     for m in LogReader(fn):
       w = m.which()
@@ -39,12 +43,16 @@ def read_route_seg(fn):
         ss = {"enabled": m.selfdriveState.enabled, "exp": m.selfdriveState.experimentalMode}
       elif w == "longitudinalPlan":
         plan_a = m.longitudinalPlan.aTarget
-      elif w == "modelV2" and len(m.modelV2.velocity.x) == 33:
-        model = (np.array(m.modelV2.velocity.x), np.array(m.modelV2.acceleration.x), bool(m.modelV2.action.shouldStop))
+      elif w == "longitudinalPlanSP":
+        dec = m.longitudinalPlanSP.dec
+        e2e = ss["exp"] and (not dec.active or str(dec.state) == "blended")
+      elif w == "modelV2":
+        md = m.modelV2
+        model = (list(md.velocity.x), list(md.acceleration.x), bool(md.action.shouldStop), float(md.action.desiredAcceleration))
       elif w == "carState":
         cs = m.carState
         rows.append((t, cs.vEgo, cs.aEgo, cs.standstill, bool(getattr(cs, "brakeHoldActive", False)), cs.brakePressed,
-                     cs.gasPressed, cc["long"], cc["lcs"], cc["accel"], plan_a, ss["exp"], model))
+                     cs.gasPressed, cc["long"], cc["lcs"], cc["accel"], plan_a, ss["exp"], model, e2e))
   except Exception as e:
     print(f"  ! {fn}: {type(e).__name__}: {e}"[:160])
   return rows
@@ -57,10 +65,12 @@ def analyze(prefix):
   if not rows:
     return [], [], []
   t0 = rows[0][0]
+  gl_out = green_light_accel([(r[3], r[1], r[13], r[12][3] if r[12] else 0.0, r[12][2] if r[12] else False,
+                               r[12][0] if r[12] else [], r[12][1] if r[12] else []) for r in rows])
   holds, stops, launches = [], [], []
   prev = rows[0]
   for i, r in enumerate(rows[1:], 1):
-    t, v, a, standstill, hold, brake, gas, long_on, lcs, acc, plan_a, exp, model = r
+    t, v, a, standstill, hold, brake, gas, long_on, lcs, acc, plan_a, exp, model, _e2e = r
     if hold and not prev[4]:
       holds.append((t - t0, long_on, brake, standstill))
     # stop: openpilot long reaches standstill
@@ -82,8 +92,7 @@ def analyze(prefix):
         gas_used = any(x[6] for x in win)
         # what green-light launch would have asked for in the second before moving
         before = [x for x in rows[max(0, i - 200):i] if t - x[0] <= 1.0 and x[12] is not None]
-        gl = [green_light_accel(x[12][0], x[12][1], x[1], x[12][2]) for x in before]
-        gl = [g for g in gl if g is not None]
+        gl = [gl_out[j][0] for j in range(max(0, i - 200), i) if t - rows[j][0] <= 1.0 and gl_out[j][1]]
         speeds_3s = win[-1][1]
         launches.append((t - t0, float(acc_a.mean()), float(cmd.mean()), float(cmd.max()), speeds_3s * 2.237, gas_used,
                          max(gl) if gl else None, float(np.mean([x[10] for x in before])) if before else None, exp))
