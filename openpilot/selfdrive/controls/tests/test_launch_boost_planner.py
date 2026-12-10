@@ -74,7 +74,6 @@ def build_sm(*, experimental_mode: bool, standstill: bool, v_ego: float, v_cruis
     radar.radarState.leadOne.aLeadK = 0.0
     radar.radarState.leadOne.aLeadTau = 1.5
     radar.radarState.leadOne.modelProb = 1.0
-    radar.radarState.leadOne.status = True
   services['radarState'] = radar.radarState.as_reader()
 
   car_state = messaging.new_message('carState')

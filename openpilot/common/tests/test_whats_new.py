@@ -105,6 +105,6 @@ def test_notes_sections_unique_and_ordered():
   sections = _notes_sections()
   dupes = sorted({s for s in sections if sections.count(s) > 1})
   assert len(sections) == len(set(sections)), f"RELEASE_NOTES.md has duplicate sections: {dupes}"
-  for a, b in zip(sections, sections[1:]):
+  for a, b in zip(sections, sections[1:], strict=False):
     assert a[0].upper() >= b[0].upper(), \
       f"'{b}' comes after '{a}' but its letter is later (codenames go A to Z, newest first)"
