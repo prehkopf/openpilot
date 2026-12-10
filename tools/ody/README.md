@@ -3,6 +3,8 @@
 Everything here runs on a PC (Ubuntu 24.04, or WSL2 on Windows). Nothing in this folder runs on the comma.
 A change goes onto the comma only after every layer below passes. Then it gets a few real drives, and those drives go through the drive report.
 
+Branches, how a change gets onto `ody-next`, the opendbc pin bump and CI traps: [RUNBOOK.md](RUNBOOK.md).
+
 | Layer | Script | What it proves |
 |---|---|---|
 | 0. **Pre-push checklist** | `prepush.sh [--full]` | Runs everything below that fits in a few minutes, plus the checks the layers miss. Required before every push to `ody-next` / `ody-test` |
