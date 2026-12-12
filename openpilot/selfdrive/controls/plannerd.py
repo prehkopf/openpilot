@@ -33,10 +33,12 @@ def main():
                            poll='modelV2', ignore_alive=ignore_services, ignore_avg_freq=ignore_services, ignore_valid=ignore_services)
 
   longitudinal_planner.firm_stops = params.get_bool("FirmStops")
+  longitudinal_planner.gentle_set_speed = params.get_bool("OdyGentleSetSpeed")
   while True:
     sm.update()
-    if sm.frame % 100 == 0:  # ~5 s at 20 Hz; FirmStops can be flipped between drives or mid-drive
+    if sm.frame % 100 == 0:  # ~5 s at 20 Hz; FirmStops and OdyGentleSetSpeed can be flipped between drives or mid-drive
       longitudinal_planner.firm_stops = params.get_bool("FirmStops")
+      longitudinal_planner.gentle_set_speed = params.get_bool("OdyGentleSetSpeed")
     longitudinal_planner.sla.update_buttons(sm['selfdriveStateSP'].buttonsReleaseToggle)
     if sm.updated['modelV2']:
       longitudinal_planner.update(sm)

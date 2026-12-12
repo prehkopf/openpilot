@@ -18,7 +18,7 @@ from openpilot.selfdrive.controls.lib.drive_helpers import CONTROL_N, get_accel_
 from openpilot.selfdrive.car.cruise import V_CRUISE_MAX, V_CRUISE_UNSET
 from openpilot.common.swaglog import cloudlog
 
-from openpilot.selfdrive.controls.lib.highway_following import LaneChangeGap, catchup_accel
+from openpilot.selfdrive.controls.lib.highway_following import CATCHUP_EXTRA_ACCEL, LaneChangeGap, catchup_accel
 from openpilot.selfdrive.controls.lib.longitudinal_mpc_lib.long_mpc import get_T_FOLLOW
 from openpilot.sunnypilot.selfdrive.controls.lib.longitudinal_planner import LongitudinalPlannerSP
 
@@ -34,15 +34,31 @@ MIN_ALLOW_THROTTLE_SPEED = 2.5
 _A_TOTAL_MAX_V = [1.7, 3.2]
 _A_TOTAL_MAX_BP = [20., 40.]
 
+# RehkopfPilot (RP-70): gentle set-speed taps (param OdyGentleSetSpeed, default off = the planner as before).
+# A few mph of set-speed tap at 41 mph asked for the full 0.98 m/s^2 ceiling and the van kicked down (1.22 actual).
+GENTLE_ACCEL = 0.55  # m/s^2: cruise ceiling while the set speed is at most 5 mph above vEgo
+GENTLE_GAP_BP = [5. * CV.MPH_TO_MS, 10. * CV.MPH_TO_MS]  # set speed minus vEgo: full cap to 5 mph, normal ceiling from 10 mph
+
 def get_max_accel(v_ego):
   return np.interp(v_ego, A_CRUISE_MAX_BP, A_CRUISE_MAX_VALS)
+
+def get_gentle_max_accel(v_cruise, v_ego, max_accel, catchup_frac):
+  """Cruise ceiling for a small set-speed step: GENTLE_ACCEL up to a 5 mph gap, blending back to max_accel by 10 mph.
+  Never above max_accel. A lead the catch-up is closing on (catchup_frac 0..1) fades the cap out, to today's ceiling."""
+  catchup_frac = min(1.0, max(0.0, catchup_frac))
+  if v_cruise - v_ego >= GENTLE_GAP_BP[1] or catchup_frac >= 1.0:
+    return max_accel  # exactly today's ceiling (no interpolation round-off)
+  gentle = np.interp(v_cruise - v_ego, GENTLE_GAP_BP, [min(GENTLE_ACCEL, max_accel), max_accel])
+  return float(min(max_accel, gentle + catchup_frac * (max_accel - gentle)))
 
 def get_coast_accel(pitch):
   return np.sin(pitch) * -5.65 - 0.3  # fitted from data using xx/projects/allow_throttle/compute_coast_accel.py
 
 def get_cruise_accel(e2e, v_cruise, v_ego, a_cruise_prev, angle_steers, CP, dt, accel_coast, allow_throttle, a_target_prev,
-                     extra_accel=0.0):
+                     extra_accel=0.0, gentle_set_speed=False):
   max_accel = ACCEL_MAX if e2e else get_max_accel(v_ego) + extra_accel
+  if gentle_set_speed and not e2e:
+    max_accel = get_gentle_max_accel(v_cruise, v_ego, max_accel, extra_accel / CATCHUP_EXTRA_ACCEL)
 
   if not e2e:
     a_total_max = np.interp(v_ego, _A_TOTAL_MAX_BP, _A_TOTAL_MAX_V)
@@ -76,6 +92,7 @@ class LongitudinalPlanner(LongitudinalPlannerSP):
     self.green_light_launch = GreenLightLaunch()
     self.firm_stop = FirmStop(dt)
     self.firm_stops = False  # param FirmStops, set by plannerd; off = the planner as before
+    self.gentle_set_speed = False  # param OdyGentleSetSpeed, set by plannerd; off = the planner as before
 
     self.v_desired_filter = FirstOrderFilter(init_v, 2.0, self.dt)
     self.a_cruise = init_a
@@ -162,7 +179,7 @@ class LongitudinalPlanner(LongitudinalPlannerSP):
     self.a_cruise = get_cruise_accel(is_e2e, v_cruise, v_ego,
                                      self.a_cruise, steer_angle_without_offset, self.CP, self.dt,
                                      accel_coast, self.allow_throttle, self.output_a_target,
-                                     catchup_accel(v_ego, v_cruise, t_follow, lead))
+                                     catchup_accel(v_ego, v_cruise, t_follow, lead), self.gentle_set_speed)
     cruise_should_stop = should_stop(v_ego, self.a_cruise)
 
     output_a_target_e2e = self.green_light_launch.update(sm['carState'].standstill, v_ego, is_e2e, output_a_target_e2e,

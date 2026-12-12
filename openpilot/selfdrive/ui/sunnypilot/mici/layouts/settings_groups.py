@@ -78,6 +78,11 @@ class DrivingGroup(GroupLayout):
                                                    "Finishes a stop for a light or sign where the model planned it,\n" +
                                                    "instead of creeping the last few feet. Up to 1.0 m/s² firmer\n" +
                                                    "than the model, below 9 mph only.")
+    self._gentle = BigParamControl("gentle set speed", "OdyGentleSetSpeed",
+                                   description="New, off by default. A set speed up to 5 mph above\n" +
+                                               "your speed speeds up gently (0.55 m/s² at most),\n" +
+                                               "back to normal by 10 mph. Braking and following\n" +
+                                               "are unchanged; experimental mode's model is too.")
     self._rdm_off = BigParamControl("van: road departure off", "OdysseyRdmOff",
                                     description="Odyssey with RehkopfPilot gas and brakes. New in Jasper, off by default.\n" +
                                                 "Tells the van its road departure mitigation is off\n" +
@@ -98,7 +103,7 @@ class DrivingGroup(GroupLayout):
                                    description="Enable to use RehkopfPilot driver assistance.\n" +
                                                "Disable to use your car's stock driver assistance.")
     # most-changed first: load and destination change with every trip, MADS and enable only with the car off
-    super().__init__([self._load, self._destination, self._personality, self._dec, self._lane_change, self._pass_hints,
+    super().__init__([self._load, self._destination, self._personality, self._gentle, self._dec, self._lane_change, self._pass_hints,
                       self._experimental, self._firm_stops, self._rdm_off, self._learner, self._mads, self._enable])
 
     self._mads.set_enabled(lambda: not ui_state.started)
@@ -118,7 +123,8 @@ class DrivingGroup(GroupLayout):
     super()._refresh()
     if ui_state.CP is not None:
       has_long = ui_state.has_longitudinal_control
-      for item in (self._experimental, self._dec, self._firm_stops, self._rdm_off, self._learner, self._personality):
+      for item in (self._experimental, self._dec, self._firm_stops, self._rdm_off, self._learner, self._personality,
+                   self._gentle):
         item.set_visible(has_long)
       if not has_long:
         for item, key in ((self._experimental, "ExperimentalMode"), (self._dec, "DynamicExperimentalControl")):
