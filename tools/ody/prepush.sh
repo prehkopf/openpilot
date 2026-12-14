@@ -2,7 +2,7 @@
 # Pre-push checklist for RehkopfPilot releases. Run from a PC build of this fork (WSL / Ubuntu 24.04).
 # usage: tools/ody/prepush.sh [--full] [--target ody-next|ody-test] [--rlogs DIR]
 #   default (~4 min): build, models on PC, code scans, unit/UI tests, Honda car + safety tests,
-#                     replay of a recorded Odyssey segment, submodule pins, release bump
+#                     replay of a recorded Odyssey segment, submodule pins, pins pushed, release bump
 #   --full          : also opendbc's whole suite on the pinned opendbc commit (tools/ody/opendbc_test.sh) and the A/B replay
 # Exits non-zero if any required check fails. Warnings never fail the run.
 set -uo pipefail
@@ -84,6 +84,10 @@ if [ -n "$SEG" ]; then step replay python tools/ody/replay_segments.py "$SEG"; e
 # 6. submodule pins: does our tinygrad contain the pin comma's current master expects? (informational)
 python "$CHECKS/pin_check.py" > "$LOG/pins.log" 2>&1; sed 's/^/        /' "$LOG/pins.log"
 grep -q "^WARN" "$LOG/pins.log" && warn "submodule pins: see above"
+
+# 6b. every submodule pin must be on its .gitmodules remote (a device update fetches from there)
+step pins_pushed python -I "$CHECKS/pins_pushed.py" "$ROOT" --target "$TARGET"
+while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/pins_pushed.log" | sed 's/^WARN //')
 
 # 7. release audit vs the published branch: params keys whose type changed (and their readers), commits with
 #    no real author identity in openpilot or in the opendbc pin range
