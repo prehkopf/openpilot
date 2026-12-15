@@ -21,6 +21,7 @@ import math
 import os
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 CI_ROUTE = "98395b7c5b27882e/0000002b--2686b5a2d0/1"
@@ -30,7 +31,7 @@ CAMERAS = {
   "narrowRoadCameraState": "narrowRoadEncodeIdx",
   "wideRoadCameraState": "wideRoadEncodeIdx",
 }
-LAYOUT_VERSION = 1
+LAYOUT_VERSION = 2
 LEAD_FIELDS = ("x", "y", "v", "a")
 
 
@@ -41,6 +42,15 @@ def file_digest(path):
 
 def git_output(checkout, *args):
   return subprocess.check_output(["git", "-C", str(checkout), *args], text=True).strip()
+
+
+def read_recording(path, log_reader):
+  with warnings.catch_warnings():
+    warnings.filterwarnings("error", message="^Corrupted events detected$", category=RuntimeWarning)
+    try:
+      return list(log_reader(str(path), only_union_types=True))
+    except RuntimeWarning as exc:
+      raise ValueError(f"recording contains corrupt events: {path}") from exc
 
 
 class HashedFrames:
@@ -214,6 +224,9 @@ def run_model(args):
   sys.path.insert(0, str(checkout))
   os.environ["PYTHONPATH"] = str(checkout)
   from openpilot.common.hardware import PC
+  from openpilot.common.params import Params
+  from openpilot.cereal import messaging
+  from opendbc.car.structs import car
   if not PC:
     raise ValueError("this benchmark runs only in a built PC checkout")
   replay = importlib.import_module("openpilot.selfdrive.test.process_replay.process_replay")
@@ -222,13 +235,30 @@ def run_model(args):
   from openpilot.tools.lib.framereader import FrameReader
   from openpilot.tools.lib.logreader import LogReader, save_log
 
-  events = list(LogReader(str(paths[0]), only_union_types=True))
+  events = read_recording(paths[0], LogReader)
   subset, originals = prepare_replay(events, args.frames)
   camera_inputs = {camera: HashedFrames(FrameReader(str(path), pix_fmt="nv12", hwaccel="none"))
                    for camera, path in zip(CAMERAS, paths[1:], strict=True)}
   fingerprint = next(event.carParams.carFingerprint for event in subset if event.which() == "carParams")
-  replayed = replay.replay_process(replay.get_process_config("modeld"), subset,
+  config = replay.get_process_config("modeld")
+  initialize = config.init_callback
+  effective_car = {}
+
+  def record_model_car_params(*callback_args):
+    initialize(*callback_args)
+    payload = Params().get("CarParams")
+    if not payload:
+      raise ValueError("model replay did not initialize CarParams")
+    effective = messaging.log_from_bytes(payload, car.CarParams)
+    if effective.carFingerprint != fingerprint:
+      raise ValueError("effective model car fingerprint differs from the recording")
+    effective_car["longitudinal_actuator_delay_s"] = finite(effective.longitudinalActuatorDelay)
+
+  config.init_callback = record_model_car_params
+  replayed = replay.replay_process(config, subset,
                                    frs=camera_inputs, fingerprint=fingerprint, disable_progress=True)
+  if not effective_car:
+    raise ValueError("model replay did not report its effective car parameters")
   model_frames = collect_model_frames(replayed, originals)
   rows = [model_observation(key, event) for key, event in model_frames.items()]
   evidence = {key: reader.evidence() for key, reader in camera_inputs.items()}
@@ -239,7 +269,7 @@ def run_model(args):
   status, overlay, reason = planner_overlay(events, model_frames)
 
   manifest = {
-    "format": LAYOUT_VERSION, "model_revision": revision, "car_fingerprint": fingerprint,
+    "format": LAYOUT_VERSION, "model_revision": revision, "car_fingerprint": fingerprint, "effective_car": effective_car,
     "rlog_sha256": hashes[INPUT_FILES[0]], "input_sha256": hashes, "requested_frames_per_camera": args.frames,
     "decoded_frames": evidence, "frames": rows, "overlay_status": status, "overlay_reason": reason, "overlay_sha256": None,
   }
@@ -255,7 +285,8 @@ def run_model(args):
 
 
 def compare_manifests(left, right):
-  for key in ("format", "rlog_sha256", "input_sha256", "requested_frames_per_camera", "car_fingerprint", "decoded_frames"):
+  for key in ("format", "rlog_sha256", "input_sha256", "requested_frames_per_camera", "car_fingerprint",
+              "effective_car", "decoded_frames"):
     if left[key] != right[key]:
       raise ValueError(f"model replays differ in {key}")
   if left["format"] != LAYOUT_VERSION:

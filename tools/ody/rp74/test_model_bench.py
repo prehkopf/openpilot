@@ -3,6 +3,7 @@ import io
 import json
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -59,7 +60,8 @@ def manifest(acceleration):
   key = (456, 863, 100)
   row = bench.model_observation(key, model_event(*key, acceleration=acceleration))
   return {"format": bench.LAYOUT_VERSION, "model_revision": "test", "rlog_sha256": "aaa", "input_sha256": {"rlog.zst": "aaa"},
-          "requested_frames_per_camera": 2, "car_fingerprint": "mock", "decoded_frames": {"road": {"0": "a"}}, "frames": [row]}
+          "requested_frames_per_camera": 2, "car_fingerprint": "mock", "effective_car": {"longitudinal_actuator_delay_s": 0.5},
+          "decoded_frames": {"road": {"0": "a"}}, "frames": [row]}
 
 
 class TestModelBench(unittest.TestCase):
@@ -80,6 +82,14 @@ class TestModelBench(unittest.TestCase):
             patch.object(bench, "git_output", side_effect=[str(checkout), revision, "", "+abc opendbc_repo"])):
         with self.assertRaisesRegex(ValueError, "pinned revisions"):
           bench.run_model(args)
+
+  def test_reject_corrupt_recording_instead_of_comparing_its_prefix(self):
+    def corrupt_reader(_path, **_kwargs):
+      yield Event(service="deviceState")
+      warnings.warn("Corrupted events detected", RuntimeWarning, stacklevel=1)
+
+    with self.assertRaisesRegex(ValueError, "corrupt events"):
+      bench.read_recording(Path("rlog.zst"), corrupt_reader)
 
   def test_camera_window_maps_encoded_indices_to_original_route_ids(self):
     events = mock_input()
@@ -128,6 +138,10 @@ class TestModelBench(unittest.TestCase):
     with self.assertRaisesRegex(ValueError, "differ in decoded_frames"):
       bench.compare_manifests(left, right)
     right["decoded_frames"] = left["decoded_frames"]
+    right["effective_car"] = {"longitudinal_actuator_delay_s": 0.25}
+    with self.assertRaisesRegex(ValueError, "differ in effective_car"):
+      bench.compare_manifests(left, right)
+    right["effective_car"] = left["effective_car"]
     right["frames"][0]["identity"] = [456, 863, 101]
     with self.assertRaisesRegex(ValueError, "frame identities"):
       bench.compare_manifests(left, right)
