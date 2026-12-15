@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import warnings
 
 
 COMMON_TOPICS = ("modelV2", "carControl", "carState", "controlsState", "vehicleParameters", "radarState", "selfdriveState")
@@ -27,6 +28,17 @@ SCHEMA = "rp74-plannerd-v1"
 
 def sha256(data):
   return hashlib.sha256(data).hexdigest()
+
+
+def decode_log(data, read_log, label):
+  if not data:
+    raise ValueError(f"{label} is empty")
+  with warnings.catch_warnings():
+    warnings.filterwarnings("error", message=r"^Corrupted events detected$", category=RuntimeWarning)
+    try:
+      return list(read_log(data))
+    except RuntimeWarning as exc:
+      raise ValueError(f"{label} contains corrupted events") from exc
 
 
 def checkout_revision():
@@ -147,7 +159,8 @@ def load_overlay(events, path, rlog_hash, read_log):
     raise ValueError("overlay provenance or full recording coverage could not be verified")
   if not re.fullmatch(r"[0-9a-f]{40}", revision):
     raise ValueError("overlay model revision is invalid")
-  return apply_overlay(events, list(read_log(data))), {"sha256": overlay_hash, "model_revision": revision}
+  overlay = decode_log(data, read_log, "model overlay")
+  return apply_overlay(events, overlay), {"sha256": overlay_hash, "model_revision": revision}
 
 
 def samples_for(events, replayed):
@@ -181,10 +194,8 @@ def run_capture(args):
 
   revision = checkout_revision()
   data = args.rlog.read_bytes()
-  if not data:
-    raise ValueError("input recording is empty")
   rlog_hash = sha256(data)
-  events = list(LogReader.from_bytes(data))
+  events = decode_log(data, LogReader.from_bytes, "input recording")
   fingerprint = require_inputs(events)
   config = get_process_config("plannerd")
   params = {"AlphaLongitudinalEnabled": True}

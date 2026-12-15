@@ -5,9 +5,10 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import warnings
 
-from planner_bench import (apply_overlay, checked_revision, compare_reports, fork_input_coverage, fork_replay_params, load_overlay,
-                           require_inputs, samples_for, SCHEMA, sha256)
+from planner_bench import (apply_overlay, checked_revision, compare_reports, decode_log, fork_input_coverage, fork_replay_params,
+                           load_overlay, require_inputs, samples_for, SCHEMA, sha256)
 from scenarios import run_cases, SCENARIOS, summarize
 
 
@@ -32,6 +33,22 @@ def fake_report(samples):
 
 
 class PlannerBenchTests(unittest.TestCase):
+  def test_corrupt_log_prefix_is_rejected_for_input_and_overlay(self):
+    events = [model(10)]
+
+    def corrupted_reader(_):
+      yield from events
+      warnings.warn("Corrupted events detected", RuntimeWarning, stacklevel=1)
+
+    with self.assertRaisesRegex(ValueError, "input recording contains corrupted events"):
+      decode_log(b"prefix then invalid event", corrupted_reader, "input recording")
+    manifest = {"rlog_sha256": "reference", "overlay_sha256": sha256(b"events"), "model_revision": "a" * 40,
+                "overlay_status": "complete"}
+    path = SimpleNamespace(read_bytes=lambda: b"events",
+                           with_name=lambda _: SimpleNamespace(read_text=lambda **kw: json.dumps(manifest)))
+    with self.assertRaisesRegex(ValueError, "model overlay contains corrupted events"):
+      load_overlay(events, path, "reference", corrupted_reader)
+
   def test_revision_rejects_wrong_venv_and_dirty_git(self):
     checkout = Path.cwd().resolve()
     with patch("planner_bench.subprocess.check_output") as git:
