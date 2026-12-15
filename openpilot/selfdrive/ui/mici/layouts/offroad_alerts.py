@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import pyray as rl
+import math
 import re
 import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import IntEnum
 from openpilot.common.params import Params
 from openpilot.common.realtime import drop_realtime
 from openpilot.selfdrive.selfdrived.alertmanager import OFFROAD_ALERTS
@@ -20,12 +20,6 @@ from openpilot.system.ui.lib.multilang import tr
 REFRESH_INTERVAL = 5.0  # seconds
 
 
-class AlertSize(IntEnum):
-  SMALL = 0
-  MEDIUM = 1
-  BIG = 2
-
-
 @dataclass
 class AlertData:
   key: str
@@ -37,28 +31,22 @@ class AlertData:
 
 class AlertItem(Widget):
   # TODO: click should always go somewhere: home or specific settings pane
-  """Individual alert item widget with background image and text."""
+  """Individual alert card sized to accommodate its full message."""
   ALERT_WIDTH = 520
-  ALERT_HEIGHT_SMALL = 212
-  ALERT_HEIGHT_MED = 240
-  ALERT_HEIGHT_BIG = 324
+  MIN_HEIGHT = 212
+  CARD_RADIUS = 42
   ALERT_PADDING = 28
   ICON_SIZE = 64
   ICON_MARGIN = 12
+  TEXT_WIDTH = ALERT_WIDTH - 2 * ALERT_PADDING - ICON_SIZE - ICON_MARGIN
+  CARD_COLOR = rl.Color(31, 32, 37, 255)
+  PRESSED_COLOR = rl.Color(57, 59, 66, 255)
   TEXT_COLOR = rl.Color(255, 255, 255, int(255 * 0.9))
   TITLE_BODY_SPACING = 24
 
   def __init__(self, alert_data: AlertData):
     super().__init__()
     self.alert_data = alert_data
-
-    # Load background textures
-    self._bg_small = gui_app.texture("icons_mici/offroad_alerts/small_alert.png", self.ALERT_WIDTH, self.ALERT_HEIGHT_SMALL)
-    self._bg_small_pressed = gui_app.texture("icons_mici/offroad_alerts/small_alert_pressed.png", self.ALERT_WIDTH, self.ALERT_HEIGHT_SMALL)
-    self._bg_medium = gui_app.texture("icons_mici/offroad_alerts/medium_alert.png", self.ALERT_WIDTH, self.ALERT_HEIGHT_MED)
-    self._bg_medium_pressed = gui_app.texture("icons_mici/offroad_alerts/medium_alert_pressed.png", self.ALERT_WIDTH, self.ALERT_HEIGHT_MED)
-    self._bg_big = gui_app.texture("icons_mici/offroad_alerts/big_alert.png", self.ALERT_WIDTH, self.ALERT_HEIGHT_BIG)
-    self._bg_big_pressed = gui_app.texture("icons_mici/offroad_alerts/big_alert_pressed.png", self.ALERT_WIDTH, self.ALERT_HEIGHT_BIG)
 
     # Load alert icons
     self._icon_orange = gui_app.texture("icons_mici/offroad_alerts/orange_warning.png", self.ICON_SIZE, self.ICON_SIZE)
@@ -81,11 +69,13 @@ class AlertItem(Widget):
 
     self._body_label = UnifiedLabel(text="", font_size=28, font_weight=FontWeight.ROMAN, text_color=self.TEXT_COLOR,
                                     alignment=TextAlignment.LEFT,
-                                    alignment_vertical=TextAlignmentVertical.BOTTOM, line_height=0.95)
+                                    alignment_vertical=TextAlignmentVertical.TOP, line_height=0.95)
 
     self._title_text = ""
     self._body_text = ""
-    self._alert_size = AlertSize.SMALL
+    self._title_height = 0.0
+    self._body_height = 0.0
+    self._text_spacing = 0
 
     self._update_content()
 
@@ -117,33 +107,14 @@ class AlertItem(Widget):
     # Split text into title and body
     self._title_text, self._body_text = self._split_text(self.alert_data.text)
 
-    # Calculate text width (alert width minus padding and icon space on right)
-    title_width = self.ALERT_WIDTH - (self.ALERT_PADDING * 2) - self.ICON_SIZE - self.ICON_MARGIN
-    body_width = self.ALERT_WIDTH - (self.ALERT_PADDING * 2)
-
-    # Update labels
     self._title_label.set_text(self._title_text)
     self._body_label.set_text(self._body_text)
 
-    # Calculate content height
-    title_height = self._title_label.get_content_height(title_width) if self._title_text else 0
-    body_height = self._body_label.get_content_height(body_width) if self._body_text else 0
-    spacing = self.TITLE_BODY_SPACING if (self._title_text and self._body_text) else 0
-    total_text_height = title_height + spacing + body_height
-
-    # Determine which background size to use based on content height
-    min_height_with_padding = total_text_height + (self.ALERT_PADDING * 2)
-    if min_height_with_padding > self.ALERT_HEIGHT_MED:
-      self._alert_size = AlertSize.BIG
-      height = self.ALERT_HEIGHT_BIG
-    elif min_height_with_padding > self.ALERT_HEIGHT_SMALL:
-      self._alert_size = AlertSize.MEDIUM
-      height = self.ALERT_HEIGHT_MED
-    else:
-      self._alert_size = AlertSize.SMALL
-      height = self.ALERT_HEIGHT_SMALL
-
-    # Set rect size
+    self._title_height = self._title_label.get_content_height(self.TEXT_WIDTH) if self._title_text else 0
+    self._body_height = self._body_label.get_content_height(self.TEXT_WIDTH) if self._body_text else 0
+    self._text_spacing = self.TITLE_BODY_SPACING if self._title_text and self._body_text else 0
+    content_height = max(self._title_height + self._text_spacing + self._body_height, self.ICON_SIZE)
+    height = max(self.MIN_HEIGHT, math.ceil(content_height + 2 * self.ALERT_PADDING))
     self.set_rect(rl.Rectangle(0, 0, self.ALERT_WIDTH, height))
 
   def update_alert_data(self, alert_data: AlertData):
@@ -155,42 +126,18 @@ class AlertItem(Widget):
     if not self.alert_data.visible or not self.alert_data.text:
       return
 
-    # Choose background based on size
-    if self._alert_size == AlertSize.BIG:
-      bg_texture = self._bg_big_pressed if self.is_pressed else self._bg_big
-    elif self._alert_size == AlertSize.MEDIUM:
-      bg_texture = self._bg_medium_pressed if self.is_pressed else self._bg_medium
-    else:  # AlertSize.SMALL
-      bg_texture = self._bg_small_pressed if self.is_pressed else self._bg_small
-
-    # Draw background
-    rl.draw_texture_ex(bg_texture, rl.Vector2(self._rect.x, self._rect.y), 0.0, 1.0, rl.WHITE)
-
-    # Calculate text area (left side, avoiding icon on right)
-    title_width = self.ALERT_WIDTH - (self.ALERT_PADDING * 2) - self.ICON_SIZE - self.ICON_MARGIN
-    body_width = self.ALERT_WIDTH - (self.ALERT_PADDING * 2)
+    roundness = 2 * self.CARD_RADIUS / min(self._rect.width, self._rect.height)
+    rl.draw_rectangle_rounded(self._rect, roundness, 12, self.PRESSED_COLOR if self.is_pressed else self.CARD_COLOR)
     text_x = self._rect.x + self.ALERT_PADDING
     text_y = self._rect.y + self.ALERT_PADDING
 
-    # Draw title label
     if self._title_text:
-      title_rect = rl.Rectangle(
-        text_x,
-        text_y,
-        title_width,
-        self._title_label.get_content_height(title_width),
-      )
+      title_rect = rl.Rectangle(text_x, text_y, self.TEXT_WIDTH, self._title_height)
       self._title_label.render(title_rect)
-      text_y += title_rect.height + self.TITLE_BODY_SPACING
+      text_y += self._title_height + self._text_spacing
 
-    # Draw body label
     if self._body_text:
-      body_rect = rl.Rectangle(
-        text_x,
-        text_y,
-        body_width,
-        self._rect.height - text_y + self._rect.y - self.ALERT_PADDING,
-      )
+      body_rect = rl.Rectangle(text_x, text_y, self.TEXT_WIDTH, self._body_height)
       self._body_label.render(body_rect)
 
     # Draw warning icon on the right side
