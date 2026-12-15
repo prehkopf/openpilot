@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from tools.ody.rp74 import model_bench as bench
 
@@ -62,6 +63,24 @@ def manifest(acceleration):
 
 
 class TestModelBench(unittest.TestCase):
+  def test_capture_rejects_a_different_checkout_environment(self):
+    with tempfile.TemporaryDirectory() as directory:
+      checkout = Path(directory).resolve()
+      args = SimpleNamespace(checkout=checkout, fixture=checkout, output=checkout / "result")
+      with patch.object(bench, "git_output", return_value=str(checkout)):
+        with self.assertRaisesRegex(ValueError, "own .venv"):
+          bench.run_model(args)
+
+  def test_capture_rejects_a_mispinned_native_dependency(self):
+    revision = "a" * 40
+    with tempfile.TemporaryDirectory() as directory:
+      checkout = Path(directory).resolve()
+      args = SimpleNamespace(checkout=checkout, fixture=checkout, output=checkout / "result", revision=revision)
+      with (patch.object(bench.sys, "prefix", str(checkout / ".venv")),
+            patch.object(bench, "git_output", side_effect=[str(checkout), revision, "", "+abc opendbc_repo"])):
+        with self.assertRaisesRegex(ValueError, "pinned revisions"):
+          bench.run_model(args)
+
   def test_camera_window_maps_encoded_indices_to_original_route_ids(self):
     events = mock_input()
     subset, originals = bench.prepare_replay(events, 2)

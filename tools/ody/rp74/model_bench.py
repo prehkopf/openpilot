@@ -193,11 +193,19 @@ def run_model(args):
   checkout, fixture, output = args.checkout.resolve(), args.fixture.resolve(), args.output.resolve()
   if output.exists() or not output.parent.is_dir():
     raise ValueError("output must be a new directory under an existing directory")
+  if Path(git_output(checkout, "rev-parse", "--show-toplevel")).resolve() != checkout:
+    raise ValueError("--checkout must be the source checkout root")
+  venv = checkout / ".venv"
+  if venv.is_symlink() or Path(sys.prefix).resolve() != venv:
+    raise ValueError("use the requested checkout's own .venv/bin/python")
   revision = git_output(checkout, "rev-parse", "HEAD")
   if args.revision != revision:
     raise ValueError(f"expected exact source revision {args.revision}, found {revision}")
-  if git_output(checkout, "status", "--porcelain", "--untracked-files=no"):
-    raise ValueError("model replay requires a checkout with no tracked changes")
+  if git_output(checkout, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=none"):
+    raise ValueError("model replay requires clean tracked sources and matching submodules")
+  submodules = git_output(checkout, "submodule", "status", "--recursive").splitlines()
+  if not submodules or any(line.lstrip().startswith(("-", "+", "U")) for line in submodules):
+    raise ValueError("model replay requires all recursive submodules at their pinned revisions")
 
   paths = [fixture / filename for filename in INPUT_FILES]
   hashes = {path.name: file_digest(path) for path in paths}
