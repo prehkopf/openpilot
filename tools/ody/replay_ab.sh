@@ -62,26 +62,16 @@ use_local_reference() {
 )
 
 PR="$HERE/openpilot/selfdrive/test/process_replay"
+OUTPUT_DIR=$(mktemp -d "$BASE_DIR/candidate.XXXXXXXX")
+echo "Candidate logs: $OUTPUT_DIR"
 (
   cd "$PR"
-  use_local_reference
-  mkdir -p fakedata
-  for reference in "$BASE_DIR/openpilot/selfdrive/test/process_replay/fakedata/"*_"$BASE".zst; do
-    if [ ! -s "$reference" ]; then
-      echo "Missing generated reference: $reference" >&2
-      exit 1
-    fi
-    target="fakedata/${reference##*/}"
-    if [ -e "$target" ] || [ -L "$target" ]; then
-      cmp -- "$reference" "$target"
-    else
-      cp -- "$reference" "$target"
-    fi
-  done
   export PYTHONPATH="$HERE"
   source "$HERE/.venv/bin/activate"
   result=0
-  python test_processes.py -j 8 --whitelist-cars HONDA HONDA2 > "$BASE_DIR/candidate-replay.log" 2>&1 || result=$?
-  tail -150 "$BASE_DIR/candidate-replay.log"
+  python test_processes.py -j 8 --whitelist-cars HONDA HONDA2 \
+    --reference-dir "$BASE_DIR/openpilot/selfdrive/test/process_replay/fakedata" \
+    --reference-revision "$BASE" --output-dir "$OUTPUT_DIR" > "$OUTPUT_DIR/replay.log" 2>&1 || result=$?
+  tail -150 "$OUTPUT_DIR/replay.log"
   exit "$result"
 )

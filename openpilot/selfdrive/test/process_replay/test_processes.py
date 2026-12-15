@@ -2,6 +2,7 @@
 import argparse
 import concurrent.futures
 import os
+import re
 import sys
 import traceback
 from collections import defaultdict
@@ -148,6 +149,9 @@ if __name__ == "__main__":
                       help="Msgs to ignore (e.g. carEvents)")
   parser.add_argument("--update-refs", action="store_true",
                       help="Updates reference logs using current commit")
+  parser.add_argument("--reference-dir", help="Read pinned local references from this directory")
+  parser.add_argument("--reference-revision", help="Full commit SHA of the pinned local references")
+  parser.add_argument("--output-dir", default=PROC_REPLAY_DIR, help="Directory for generated logs and reports")
   parser.add_argument("-j", "--jobs", type=int, default=max(cpu_count - 2, 1),
                       help="Max amount of parallel jobs")
   args = parser.parse_args()
@@ -157,16 +161,28 @@ if __name__ == "__main__":
   tested_cars = {c.upper() for c in tested_cars}
 
   full_test = (tested_procs == all_procs) and (tested_cars == all_cars) and all(len(x) == 0 for x in (args.ignore_fields, args.ignore_msgs))
-  os.makedirs(os.path.dirname(FAKEDATA), exist_ok=True)
-
   if args.update_refs:
     assert full_test, "Need to run full test when updating refs"
+    if args.reference_dir or args.reference_revision or args.output_dir != PROC_REPLAY_DIR:
+      parser.error("--update-refs uses the default reference and output locations")
 
-  try:
-    with open(REF_COMMIT_FN) as f:
-      ref_commit = f.read().strip()
-  except FileNotFoundError:
-    ref_commit = URLFile(BASE_URL + "ref_commit", cache=False).read().decode().strip()
+  if args.reference_dir or args.reference_revision:
+    if not args.reference_dir or not re.fullmatch(r"[0-9a-f]{40}", args.reference_revision or ""):
+      parser.error("local references require both --reference-dir and a full --reference-revision SHA")
+    if not os.path.isdir(args.reference_dir):
+      parser.error("--reference-dir is missing")
+    ref_commit = args.reference_revision
+  else:
+    try:
+      with open(REF_COMMIT_FN) as f:
+        ref_commit = f.read().strip()
+    except FileNotFoundError:
+      ref_commit = URLFile(BASE_URL + "ref_commit", cache=False).read().decode().strip()
+
+  output_logs = os.path.join(args.output_dir, "fakedata")
+  if args.reference_dir and os.path.realpath(args.reference_dir) == os.path.realpath(output_logs):
+    parser.error("local references and generated logs must be in separate directories")
+  os.makedirs(output_logs, exist_ok=True)
 
   cur_commit = get_commit()
   if not cur_commit:
@@ -200,13 +216,18 @@ if __name__ == "__main__":
         if cfg.proc_name not in ('card', 'controlsd', 'lagd') and car_brand not in ('HYUNDAI', 'TOYOTA'):
           continue
 
-        cur_log_fn = os.path.join(FAKEDATA, f"{segment}_{cfg.proc_name}_{cur_commit}.zst".replace("|", "_"))
+        cur_log_fn = os.path.join(output_logs, f"{segment}_{cfg.proc_name}_{cur_commit}.zst".replace("|", "_"))
         if args.update_refs:  # reference logs will not exist if routes were just regenerated
           route, seg_num = segment.rsplit("--", 1)
           ref_log_path = get_url(route, seg_num, "rlog.zst")
         else:
-          ref_log_fn = os.path.join(FAKEDATA, f"{segment}_{cfg.proc_name}_{ref_commit}.zst".replace("|", "_"))
-          ref_log_path = ref_log_fn if os.path.exists(ref_log_fn) else BASE_URL + os.path.basename(ref_log_fn)
+          ref_log_fn = os.path.join(args.reference_dir or FAKEDATA, f"{segment}_{cfg.proc_name}_{ref_commit}.zst".replace("|", "_"))
+          if args.reference_dir:
+            if not os.path.isfile(ref_log_fn):
+              raise FileNotFoundError(f"Missing pinned local reference: {ref_log_fn}")
+            ref_log_path = ref_log_fn
+          else:
+            ref_log_path = ref_log_fn if os.path.exists(ref_log_fn) else BASE_URL + os.path.basename(ref_log_fn)
 
         pool_args.append((segment, cfg, args, cur_log_fn, ref_log_path, log_data[segment]))
 
@@ -222,12 +243,12 @@ if __name__ == "__main__":
 
   diff_short, diff_long, failed = format_diff(results, log_paths, ref_commit)
   if not args.update_refs:
-    with open(os.path.join(PROC_REPLAY_DIR, "diff.txt"), "w") as f:
+    with open(os.path.join(args.output_dir, "diff.txt"), "w") as f:
       f.write(diff_long)
     print(diff_short)
 
     try:
-      diff_report(diffs, segments)
+      diff_report(diffs, segments, args.output_dir)
     except Exception:
       print(f"failed to generate diff report:\n{traceback.format_exc()}")
 
