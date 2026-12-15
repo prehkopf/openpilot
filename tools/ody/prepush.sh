@@ -136,8 +136,8 @@ if [ -n "$TARGET" ] && git rev-parse -q --verify "origin/$TARGET" >/dev/null; th
 fi
 
 if [ $FULL = 1 ]; then
-  step opendbc_suite tools/ody/opendbc_test.sh "$(git rev-parse --abbrev-ref HEAD)"
-  step replay_ab tools/ody/replay_ab.sh
+  step opendbc_suite tools/ody/opendbc_test.sh --gitlink "$LOG/opendbc"
+  step replay_ab tools/ody/replay_ab.sh "" "$LOG/replay-base"
 fi
 
 echo

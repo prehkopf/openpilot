@@ -3,10 +3,11 @@
 # comma 0.11.3) against the current checkout. Every difference should trace to a deliberate MVL or brikowski change.
 # The base is pinned: sunnypilot master now carries 0.11.3 (no DEC, new card API) and its own replay crashes here.
 # usage: replay_ab.sh [base ref or sha] [base dir]    run from a built checkout (see build_pc.sh)
-set -e
+# When no base directory is supplied, create a fresh one under the temporary directory.
+set -eo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 HERE=$(git rev-parse --show-toplevel)
-BASE_DIR=${2:-$HOME/spbase}
+BASE_DIR=${2:-$(mktemp -d)/reference}
 SP_BASE=27c132984df60e9ef42ebd1a805738b8c851356f  # sunnypilot master 2026-10-16
 REF=${1:-$SP_BASE}
 if ! BASE=$(git -C "$HERE" rev-parse -q --verify "$REF^{commit}"); then
@@ -14,25 +15,55 @@ if ! BASE=$(git -C "$HERE" rev-parse -q --verify "$REF^{commit}"); then
   BASE=$(git -C "$HERE" rev-parse FETCH_HEAD)
 fi
 echo "base $BASE"
-[ -d "$BASE_DIR" ] || git -C "$HERE" worktree add -f --detach "$BASE_DIR" "$BASE"
-cd "$BASE_DIR"
-git checkout -q --detach "$BASE"
-git submodule update --init --recursive --jobs 8 >/dev/null 2>&1
-git lfs pull
-uv sync --frozen --all-extras -q
-source .venv/bin/activate
-scons -j"$(nproc)" > "$BASE_DIR/scons.log" 2>&1 || { tail -40 "$BASE_DIR/scons.log"; exit 1; }
-cd openpilot/selfdrive/test/process_replay
-python test_processes.py -j 8 --whitelist-cars HONDA HONDA2 > "$BASE_DIR/replay.log" 2>&1 || true
-deactivate
+if [ ! -e "$BASE_DIR" ]; then
+  git -C "$HERE" worktree add --detach "$BASE_DIR" "$BASE"
+fi
+BASE_DIR=$(cd "$BASE_DIR" && pwd -P)
+if [ "$BASE_DIR" = "$HERE" ] || [ "$(git -C "$BASE_DIR" rev-parse --show-toplevel)" != "$BASE_DIR" ] ||
+   [ "$(git -C "$BASE_DIR" rev-parse HEAD)" != "$BASE" ] || ! git -C "$BASE_DIR" diff --quiet HEAD; then
+  echo "Expected a clean, separate replay checkout at $BASE: $BASE_DIR" >&2
+  exit 2
+fi
+echo "Reference logs: $BASE_DIR"
+(
+  cd "$BASE_DIR"
+  unset VIRTUAL_ENV
+  export PYTHONPATH="$BASE_DIR"
+  git submodule update --init --recursive --jobs 8
+  git lfs pull
+  uv sync --frozen --all-extras -q
+  source .venv/bin/activate
+  scons -j"$(nproc)" > "$BASE_DIR/scons.log" 2>&1 || { result=$?; tail -40 "$BASE_DIR/scons.log"; exit "$result"; }
+  cd openpilot/selfdrive/test/process_replay
+  python test_processes.py -j 8 --whitelist-cars HONDA HONDA2 > "$BASE_DIR/replay.log" 2>&1 ||
+    { result=$?; tail -40 "$BASE_DIR/replay.log"; exit "$result"; }
+)
 
 PR="$HERE/openpilot/selfdrive/test/process_replay"
-mkdir -p "$PR/fakedata"
-cp fakedata/*_"$BASE".zst "$PR/fakedata/"
-cd "$HERE" && source .venv/bin/activate
-echo "$BASE" > "$PR/ref_commit"
-cd "$PR"
-python test_processes.py -j 8 --whitelist-cars HONDA HONDA2 2>&1 | grep -v "^progress" | tail -150
-echo "===== diff.txt ====="
-head -300 diff.txt
-rm -f ref_commit
+(
+  cd "$PR"
+  if ! (set -o noclobber; printf '%s\n' "$BASE" > ref_commit); then
+    echo "Replay reference already exists: $PR/ref_commit" >&2
+    exit 2
+  fi
+  trap 'rm -f -- ref_commit' EXIT
+  mkdir -p fakedata
+  for reference in "$BASE_DIR/openpilot/selfdrive/test/process_replay/fakedata/"*_"$BASE".zst; do
+    if [ ! -s "$reference" ]; then
+      echo "Missing generated reference: $reference" >&2
+      exit 1
+    fi
+    target="fakedata/${reference##*/}"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+      cmp -- "$reference" "$target"
+    else
+      cp -- "$reference" "$target"
+    fi
+  done
+  export PYTHONPATH="$HERE"
+  source "$HERE/.venv/bin/activate"
+  result=0
+  python test_processes.py -j 8 --whitelist-cars HONDA HONDA2 > "$BASE_DIR/candidate-replay.log" 2>&1 || result=$?
+  tail -150 "$BASE_DIR/candidate-replay.log"
+  exit "$result"
+)
