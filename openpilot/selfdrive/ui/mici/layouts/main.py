@@ -1,3 +1,5 @@
+import time
+
 import pyray as rl
 import openpilot.cereal.messaging as messaging
 from openpilot.selfdrive.ui.mici.layouts.home import MiciHomeLayout
@@ -17,6 +19,7 @@ if gui_app.sunnypilot_ui():
   from openpilot.selfdrive.ui.sunnypilot.mici.layouts.home import MiciHomeLayoutSP as MiciHomeLayout
 
 ONROAD_DELAY = 2.5  # seconds
+GREET_IGNITION_OFF_TIME = 60 * 60  # seconds
 
 
 class MiciMainLayout(Scroller):
@@ -29,6 +32,8 @@ class MiciMainLayout(Scroller):
     self._prev_standstill = False
     self._wheel_bookmarks = 0
     self._onroad_time_delay: float | None = None
+    self._prev_ignition = False
+    self._ignition_off_time = time.monotonic()
     self._setup = False
 
     # Initialize widgets
@@ -110,6 +115,13 @@ class MiciMainLayout(Scroller):
     super()._render(self._rect)
 
   def _handle_transitions(self):
+    if ui_state.ignition != self._prev_ignition:
+      self._prev_ignition = ui_state.ignition
+      if not ui_state.ignition:
+        self._ignition_off_time = time.monotonic()
+      elif time.monotonic() - self._ignition_off_time > GREET_IGNITION_OFF_TIME:
+        self._home_layout.play_wake_animation()
+
     # Don't pop if onboarding
     if gui_app.widget_in_stack(self._onboarding_window):
       return
@@ -122,6 +134,7 @@ class MiciMainLayout(Scroller):
       if ui_state.started:
         self._onroad_time_delay = rl.get_time()
       else:
+        self._onroad_time_delay = None
         self._scroll_to(self._home_layout)
 
     # FIXME: these two pops can interrupt user interacting in the settings

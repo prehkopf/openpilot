@@ -21,6 +21,13 @@ HEAD_BUTTON_FONT_SIZE = 40
 HOME_PADDING = 8
 ALERTS_ZONE_WIDTH = 180
 
+# Wake animation timings in seconds and slide distances in pixels.
+WAKE_TITLE = (0.0, 0.8, 44)
+WAKE_VERSION = (0.2, 0.8, 22)
+WAKE_ICONS_START = 0.7
+WAKE_ICON_STAGGER = 0.1
+WAKE_ICON_DURATION = 0.5
+
 NetworkType = log.DeviceState.NetworkType
 
 NETWORK_TYPES = {
@@ -73,7 +80,7 @@ class AlertsPill(Widget):
 class NetworkIcon(Widget):
   def __init__(self):
     super().__init__()
-    self.set_rect(rl.Rectangle(0, 0, 60, 47))  # max size of all icons
+    self.set_rect(rl.Rectangle(0, 0, 60, 54))  # includes the offline icon's vertical offset
     self._net_type = NetworkType.none
     self._net_strength = 0
 
@@ -164,6 +171,22 @@ class MiciHomeLayout(Widget):
     self._branch_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, scroll=True)
     self._version_commit_label = UnifiedLabel("", font_size=28, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
 
+    self._wake_pending = True
+    self._wake_start: float | None = None
+
+  def play_wake_animation(self):
+    self._wake_pending = True
+
+  def _wake_progress(self, start: float, duration: float) -> float:
+    if self._wake_start is None:
+      return 1.0
+    return min(max((rl.get_time() - self._wake_start - start) / duration, 0.0), 1.0)
+
+  @staticmethod
+  def _fade_in(rect: rl.Rectangle, progress: float):
+    if progress < 1.0:
+      rl.draw_rectangle_rec(rect, rl.Color(0, 0, 0, int(255 * (1.0 - progress))))
+
   def _update_state(self):
     if self.is_pressed and not self._is_pressed_prev:
       self._mouse_down_t = time.monotonic()
@@ -225,15 +248,25 @@ class MiciHomeLayout(Widget):
     return version, branch, commit, date_str
 
   def _render(self, _):
+    # Start when Home comes into view, including after a boot alert.
+    if self._wake_pending and abs(self.rect.x) < self.rect.width / 2:
+      self._wake_pending = False
+      self._wake_start = rl.get_time()
+
     # TODO: why is there extra space here to get it to be flush?
     text_pos = rl.Vector2(self.rect.x - 2 + HOME_PADDING, self.rect.y - 16)
-    self._openpilot_label.set_position(text_pos.x, text_pos.y)
+    title_progress = self._wake_progress(*WAKE_TITLE[:2])
+    title_y = text_pos.y + WAKE_TITLE[2] * (1.0 - title_progress) ** 3
+    self._openpilot_label.set_position(text_pos.x, title_y)
     self._openpilot_label.render()
+    self._fade_in(rl.Rectangle(self.rect.x, title_y, self.rect.width, self._openpilot_label.font_size + 16), title_progress)
 
     if self._version_text is not None:
       # release branch
       release_branch = self._version_text[1] in RELEASE_BRANCHES
-      version_pos = rl.Rectangle(text_pos.x, text_pos.y + self._openpilot_label.font_size + 16, 100, 44)
+      version_progress = self._wake_progress(*WAKE_VERSION[:2])
+      version_y = text_pos.y + self._openpilot_label.font_size + 16 + WAKE_VERSION[2] * (1.0 - version_progress) ** 3
+      version_pos = rl.Rectangle(text_pos.x, version_y, 100, 44)
       self._version_label.set_text(self._version_text[0])
       self._version_label.set_position(version_pos.x, version_pos.y)
       self._version_label.render()
@@ -252,6 +285,9 @@ class MiciHomeLayout(Widget):
         self._version_commit_label.set_text(self._version_text[2])
         self._version_commit_label.set_position(version_pos.x, version_pos.y + self._date_label.font_size + 7)
         self._version_commit_label.render()
+
+      version_h = self._date_label.font_size * (1 if release_branch else 2) + 7
+      self._fade_in(rl.Rectangle(self.rect.x, version_y, self.rect.width, version_h), version_progress)
 
     # ***** Center-aligned bottom section icons *****
     usb_connected = ui_state.usb_connected
@@ -274,6 +310,15 @@ class MiciHomeLayout(Widget):
     footer_rect = rl.Rectangle(self.rect.x + HOME_PADDING, self.rect.y + self.rect.height - 48, self.rect.width - HOME_PADDING, 48)
     self._status_bar_layout.render(footer_rect)
 
+    if self._wake_start is not None:
+      icons = [widget.rect for widget in self._status_bar_layout.widgets if widget.is_visible]
+      for index, rect in enumerate(icons):
+        delay = WAKE_ICONS_START + index * WAKE_ICON_STAGGER
+        self._fade_in(rect, self._wake_progress(delay, WAKE_ICON_DURATION))
+      if self._wake_progress(WAKE_ICONS_START + len(icons) * WAKE_ICON_STAGGER, WAKE_ICON_DURATION) >= 1.0:
+        self._wake_start = None
+
+    # Show home alerts immediately, above the animation.
     # TODO: add alignment to hboxlayout and add to there
     self._alerts_pill.set_position(self.rect.x + self.rect.width - self._alerts_pill.rect.width - HOME_PADDING,
                                    self.rect.y + self.rect.height - self._alerts_pill.rect.height)
