@@ -1,9 +1,13 @@
+from collections import Counter
 import copy
 import json
+from pathlib import Path
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
-from planner_bench import apply_overlay, compare_reports, fork_replay_params, load_overlay, require_inputs, samples_for, SCHEMA, sha256
+from planner_bench import (apply_overlay, checked_revision, compare_reports, fork_input_coverage, fork_replay_params, load_overlay,
+                           require_inputs, samples_for, SCHEMA, sha256)
 from scenarios import run_cases, SCENARIOS, summarize
 
 
@@ -28,6 +32,35 @@ def fake_report(samples):
 
 
 class PlannerBenchTests(unittest.TestCase):
+  def test_revision_rejects_wrong_venv_and_dirty_git(self):
+    checkout = Path.cwd().resolve()
+    with patch("planner_bench.subprocess.check_output") as git:
+      with self.assertRaisesRegex(ValueError, "current checkout's .venv"):
+        checked_revision(checkout, checkout / "another-venv")
+      git.assert_not_called()
+      git.return_value = " M opendbc_repo\n"
+      with self.assertRaisesRegex(ValueError, "tracked changes"):
+        checked_revision(checkout, checkout / ".venv")
+      self.assertIn("--ignore-submodules=untracked", git.call_args.args[0])
+
+  def test_revision_requires_initialized_exact_submodules(self):
+    checkout = Path.cwd().resolve()
+    with patch("planner_bench.subprocess.check_output", side_effect=["", "-aaaaaaaa opendbc_repo\n"]):
+      with self.assertRaisesRegex(ValueError, "initialized at their recorded revisions"):
+        checked_revision(checkout, checkout / ".venv")
+    revision = "a" * 40
+    with patch("planner_bench.subprocess.check_output", side_effect=["", " aaaaaaaa opendbc_repo\n", revision + "\n"]):
+      self.assertEqual(checked_revision(checkout, checkout / ".venv"), revision)
+
+  def test_fork_topics_report_absence_and_fail_for_enabled_consumers(self):
+    coverage = Counter(carStateSP=1, selfdriveStateSP=1)
+    self.assertEqual(fork_input_coverage(coverage, {}, "gpsLocation", None), ["liveMapDataSP", "gpsLocation"])
+    self.assertEqual(fork_input_coverage(coverage, {}, "gpsLocation", "car_state_only"), ["liveMapDataSP", "gpsLocation"])
+    with self.assertRaisesRegex(ValueError, "gpsLocation, liveMapDataSP"):
+      fork_input_coverage(coverage, {}, "gpsLocation", "combined")
+    with self.assertRaisesRegex(ValueError, "live parameters"):
+      fork_input_coverage(coverage, {"SmartCruiseControlMap": True}, "gpsLocation", None)
+
   def test_repeat_and_detect_perturbation(self):
     events = [model(100_000_000), model(200_000_000)]
     baseline = fake_report(samples_for(events, [plan(100_000_000), plan(200_000_000)]))

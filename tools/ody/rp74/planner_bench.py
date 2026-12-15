@@ -14,6 +14,7 @@ import math
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 
 COMMON_TOPICS = ("modelV2", "carControl", "carState", "controlsState", "vehicleParameters", "radarState", "selfdriveState")
@@ -37,7 +38,39 @@ def checkout_revision():
     raise ValueError("the benchmark requires a PC build")
   if Path(openpilot.__file__).resolve().parent.parent != checkout:
     raise ValueError("run from a built checkout with its own Python and PYTHONPATH set to that checkout")
-  return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+  return checked_revision(checkout, Path(sys.prefix))
+
+
+def checked_revision(checkout, python_prefix):
+  # Check the environment directory, not the interpreter symlink, which commonly points outside the venv.
+  if python_prefix.resolve() != checkout / ".venv":
+    raise ValueError("run the benchmark with the current checkout's .venv")
+  git = ["git", "-C", str(checkout)]
+  status = subprocess.check_output(
+    [*git, "status", "--porcelain=v1", "--untracked-files=no", "--ignore-submodules=untracked"], text=True)
+  if status:
+    raise ValueError("the checkout or a submodule has tracked changes or a different revision")
+  submodules = subprocess.check_output([*git, "submodule", "status", "--recursive"], text=True)
+  if any(line[:1] != " " for line in submodules.splitlines() if line):
+    raise ValueError("all submodules must be initialized at their recorded revisions")
+  return subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+
+
+def fork_input_coverage(coverage, params, gps, assisted_policy):
+  # Map SCC reads live tmpfs parameters that are outside the replay input stream.
+  if params.get("SmartCruiseControlMap"):
+    raise ValueError("map Smart Cruise Control uses live parameters that this benchmark cannot replay")
+  required = set()
+  if assisted_policy:
+    required.add("selfdriveStateSP")
+    if assisted_policy != "map_data_only":
+      required.add("carStateSP")
+    if assisted_policy != "car_state_only":
+      required.update(("liveMapDataSP", gps))
+  missing = required - coverage.keys()
+  if missing:
+    raise ValueError(f"speed-limit assist is missing valid replay inputs: {', '.join(sorted(missing))}")
+  return [topic for topic in (*FORK_TOPICS, gps) if not coverage[topic]]
 
 
 def require_inputs(events):
@@ -156,14 +189,21 @@ def run_capture(args):
   config = get_process_config("plannerd")
   params = {"AlphaLongitudinalEnabled": True}
   variant = args.variant
+  coverage = Counter(event.which() for event in events if event.valid)
+  missing_optional_inputs = []
   # Configure the fork's additional topics that its shared upstream replay config omits.
   is_fork = (Path.cwd() / "openpilot/sunnypilot/selfdrive/controls/lib/longitudinal_planner.py").is_file()
   if is_fork != (variant == "fork"):
     raise ValueError(f"checkout does not match the requested {variant} variant")
   if is_fork:
+    from openpilot.sunnypilot.selfdrive.controls.lib.speed_limit.common import Mode, Policy
+
     params.update(fork_replay_params(events, args.fork_dec))
     gps = "gpsLocationExternal" if any(event.which() == "ubloxGnss" for event in events) else "gpsLocation"
     config.pubs = list(dict.fromkeys((*config.pubs, *FORK_TOPICS, gps)))
+    assisted_policy = (Policy(params.get("SpeedLimitPolicy", Policy.map_data_priority)).name
+                       if params.get("SpeedLimitMode") == Mode.assist else None)
+    missing_optional_inputs = fork_input_coverage(coverage, params, gps, assisted_policy)
 
   if not is_fork and args.fork_dec is not None:
     raise ValueError("--fork-dec applies only to fork runs")
@@ -185,7 +225,6 @@ def run_capture(args):
   config.init_callback = check_fingerprint
   replayed = replay_process(config, events, custom_params=params, disable_progress=True)
   rows = samples_for(events, replayed)
-  coverage = Counter(event.which() for event in events if event.valid)
   recorded_modes = Counter(str(event.selfdriveState.experimentalMode) for event in events
                            if is_fork and event.which() == "selfdriveState" and event.valid)
   recorded_dec = Counter(str(event.longitudinalPlanSP.dec.state) for event in events
@@ -193,7 +232,8 @@ def run_capture(args):
   return {"schema": SCHEMA, "kind": "open_loop", "revision": revision, "variant": variant, "rlog_sha256": rlog_hash,
           "fingerprint": fingerprint, "override_params": params, "recorded_experimental_mode_counts": dict(recorded_modes),
           "recorded_dec_state_counts": dict(recorded_dec), "effective_car": effective_car,
-          "model_overlay": overlay, "input_coverage": {topic: coverage[topic] for topic in config.pubs}, "samples": rows}
+          "model_overlay": overlay, "input_coverage": {topic: coverage[topic] for topic in config.pubs},
+          "missing_optional_inputs": missing_optional_inputs, "samples": rows}
 
 
 def compare_reports(left, right, allow_model_change=False):
@@ -259,7 +299,7 @@ def main():
         file.write(result + "\n")
     else:
       print(result)
-  except (KeyError, OSError, TypeError, ValueError) as exc:
+  except (KeyError, OSError, subprocess.CalledProcessError, TypeError, ValueError) as exc:
     parser.exit(2, f"planner benchmark unavailable: {exc}\n")
   if (args.command == "compare" and args.tolerance is not None
       and (report["max_abs_accel_delta_mps2"] > args.tolerance or report["different_source_count"] or report["different_stop_count"])):
