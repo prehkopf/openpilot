@@ -1,6 +1,6 @@
 # RP-74 baseline provenance
 
-December 15, 2026. The pinned Git objects were inspected on PATGAMING. PC builds and replay results on LEGIONLAPTOP remain pending.
+December 15, 2026. The pinned Git objects were inspected on PATGAMING. Both baseline PC builds and the first planner comparisons ran on LEGIONLAPTOP.
 
 | Input | Git commit | Check |
 | --- | --- | --- |
@@ -62,3 +62,13 @@ From the integration checkout, set the three paths to the prepared locations. Ru
 bash tools/ody/rp74/build_baselines.sh --check "$fork_checkout" "$stock_checkout" "$check_log_dir"
 bash tools/ody/rp74/build_baselines.sh "$fork_checkout" "$stock_checkout" "$build_log_dir"
 ```
+
+## First native results
+
+- Both pinned SCons builds produced the six expected compiled model files. Fork driving and driver-monitoring inference passed on the existing synthetic image smoke check. Post-build preflight exited 0 with the exact recursive submodule revisions and ONNX hashes. The stock checkout needed exceptions in its own Git attributes for five legacy QR fixtures stored as raw blobs. The fixture bytes and index modes match the pinned source.
+- The open-loop replay used one existing Odyssey recording with SHA-256 `623fa3924a0364d66494a809f49a826b4b142610642a647ef9dac4ac9f9e6382`. The paired comparison matched 1,199 model timestamps and had 1,198 valid pairs. Both planners reported radar unavailable and a 0.5-second actuator delay. The fork repeat agreed exactly in acceleration, jerk, plan source and stop intent.
+- The fork selected cruise on all 1,198 valid samples. Stock 1.0 selected end-to-end planning on 695 samples and cruise on 503. The peak absolute difference in desired acceleration was 1.116 m/s², and the peak absolute jerk difference was 1.631 m/s³. Stop intent matched throughout. These are planner outputs for recorded inputs. The replay did not measure how the van would respond.
+- All six checkout-native synthetic maneuvers and 20 driver-monitoring policy unit tests passed on each revision. The Civic plants differ, so the maneuver results are two smoke tests and leave the common-plant comparison open.
+- The integrated harness has 20 passing focused tests. The offroad alert card has two focused tests plus an offscreen check for long messages, priority, the alert callback, and returning to the empty view. The upstream night-mode dimmer needs separate alert-legibility validation before integration.
+
+The exact laptop harness was archived from local integration revision `93a954bb19`. The sanitized planner reports, synthetic results, and post-build preflight are on LEGIONLAPTOP in `/root/rp74-wave1-results-1215`. The public camera fixture download did not launch because local execution policy denied the request. Native camera-based model replay, the model/planner cross-comparison, and device rollback evidence are still pending.
