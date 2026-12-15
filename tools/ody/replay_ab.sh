@@ -25,6 +25,14 @@ if [ "$BASE_DIR" = "$HERE" ] || [ "$(git -C "$BASE_DIR" rev-parse --show-topleve
   exit 2
 fi
 echo "Reference logs: $BASE_DIR"
+use_local_reference() {
+  if ! (set -o noclobber; printf '%s\n' "$BASE" > ref_commit); then
+    echo "Replay reference already exists: $PWD/ref_commit" >&2
+    exit 2
+  fi
+  trap 'rm -f -- ref_commit' EXIT
+}
+
 (
   cd "$BASE_DIR"
   unset VIRTUAL_ENV
@@ -35,18 +43,28 @@ echo "Reference logs: $BASE_DIR"
   source .venv/bin/activate
   scons -j"$(nproc)" > "$BASE_DIR/scons.log" 2>&1 || { result=$?; tail -40 "$BASE_DIR/scons.log"; exit "$result"; }
   cd openpilot/selfdrive/test/process_replay
-  python test_processes.py -j 8 --whitelist-cars HONDA HONDA2 > "$BASE_DIR/replay.log" 2>&1 ||
-    { result=$?; tail -40 "$BASE_DIR/replay.log"; exit "$result"; }
+  if [ -e ref_commit ] || [ -L ref_commit ]; then
+    echo "Expected an unused reference path: $PWD/ref_commit" >&2
+    exit 2
+  fi
+  result=0
+  python test_processes.py -j 8 --whitelist-cars HONDA HONDA2 > "$BASE_DIR/replay.log" 2>&1 || result=$?
+  if [ "$result" -ne 0 ]; then
+    if [ "$result" -ne 1 ] || ! grep -Fxq 'TEST FAILED' "$BASE_DIR/replay.log"; then
+      tail -40 "$BASE_DIR/replay.log"
+      exit "$result"
+    fi
+    echo "Reference generation finished with upstream CI differences. Checking against the pinned checkout's own logs."
+  fi
+  use_local_reference
+  python test_processes.py -j 8 --whitelist-cars HONDA HONDA2 > "$BASE_DIR/replay-repeat.log" 2>&1 ||
+    { result=$?; tail -40 "$BASE_DIR/replay-repeat.log"; exit "$result"; }
 )
 
 PR="$HERE/openpilot/selfdrive/test/process_replay"
 (
   cd "$PR"
-  if ! (set -o noclobber; printf '%s\n' "$BASE" > ref_commit); then
-    echo "Replay reference already exists: $PR/ref_commit" >&2
-    exit 2
-  fi
-  trap 'rm -f -- ref_commit' EXIT
+  use_local_reference
   mkdir -p fakedata
   for reference in "$BASE_DIR/openpilot/selfdrive/test/process_replay/fakedata/"*_"$BASE".zst; do
     if [ ! -s "$reference" ]; then
