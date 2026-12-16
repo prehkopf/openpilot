@@ -37,4 +37,18 @@ A separate approval can cover a read-only survey on the existing Kennesaw instal
 
 Collect only observations from the existing services and published data. Use a physically isolated, approved bench for rehearsal if a dependable parked signal is unavailable through the handoff. A read-only survey has its own authorization, independent of an application rehearsal.
 
+### Survey tool and recorded evidence
+
+`parked_survey.py` can audit a local full rlog offline or collect a bounded survey as a local subscriber. The live mode is for the approved parked window. It emits summary states, sample counts and time since the last valid receipt, without route identifiers or raw telemetry.
+
+```bash
+python -B tools/ody/offline_switch/parked_survey.py --observe-seconds 30
+```
+
+The archived mode reports each input independently. It keeps Panda sample order separate from Python timestamps because the publishers use different Linux clocks. The subscriber uses one local monotonic receipt clock and labels the results accordingly. Receipt timing measures what the observer received. The production interlock still needs evidence of valid source freshness.
+
+The archive check selected the newest eight terminal full rlog segments from separate routes on PATGAMING. Three identified the Honda Odyssey 5G MMR. None reported the current clean Kennesaw commit. In the three Odyssey inputs, the last valid `carState` arrived 42.7, 72.5 and 84.5 ms after the reported offroad transition. Driving and engagement topics ended within 89.9 ms. There was no later valid `managerState` in those inputs. Panda followed the edge in one input by recorded order. All three recordings ended with a route-close sentinel. These results show where the archived coverage ends. The current Kennesaw survey is needed to evaluate continuous Park evidence.
+
+The live collector also passed a synthetic local IPC run on PATGAMING with networking disabled. It observed a started-to-offroad edge, measured `carState` going stale while Panda samples continued, and reported a silent selfdrive topic as absent. The test used namespaced fixture publishers on the PC.
+
 Comma's factory recovery erases the device. The flasher follows the published comma four release track, which was observed at `4cbaf87aa` on AGNOS 20.8 on December 15. Exact Kennesaw and AGNOS 19.9 recovery needs a separate verified path. [Factory recovery guidance](https://comma.ai/support/flash-your-comma) · [Flasher configuration](https://github.com/commaai/flash/blob/master/src/config.js)
