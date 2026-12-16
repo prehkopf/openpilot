@@ -144,7 +144,16 @@ python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # ti
 python tools/ody/drive_report/stop_launch_report.py ~/rlogs/<route> [...]  # Brake Hold, op-long stops and launches
 python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires, what is in front, and how the van responded (peak aEgo, jerk, cmd, time to 2 m/s)
 python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph
+python tools/ody/drive_report/turn_intent_report.py [--mode N] ~/rlogs/<route> [...]  # turn vs lane change: DesireHelper as shipped and with the brake window at 0
 ```
+
+`turn_intent_report.py` re-scores the turn-intent brake window (`TURN_INTENT_BRAKE_WINDOW` in `desire_helper.py`, scored on four drives). It needs the built tree (`build_pc.sh`), because it runs the real `DesireHelper` inside `OpenpilotPrefix` with `AutoLaneChangeTimer` set to the mode the drive recorded (`initData`; `--mode N` overrides, default nudge). Each route runs twice: as shipped, and with the window at 0. It lists every `laneChangeStarting` start in either run (time, speed, braking in the previous 2 s, heading change over the next 8 s, which run started it), then counts turn-like starts against lane changes, with how many the shipped window blocked and kept. Analysis only: it never edits `desire_helper.py`. Run it after any merge that touches `DesireHelper` or `AutoLaneChangeController`. Choices:
+
+- **Heading source:** `liveLocationKalman.angularVelocityCalibrated` z (yaw rate, vehicle aligned) summed over 8 s from the start (`HEADING_WINDOW`). It is on every drive and doesn't depend on the model or the steering angle. No yaw rate on a drive means "unknown", not a guess.
+- **Turn or lane change:** absolute heading change at or above 30 degrees (`TURN_HEADING_DEG`) is a turn. A lane change nets a few degrees, an intersection turn about 90. A slip ramp at 30 to 45 degrees counts as a turn; change the constant if the lists show that matters.
+- **Inputs:** one `DesireHelper` step per `modelV2` message (20 Hz, as `modeld` does), with the latest `carState` and `carControl.latActive`, and the lane-change probability from `modelV2.meta.desireState` (left + right). Road-edge detection is off (always false). The recorded probability came from the recorded drive, so it is not re-predicted for the window-0 run.
+- **One start per blinker stretch:** a start in each run in the same continuous blinker stretch is one line (the earlier time), marked `both`; otherwise `shipped only` or `window-0 only`.
+- **Tests:** `tests/test_turn_intent_report.py` runs the real `desire_helper.py` with its imports stubbed (nudge mode, no params library), so it needs no built tree and fails if the shipped logic stops blocking a braking turn. It does not exercise `AutoLaneChangeController`'s timed modes or the rlog reader.
 
 What to look at after a drive:
 
