@@ -126,6 +126,8 @@ sequenceDiagram
   E->>E: Reverify the active bundle before allowing another switch
 ```
 
+The stock updater ran after all nine selections and after both protected Kennesaw recoveries. The handoff refused all 22 probes, one while the updater held the lock and one while its overlay remained mounted after exit at each boot. The confirmed journal and settings directory stayed intact, and the bundle verified again after unmount. The updater receipts, settings and model results matched the earlier separate benches apart from model timing. Report SHA-256 `c2426207f8d8df5873f4d712ab75ab79ab330d9d4567b7ea9c33589539fd428a`. [Managed exchange QA](managed-exchange-qa.json)
+
 ## Exact-source Panda comparison
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.

@@ -1,0 +1,650 @@
+{
+  "portable_bundles": {
+    "ody-dev": {
+      "allocated_bytes": 2265763840,
+      "runtime_manifest_sha256": "9dd28c220a689eba92ff49433f874e75f0d3a1b2d3a82dc200040e8bee91cc80",
+      "symlinks": {
+        "docs/assets/comma-logo.png": "../../openpilot/selfdrive/assets/icons_mici/settings/comma_icon.png",
+        "docs/concepts/safety.md": "../SAFETY.md",
+        "openpilot/sunnypilot/selfdrive/car/car_list.json": "../../../../opendbc_repo/opendbc/sunnypilot/car/car_list.json",
+        "openpilot/system/hardware/comma/agnos.json": "../../../common/hardware/comma/agnos.json",
+        "openpilot/system/hardware/tici/agnos.json": "../comma/agnos.json",
+        "selfdrive/hardware/tici/agnos.json": "../../../openpilot/common/hardware/comma/agnos.json",
+        "system/hardware/tici/agnos.json": "../../../openpilot/system/hardware/comma/agnos.json"
+      }
+    },
+    "ody-next": {
+      "allocated_bytes": 2223570944,
+      "runtime_manifest_sha256": "b3a5f1c37f6799a52c278ce7a68d6fa20ad120f501cc5535aafdc8009a45dd70",
+      "symlinks": {
+        "docs/assets/comma-logo.png": "../../openpilot/selfdrive/assets/icons_mici/settings/comma_icon.png",
+        "docs/concepts/safety.md": "../SAFETY.md",
+        "openpilot/sunnypilot/selfdrive/car/car_list.json": "../../../../opendbc_repo/opendbc/sunnypilot/car/car_list.json",
+        "openpilot/system/hardware/comma/agnos.json": "../../../common/hardware/comma/agnos.json",
+        "openpilot/system/hardware/tici/agnos.json": "../comma/agnos.json",
+        "selfdrive/hardware/tici/agnos.json": "../../../openpilot/common/hardware/comma/agnos.json",
+        "system/hardware/tici/agnos.json": "../../../openpilot/system/hardware/comma/agnos.json"
+      }
+    },
+    "ody-test": {
+      "allocated_bytes": 2265239552,
+      "runtime_manifest_sha256": "0dceef3e58c3b4ad283680016158a87c4b1e68c097b7535cb4def893a4eac2ce",
+      "symlinks": {
+        "docs/assets/comma-logo.png": "../../openpilot/selfdrive/assets/icons_mici/settings/comma_icon.png",
+        "docs/concepts/safety.md": "../SAFETY.md",
+        "openpilot/sunnypilot/selfdrive/car/car_list.json": "../../../../opendbc_repo/opendbc/sunnypilot/car/car_list.json",
+        "openpilot/system/hardware/comma/agnos.json": "../../../common/hardware/comma/agnos.json",
+        "openpilot/system/hardware/tici/agnos.json": "../comma/agnos.json",
+        "selfdrive/hardware/tici/agnos.json": "../../../openpilot/common/hardware/comma/agnos.json",
+        "system/hardware/tici/agnos.json": "../../../openpilot/system/hardware/comma/agnos.json"
+      }
+    }
+  },
+  "regular_files_per_bundle": {
+    "ody-dev": 4899,
+    "ody-next": 4867,
+    "ody-test": 4885
+  },
+  "scope": "native x86 model smoke from exchanged scratch application directories including portable Git, LFS and exact tracked symlinks with a shared read-only sealed set and independent writable copies with the exact stock updater controlled after each confirmed handoff",
+  "selected": [
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 285 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-dev",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-dev",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+            "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "initialize",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    },
+    {
+      "build": "ody-test",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 279 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-test",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-test",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+            "state": "idle"
+          },
+          "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+            "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "settings": {
+        "build": "ody-test",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "initialize",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    },
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 367 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-dev",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-dev",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+            "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    },
+    {
+      "build": "ody-next",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 355 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-next",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-next",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+            "state": "idle"
+          },
+          "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "9c5f490da4b0cf270da01d88c7fae19ec4be34ca51aff620e1f0e0f017197f00",
+            "openpilot/system/updated/updated.py": "7404199d0d21728602fc93c13fd42b9516a31858413c5935e4ef2d0a6658bc47"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "settings": {
+        "build": "ody-next",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "initialize",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+      }
+    },
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 340 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-dev",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-dev",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+            "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    },
+    {
+      "build": "ody-test",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 274 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-test",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-test",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+            "state": "idle"
+          },
+          "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+            "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "settings": {
+        "build": "ody-test",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    },
+    {
+      "build": "ody-next",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 502 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-next",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-next",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+            "state": "idle"
+          },
+          "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "9c5f490da4b0cf270da01d88c7fae19ec4be34ca51aff620e1f0e0f017197f00",
+            "openpilot/system/updated/updated.py": "7404199d0d21728602fc93c13fd42b9516a31858413c5935e4ef2d0a6658bc47"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "settings": {
+        "build": "ody-next",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+      }
+    },
+    {
+      "build": "ody-test",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 366 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-test",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-test",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+            "state": "idle"
+          },
+          "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+            "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "settings": {
+        "build": "ody-test",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    },
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 351 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-dev",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-dev",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+            "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    }
+  ],
+  "shared_sealed_storage": {
+    "active_and_reserved_copies_verified_unshared": true,
+    "allocated_bytes_after": 2574319616,
+    "allocated_bytes_before": 6754566144,
+    "deduplicated_regular_files": 9108,
+    "saved_bytes": 4180246528,
+    "sealed_mount_read_only": true,
+    "sealed_plus_three_copies_bytes": 9371611136
+  },
+  "unconfirmed_trial_fallbacks": {
+    "ody-next": {
+      "active_corruption_left_sealed_set_intact": true,
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 317 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-dev",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-dev",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+            "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "restored_reserved_directory": true,
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      },
+      "unconfirmed_settings_write": {
+        "build": "ody-next",
+        "native_settings_verified": true,
+        "phase": "unconfirmed",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+      }
+    },
+    "ody-test": {
+      "active_corruption_left_sealed_set_intact": true,
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 389 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "post_confirmation": {
+        "active_bundle_verified_after_unmount": true,
+        "managed_updater": {
+          "deferral_cleared_dead_handle": true,
+          "manager_reaped_updater": true,
+          "offline_check": {
+            "build": "ody-dev",
+            "failures": 1,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "offline-check",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "onroad_and_explicit_deferral_prevent_start": true,
+          "overlay_outlived_updater_and_was_unmounted": true,
+          "premature_start_left_dead_handle": true,
+          "ready_after_release": {
+            "build": "ody-dev",
+            "failures": 0,
+            "origin": "https://github.com/prehkopf/openpilot.git",
+            "phase": "ready",
+            "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+            "state": "idle"
+          },
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "source_sha256": {
+            "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+            "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+            "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+          }
+        },
+        "refused_exchanges": {
+          "lingering_overlay": true,
+          "updater_lease": true
+        },
+        "settings_directory_preserved": true
+      },
+      "restored_reserved_directory": true,
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      },
+      "unconfirmed_settings_write": {
+        "build": "ody-test",
+        "native_settings_verified": true,
+        "phase": "unconfirmed",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    }
+  }
+}
