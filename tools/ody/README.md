@@ -144,6 +144,7 @@ python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # ti
 python tools/ody/drive_report/stop_launch_report.py ~/rlogs/<route> [...]  # Brake Hold, op-long stops and launches
 python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires, what is in front, and how the van responded (peak aEgo, jerk, cmd, time to 2 m/s)
 python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph
+python tools/ody/drive_report/close_call_report.py ~/rlogs/<route> [...]   # close calls to a lead (TTC < 3 s): what op long asked for, what the van did, driver brake, FCW; totals by speed band
 ```
 
 What to look at after a drive:
@@ -154,6 +155,7 @@ What to look at after a drive:
 - **Disengage causes.** Brake disengages should be driver choice.
 - **Panda TX blocks.** They're benign when they happen only at engage and disengage edges.
 - **Event durations.** They come from `onroadEvents` message times (sent once a second or when the events change). Extracts made before this change show approximate durations, with a note.
+- **Close calls.** `close_call_report.py` is the evidence for sizing (or ruling out) an emergency-braking layer. A close call is a run of radarState frames with a lead, closing, vEgo > 2 m/s and TTC = dRel / -vRel < 3 s; one frame outside that ends it, as does a route change or a gap over 0.2 s. Duration is last minus first timestamp. Everything is read inside the episode only: "op long active" is the state on the first frame, "asked" is the most negative `actuators.accel` and how long after the episode start (TTC first below 3 s) it came, "got" is the lowest `aEgo`, driver brake is seconds to the first pressed frame (0.0 if already braking), FCW is `longitudinalPlan.fcw` or an `fcw` onroad event (latest state, so it holds until the next `onroadEvents` message). Speed bands are the start speed in mph, as in `dec_report.py`.
 
 ## Updating from upstream
 
