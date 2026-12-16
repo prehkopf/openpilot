@@ -196,5 +196,132 @@ class TestTxBlocks(unittest.TestCase):
     self.assertIn("brake=True", out)
 
 
+def cs_full(t, v=20.0, gas=False, brake=False, vcruise=100.0, temp=False, perm=False, acc=False):
+  return [t, v, 0.0, gas, brake, False, 0.0, 0.0, vcruise, True, True, False, temp, perm, acc, "drive", 0]
+
+
+def pedal_drive(hz, brake_at=None, gas_at=None, end=30):
+  """Engaged from 10 s to 20 s; a 0.05 s brake or gas press starting at brake_at / gas_at."""
+  def press(t, at):
+    return at is not None and at <= t < at + 0.05
+  return {
+    "cs": [cs_full(i / hz, brake=press(i / hz, brake_at), gas=press(i / hz, gas_at)) for i in range(end * hz + 1)],
+    "sd": [sd_row(i / 10, 10.0 <= i / 10 < 20.0) for i in range(end * 10 + 1)],
+    "ev": [], "evt": [], "err": [], "logs": [],
+  }
+
+
+class TestEngagementList(unittest.TestCase):
+  def test_brake_before_disengage_by_time_at_both_rates(self):
+    for hz in (100, 50):
+      (_, dis) = eng.engagement_list(pedal_drive(hz, brake_at=19.6))["events"]
+      self.assertEqual(dis["kind"], "disengage")
+      self.assertTrue(dis["brake"], hz)  # 0.4 s before
+      self.assertFalse(dis["gas"], hz)
+      (_, dis) = eng.engagement_list(pedal_drive(hz, brake_at=19.3))["events"]
+      self.assertFalse(dis["brake"], hz)  # 0.7 s before
+      (_, dis) = eng.engagement_list(pedal_drive(hz, brake_at=20.02))["events"]
+      self.assertTrue(dis["brake"], hz)  # just after: the press that ends the engagement
+      (_, dis) = eng.engagement_list(pedal_drive(hz, brake_at=20.2))["events"]
+      self.assertFalse(dis["brake"], hz)
+
+  def test_gas_flagged(self):
+    (_, dis) = eng.engagement_list(pedal_drive(100, gas_at=19.8))["events"]
+    self.assertTrue(dis["gas"])
+    self.assertFalse(dis["brake"])
+
+  def test_set_speed_offsets(self):
+    D = pedal_drive(100)
+    D["cs"] = [cs_full(r[0], vcruise=50.0 if r[0] < 10.3 else (80.0 if r[0] < 11.8 else 100.0)) for r in D["cs"]]
+    (en, dis) = eng.engagement_list(D)["events"]
+    self.assertEqual(en["kind"], "engage")
+    self.assertEqual(en["t"], 10.0)
+    self.assertAlmostEqual(en["mph"], 20.0 * 2.23694)
+    self.assertAlmostEqual(en["set_mph_0_5"], 80.0 * 0.621371)  # read at 10.5 s
+    self.assertAlmostEqual(en["set_mph_2"], 100.0 * 0.621371)  # read at 12.0 s
+    self.assertEqual(dis["t"], 20.0)
+
+  def test_events_near_disengage(self):
+    D = pedal_drive(100)
+    only_user = [19.9, "pedalPressed"] + [False, False, False, True] + [False] * 6
+    only_warning = [19.95, "someWarning"] + [False, False, True] + [False] * 7
+    too_early = [19.0, "early"] + [False, False, False, True] + [False] * 6
+    D["ev"] = [too_early, only_user, only_warning]
+    (_, dis) = eng.engagement_list(D)["events"]
+    self.assertEqual(dis["events"], ["pedalPressed"])
+
+  def test_engaged_time(self):
+    D = pedal_drive(100)
+    out = eng.engagement_list(D)
+    self.assertAlmostEqual(out["engaged_s"], 10.0)
+    self.assertAlmostEqual(out["total_s"], 30.0)
+
+  def test_drive_ends_engaged_counts_to_the_end(self):
+    D = pedal_drive(100)
+    D["sd"] = [sd_row(i / 10, i / 10 >= 5.0) for i in range(301)]
+    out = eng.engagement_list(D)
+    self.assertEqual([e["kind"] for e in out["events"]], ["engage"])
+    self.assertAlmostEqual(out["engaged_s"], 25.0)
+    D["sd"] = [sd_row(i / 10, 5.0 <= i / 10 < 8.0 or i / 10 >= 12.0) for i in range(301)]
+    self.assertAlmostEqual(eng.engagement_list(D)["engaged_s"], 3.0 + 18.0)
+
+  def test_no_engagements(self):
+    D = pedal_drive(50)
+    D["sd"] = [sd_row(i / 10, False) for i in range(301)]
+    out = eng.engagement_list(D)
+    self.assertEqual((out["events"], out["engaged_s"]), ([], 0.0))
+
+
+class TestFaultSummary(unittest.TestCase):
+  def test_three_second_run_at_both_rates(self):
+    for hz in (100, 50):
+      D = {"cs": [cs_full(i / hz, temp=5.0 <= i / hz < 8.0) for i in range(10 * hz + 1)]}
+      f = eng.fault_summary(D)
+      self.assertEqual(f["steerFaultTemporary"]["episodes"], 1, hz)
+      self.assertAlmostEqual(f["steerFaultTemporary"]["seconds"], 3.0, places=6)
+      self.assertEqual(f["steerFaultPermanent"], {"seconds": 0.0, "episodes": 0})
+      self.assertEqual(f["accFaulted"], {"seconds": 0.0, "episodes": 0})
+
+  def test_two_episodes_and_flags_are_separate(self):
+    D = {"cs": [cs_full(i / 100, perm=100 <= i < 150 or 300 <= i < 310, acc=i >= 900) for i in range(1001)]}
+    f = eng.fault_summary(D)
+    self.assertEqual(f["steerFaultPermanent"]["episodes"], 2)
+    self.assertAlmostEqual(f["steerFaultPermanent"]["seconds"], 0.6)
+    self.assertEqual(f["accFaulted"]["episodes"], 1)
+    self.assertAlmostEqual(f["accFaulted"]["seconds"], 1.0)  # 101 flagged rows; the last has no next row to count
+    self.assertEqual(f["steerFaultTemporary"]["episodes"], 0)
+
+  def test_hole_in_the_log_is_not_fault_time(self):
+    D = {"cs": [cs_full(t, temp=True) for t in (0.0, 0.01, 0.02, 60.0, 60.01)] + [cs_full(60.02)]}
+    f = eng.fault_summary(D)["steerFaultTemporary"]
+    self.assertEqual(f["episodes"], 2)
+    self.assertAlmostEqual(f["seconds"], 0.01 + 0.01 + eng.FAULT_GAP + 0.01 + 0.01)
+
+  def test_empty(self):
+    f = eng.fault_summary({"cs": []})
+    self.assertEqual(set(f), {"steerFaultTemporary", "steerFaultPermanent", "accFaulted"})
+    self.assertTrue(all(v == {"seconds": 0.0, "episodes": 0} for v in f.values()))
+    self.assertEqual(eng.fault_summary({})["accFaulted"]["episodes"], 0)
+
+
+class TestMainOutput(unittest.TestCase):
+  def test_main_prints_from_the_pure_functions(self):
+    D = pedal_drive(50, brake_at=19.6)
+    D["cs"] = [cs_full(r[0], brake=r[4], temp=5.0 <= r[0] < 8.0) for r in D["cs"]]
+    with tempfile.TemporaryDirectory() as d:
+      path = os.path.join(d, "x.json")
+      with open(path, "w") as f:
+        json.dump(D, f)
+      buf = io.StringIO()
+      with contextlib.redirect_stdout(buf):
+        eng.main(path)
+    out = buf.getvalue()
+    self.assertIn("steerFaultTemporary 3.0 s (1 episodes)", out)
+    self.assertIn("steerFaultPermanent 0.0 s (0 episodes)", out)
+    self.assertIn("ENGAGE  t= 0.17m speed  44.7 mph", out)
+    self.assertIn("DISENG  t= 0.33m speed  44.7 mph  brake=True gas=False events=[]", out)
+    self.assertIn("engaged 0.2 of 0.5 min (33%)", out)
+
+
 if __name__ == "__main__":
   unittest.main()

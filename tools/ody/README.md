@@ -135,15 +135,15 @@ This shows how many upstream commits aren't in this build yet, and lists any MVL
 
 ```bash
 python tools/ody/drive_report/extract.py ~/rlogs/00000008--83edc4fea4 /tmp/r8.json
-python tools/ody/drive_report/engagements.py /tmp/r8.json   # engagements, why each one ended, event episodes and durations, errors
+python tools/ody/drive_report/engagements.py /tmp/r8.json   # engagements, why each one ended, fault seconds, event episodes and durations, errors
 python tools/ody/drive_report/tracking.py /tmp/r8.json      # accel tracking by request band, gas overrides, lateral error by speed, saturation
 python tools/ody/drive_report/uphill.py /tmp/r8.json [...]  # shortfall against grade (the known ~0.2 m/s² uphill gap)
 
 # straight from rlogs, any number of routes (route prefix = rlogs/<route>, without the segment number)
-python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # time at the 2560 steering limit / opened to 3840, by speed band
+python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # time at the 2560 steering limit / opened to 3840, and steer faults, by speed band
 python tools/ody/drive_report/stop_launch_report.py ~/rlogs/<route> [...]  # Brake Hold, op-long stops and launches
 python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires, what is in front, and how the van responded (peak aEgo, jerk, cmd, time to 2 m/s)
-python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph
+python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph, and what a "stay in ACC at >= 55 mph" rule would change
 ```
 
 What to look at after a drive:
@@ -154,6 +154,13 @@ What to look at after a drive:
 - **Disengage causes.** Brake disengages should be driver choice.
 - **Panda TX blocks.** They're benign when they happen only at engage and disengage edges.
 - **Event durations.** They come from `onroadEvents` message times (sent once a second or when the events change). Extracts made before this change show approximate durations, with a note.
+- **Fault seconds.** `engagements.py` prints `steerFaultTemporary`, `steerFaultPermanent` and `accFaulted` as seconds and episodes (a row counts the time to the next row, at most 0.5 s).
+- **Disengage pedal check.** A brake or gas press from 0.5 s before to 0.05 s after the disengage is flagged (by time, so it is the same at any row rate).
+- **Steering faults.** `steer_cap_report.py` lists temporary and permanent steer-fault episodes per speed band, and how many started within 1 s after the command was at or above 2560. It reads only engaged, hands-off frames, so a fault that drops the engagement is seen up to that moment. This is the evidence for the low-speed steering test branch (steering faults and brake drag).
+- **Stopping time.** `stop_launch_report.py` measures the "stopping" state from `logMonoTime`, from when `longControlState` last became `stopping` up to standstill (no row-count window, no 6 s cap).
+- **DEC highway rule.** `dec_report.py` ends with what "stay in ACC at 55 mph and above unless the model sees a stop" would have changed: seconds and episodes that would have stayed in ACC (by reason, with how many had a lead car or a driver pedal within 3 s) against what stays blended. `stopAhead`, `stopped` and `collision` stay blended; `collision` is always kept and cannot be removed. Reason `none` (drives from before the DEC reason was logged) counts as would-be ACC, so read those drives with care. It reports only; it changes nothing in the planner.
+
+All drive-report times come from row timestamps: a row counts the time to the next row (of the same route), at most a cap (`GAP`: 0.2 s for `dec_report.py`, 0.05 s for `steer_cap_report.py`), so dropped frames cost what they lasted and a hole in the log counts only the cap. The last row of a route counts one nominal frame in `dec_report.py` and nothing in `steer_cap_report.py`.
 
 ## Updating from upstream
 
