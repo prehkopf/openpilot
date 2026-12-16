@@ -1,0 +1,53 @@
+{
+  "builds": {
+    "ody-dev": {
+      "detached_writers": [
+        "manage_athenad",
+        "manage_sunnylinkd"
+      ],
+      "exchange_and_recovery_refused_with_two_then_one_writer": true,
+      "inactive_settings_unchanged_before_recovery": true,
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "source_sha256": {
+        "manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e",
+        "process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+        "process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c"
+      },
+      "writes_after_manager_exit_verified": true
+    },
+    "ody-next": {
+      "detached_writers": [
+        "manage_athenad",
+        "manage_sunnylinkd"
+      ],
+      "exchange_and_recovery_refused_with_two_then_one_writer": true,
+      "inactive_settings_unchanged_before_recovery": true,
+      "protected_kennesaw_recovery_after_both_writers_stopped": true,
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "source_sha256": {
+        "manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e",
+        "process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+        "process_config.py": "9c5f490da4b0cf270da01d88c7fae19ec4be34ca51aff620e1f0e0f017197f00"
+      },
+      "writes_after_manager_exit_verified": true
+    },
+    "ody-test": {
+      "detached_writers": [
+        "manage_athenad",
+        "manage_sunnylinkd"
+      ],
+      "exchange_and_recovery_refused_with_two_then_one_writer": true,
+      "inactive_settings_unchanged_before_recovery": true,
+      "protected_kennesaw_recovery_after_both_writers_stopped": true,
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "source_sha256": {
+        "manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e",
+        "process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+        "process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c"
+      },
+      "writes_after_manager_exit_verified": true
+    }
+  },
+  "candidate_writes_isolated_from_recovered_kennesaw": true,
+  "scope": "exact stock daemon process controls with network-disabled PC Params fixtures and real directory handoff"
+}

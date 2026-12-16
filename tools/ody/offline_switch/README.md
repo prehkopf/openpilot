@@ -331,6 +331,28 @@ unshare --net --mount --propagation private -- python -B tools/ody/offline_switc
 
 For each of the three pins, the exact process controls deferred the updater while excluded, and the offroad predicate kept it stopped in the simulated onroad state. A deliberate premature start produced a dead process handle that persisted after lock release. Applying the exclusion cleared the handle. With the lock released, the manager started a new updater child and verified the selected branch, commit and origin. The child reported the disabled-transport check and returned to idle. The simulated onroad transition stopped and reaped the child, followed by an explicit clean unmount of its surviving overlay. Nine source hashes independently matched the published Git objects. The repeat matched SHA-256 `39e71971bb5b25ade30a6f5dd5314ad50de60e564fa62567fda192dd9b3a3107`, and the direct updater report also matched its previous checksum. [Managed updater QA](managed-updater-qa.json)
 
+### Detached settings writers during recovery
+
+The detached writer bench uses each pinned `DaemonProcess` and the exact `manager_cleanup` from the selected PC app. It uses the Athena and Sunnylink process entries and substitutes their network payloads with local fixtures. Each fixture writes the daemon's ping key through that app's native Params library after manager cleanup and owner exit. The exchange owner tracks both known writers with PID file descriptors and supplies their liveness to the handoff gate.
+
+```bash
+unshare --net --mount --propagation private -- python -B tools/ody/offline_switch/daemon_writer_bench.py /path/to/three-worktree-parent
+```
+
+```mermaid
+flowchart LR
+  clean["Exact manager cleanup and owner exit"] --> both["Two detached writers survive"]
+  both --> one["Athena fixture exits. Sunnylink fixture remains."]
+  both --> refused["Selection and recovery refused. Journal stays intact."]
+  one --> refused
+  one --> drained["Both owned writer handles report exit"]
+  drained --> fallback["Pending candidate returns to sealed Kennesaw reserve"]
+```
+
+The runner exercises the real directory handoff on the staged native x86 application and synthetic settings. It uses positive parked evidence from the harness. It stops the local writer payloads through the fixture and checks process exit independently. Device activation still requires ownership of every relevant writer and its mount namespace. [Rehearsal decision criteria](rehearsal.md#updater-ownership-during-a-handoff)
+
+Both runs passed all 12 blocked transition and recovery probes. All six fixtures wrote after stock manager cleanup and owner exit. The repeat independently checked that every inactive settings store retained its daemon state before recovery. Ideal and Etowah each returned to the pre-staged Kennesaw copy with its original settings after both writers exited. All nine stock manager blob hashes matched the verified pins. All 107 focused offline tests passed. Report SHA-256 `4c0852d0e9eba1e4f92efc9c8c216258cfc0da537e06187b83268b0488e562f3`. [Detached settings writer QA](daemon-writer-qa.json)
+
 ## Runtime artifacts
 
 ```bash
