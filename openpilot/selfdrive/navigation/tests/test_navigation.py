@@ -346,6 +346,16 @@ class TestRouteEngine(unittest.TestCase):
     self.assert_maneuvers(self.maneuvers_at(0), [('', '', 111.195), ('', '', 222.39), ('arrive', '', 333.585)])
     self.assertTrue(self.last_message('navInstruction').valid)
 
+  def test_all_maneuvers_malformed_maneuver(self):
+    steps = self.ramp_route()
+    steps[1]['maneuver'] = ['on ramp', 'slight right']  # not a dict
+    steps[2]['maneuver'] = 7
+    steps[3]['maneuver'] = {'type': 5, 'modifier': ['right']}  # right keys, wrong types
+    self.response.json.return_value['routes'][0]['legs'][0]['steps'] = steps
+    self.load_route()
+    self.assert_maneuvers(self.maneuvers_at(0), [('', '', 111.195), ('', '', 222.39), ('', '', 333.585)])
+    self.assertTrue(self.last_message('navInstruction').valid)
+
   def test_route_sent_on_change_and_periodically(self):
     sent = lambda: sum(call.args[0] == 'navRoute' for call in self.pm.send.call_args_list)  # noqa: E731
     self.sm.frame = 1

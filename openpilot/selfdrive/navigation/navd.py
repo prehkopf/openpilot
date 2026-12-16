@@ -41,8 +41,12 @@ def set_all_maneuvers(instruction, route, step_idx, distance_to_maneuver):
   distance = distance_to_maneuver
   for step in route[step_idx + 1:]:
     if distance >= 0:  # one just passed, before the step transition, is behind the ego
-      maneuver = step.get('maneuver') or {}
-      maneuvers.append((distance, maneuver.get('type') or '', maneuver.get('modifier') or ''))
+      maneuver = step.get('maneuver')
+      if not isinstance(maneuver, dict):  # a malformed step must not stop the instruction from being sent
+        maneuver = {}
+      maneuver_type, modifier = maneuver.get('type'), maneuver.get('modifier')
+      maneuvers.append((distance, str(maneuver_type) if isinstance(maneuver_type, str) else '',
+                        str(modifier) if isinstance(modifier, str) else ''))
     distance += step['distance']
   out = instruction.init('allManeuvers', len(maneuvers))
   for item, (distance, maneuver_type, modifier) in zip(out, maneuvers, strict=True):
