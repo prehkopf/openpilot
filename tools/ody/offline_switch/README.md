@@ -49,6 +49,16 @@ All three pins passed. A separate `sha256sum` pass over the original worktrees m
 
 The stock updater creates an empty `.overlay_init` canary in the active app root at startup and removes it after the offline Git check fails. The overlay remains mounted even after the marker disappears and the updater exits. Keep the marker out of the sealed recovery copy and verify mount state directly before any exchange. [OverlayFS changes to underlying filesystems](https://docs.kernel.org/filesystems/overlayfs.html#changes-to-underlying-filesystems)
 
+### Model and updater checks with one settings store
+
+```bash
+unshare --net --mount --propagation private -- python -B tools/ody/offline_switch/portable_source_bench.py /path/to/three-worktree-parent --shared-runtime
+```
+
+Each relocated PC app initializes its synthetic settings with its native Params library, runs driving and driver-monitoring model smoke tests, then starts its stock updater. The model receipt must identify the same settings directory that native Params opened. The updater must write the expected branch, idle state and blocked-check count into that directory. A new Params process then reapplies the pinned manager-start clears and reopens the same settings directory with its saved profile. Finally, the runner rechecks the relocated Git tree and runtime files. [Shared settings and runtime QA](portable-shared-runtime-qa.json)
+
+All three PC checkouts passed both model smoke tests and the shared-settings checks. Their recorded updater receipts and all 29 runtime artifact hashes per build matched the preceding portable-native report. The model output counts matched the earlier exchange runs. The combined check uses one disposable startup per build. The handoff and power-cut matrices below cover application exchange and recovery. Report SHA-256 `06e5cf26368ec05dd99133d6a109945dd1077e1f2e376d00d80196550c532642`.
+
 ## Exact-source Panda comparison
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.

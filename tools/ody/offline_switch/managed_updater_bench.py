@@ -101,7 +101,7 @@ def _exercise(checkout: Path, build: str, revision: str) -> dict:
     args = [sys.executable, "-B", str(Path(__file__).resolve()), "--child", scratch, str(checkout), build, revision]
     merged = root / "staging/merged"
     try:
-      with subprocess.Popen(args, env=_bench_environment(root, checkout), cwd=root, stdin=subprocess.DEVNULL,
+      with subprocess.Popen(args, env=_bench_environment(root, checkout, build), cwd=root, stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True) as worker:
         try:
           stdout, stderr = worker.communicate(timeout=150)

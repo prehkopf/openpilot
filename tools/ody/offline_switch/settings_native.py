@@ -31,20 +31,21 @@ def _require(condition: bool, message: str) -> None:
     raise BenchError(message)
 
 
-def _scratch_store(active: Path, build: str) -> SettingsStore:
+def scratch_store(active: Path, build: str) -> SettingsStore:
   session = active.parent.parent
   _require(sys.platform == "linux" and platform.machine() == "x86_64" and not Path("/AGNOS").exists(),
            "native settings check requires an off-device Linux x86 bench")
-  _require(active.name == "active" and active.parent.name.startswith("rp75-handoff-")
-           and session.name.startswith("rp75-real-app-") and session.stat().st_mode & 0o077 == 0,
-           "native settings check requires a private app-exchange scratch directory")
+  _require(active.name == "active" and active.resolve() == active
+           and active.parent.name.startswith(("rp75-handoff-", "rp75-updater-portable-"))
+           and session.name.startswith("rp75-real-app-") and session.stat().st_mode & 0o077 == 0
+           and active.parent.stat().st_mode & 0o077 == 0, "native settings check requires a private runtime scratch directory")
   store = SettingsStore.for_build(active, build)
   _require(build in FIXTURES and store.root.resolve() == store.root, "invalid synthetic settings store")
   return store
 
 
 def run_settings(active: Path, build: str, revision: str, lease: int, *, phase: Phase) -> tuple[dict, StoreIdentity]:
-  store = _scratch_store(active, build)
+  store = scratch_store(active, build)
   imports = (active, active / "opendbc_repo", active / "msgq_repo")
   env = dict(os.environ, **store.environment(), PYTHONPATH=os.pathsep.join(map(str, imports)))
   result = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), build, revision, phase],
@@ -63,7 +64,7 @@ def run_settings(active: Path, build: str, revision: str, lease: int, *, phase: 
 def _child(build: str, revision: str, phase: Phase) -> dict:
   _require(phase in ("initialize", "resume", "unconfirmed"), "unknown native settings phase")
   active = Path.cwd()
-  store = _scratch_store(active, build)
+  store = scratch_store(active, build)
   _require(all(os.environ.get(name) == value for name, value in store.environment().items()), "settings environment is outside scratch")
   manifest = json.loads((active / RUNTIME_MANIFEST).read_bytes())
   _require((manifest["build"], manifest["revision"]) == (build, revision), "settings child opened the wrong active app")

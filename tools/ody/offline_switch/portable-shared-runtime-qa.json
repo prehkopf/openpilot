@@ -1,0 +1,2777 @@
+{
+  "builds": {
+    "ody-dev": {
+      "allocated_bytes": 2007810048,
+      "git_diff_clean": true,
+      "initialized_submodules": 7,
+      "inventory": {
+        "lfs_bytes": 945829543,
+        "lfs_files": 295,
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+        "submodules": {
+          "msgq_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+            "submodules": {}
+          },
+          "opendbc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "46fce3bb38e166dd6e2ff04877e0da089670350b",
+            "submodules": {}
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "03cac2d30e111e0689c0429cb8c1fe6cb5a905af",
+            "submodules": {}
+          },
+          "panda": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "9b969b15bf3e822567eb266cfae679353e167088",
+            "submodules": {}
+          },
+          "rednose_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "28d4a7f69e80e1c3e0d24ca0733d7daeaeade3d0",
+            "submodules": {}
+          },
+          "teleoprtc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "1aa8fc433bef1519a95c0700c96258c3be6dfb34",
+            "submodules": {}
+          },
+          "tinygrad_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "92b742f711c7d216fd3ed7a46a30a959e3c43bd4",
+            "submodules": {}
+          }
+        }
+      },
+      "native_runtime": {
+        "active_root_canary_created_on_start_and_removed_on_offline_check_failure": true,
+        "allocated_bytes_with_git_and_lfs": 2265014272,
+        "artifacts": {
+          "launch_chffrplus.sh": {
+            "bytes": 3801,
+            "sha256": "a8ebaeddcbf7abe18928db25573f82bab097869b6e592e83c47f370223f1d6eb"
+          },
+          "launch_env.sh": {
+            "bytes": 541,
+            "sha256": "3317160d7c1f69b7abf3243a997720a68a37d6fda1e84b58c45567e0028ae4c8"
+          },
+          "launch_openpilot.sh": {
+            "bytes": 48,
+            "sha256": "4953c87b2246a0b7032eb78001043674aeca3b7da0e6566f0c12cfc96e69e91d"
+          },
+          "msgq_repo/msgq/ipc_pyx.so": {
+            "bytes": 1606320,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "08ce5586da315a4e61c4c1f388c15df1b7de5be487526a938fcc9713484fd0d4",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.34",
+                "GLIBC_2.33",
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.3.4",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "msgq_repo/msgq/visionipc/visionipc_pyx.so": {
+            "bytes": 4451704,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "7aa2d9f4d2a7cfd311b734c965d851a846981edcae8803ecc1f58ab84e0d836d",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "GLIBCXX_3.4.11",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.22",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/common/hardware/comma/agnos.json": {
+            "bytes": 3791,
+            "sha256": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693"
+          },
+          "openpilot/common/libparams_c.so": {
+            "bytes": 4211536,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "b267e3f545b18579c6495fc7beb8b990833b7f86a50580eb68e758518f7b7812",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "CXXABI_1.3.7",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.13",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/acados_ocp_solver_pyx.so": {
+            "bytes": 2075968,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libacados_ocp_solver_long.so",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib",
+              "$ORIGIN"
+            ],
+            "sha256": "6b9eb4fcddbbf6321cb8277eedc29d421ff97407defad9b6e96a9b29cb3cd310",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.14",
+                "GLIBC_2.3.4",
+                "GLIBC_2.4",
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libacados.so": {
+            "bytes": 528680,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libqpOASES_e.so.3.1",
+              "libhpipm.so",
+              "libblasfeo.so",
+              "libm.so.6",
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "b5496cea328d9a239b1c1cb69b1327753e54eeebe331ef29ca91b97a85544228",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.14",
+                "GLIBC_2.7",
+                "GLIBC_2.2.5"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libacados_ocp_solver_long.so": {
+            "bytes": 214968,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libacados.so",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib",
+              "$ORIGIN"
+            ],
+            "sha256": "574c43e958f9c3d8b2e7a336da97b695bdcd569eb96dcf6fbf3d1834d605eee6",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.3.4",
+                "GLIBC_2.4",
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libblasfeo.so": {
+            "bytes": 1699728,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "4804a491b10ca1065010c84d1e7fb9cc005acd2cfed504f0655ba94bd77ac01b",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libhpipm.so": {
+            "bytes": 1523000,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libblasfeo.so",
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "1eac1f3673d6f99876104f86ef8b80f884f860ce77ba9ff135af5b2e355616c6",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libqpOASES_e.so.3.1": {
+            "bytes": 266280,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libm.so.6",
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "48444b891f694cb720146a2ce2a83a42086d8a911064e5b14df5f6d08486f47b",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.14",
+                "GLIBC_2.2.5",
+                "GLIBC_2.7"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/locationd/models/generated/libcar.so": {
+            "bytes": 31055808,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "d5cd245277d0ae2ebd97fca328f404c725cc583d90a10258ca72c776ff8eaad9",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.21",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4",
+                "CXXABI_1.3.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/locationd/models/generated/libpose.so": {
+            "bytes": 27088896,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "081765bf3920da366ed99c3919cbdd0d11591dc811582e291e82f151081552b2",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.2.5"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.21",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/selfdrive/modeld/models/dm_warp_1344x760_tinygrad.pkl": {
+            "bytes": 1409504,
+            "sha256": "322f6ac549ec64df484f939ad5d9e533971f8964a36396c1fcc0cc5cf0b8cb95"
+          },
+          "openpilot/selfdrive/modeld/models/dm_warp_1928x1208_tinygrad.pkl": {
+            "bytes": 1409518,
+            "sha256": "baf6c856f6652b6dce82b622769b349a47d1d90930628fa6486d1adb762ba503"
+          },
+          "openpilot/selfdrive/modeld/models/dmonitoring_model_tinygrad.pkl": {
+            "bytes": 13168511,
+            "sha256": "d4f7cc08cc392d185c52fac859e5126a45b38d39ab2b9b1a11fda000ef7ec9e5"
+          },
+          "openpilot/selfdrive/modeld/models/driving_tinygrad.pkl": {
+            "bytes": 70300092,
+            "sha256": "3d11d087770083e04c8a0746bf9834771ce5ef8c4dfbf0c342cd61a0b35e7a25"
+          },
+          "openpilot/selfdrive/modeld/models/driving_warp_1344x760_tinygrad.pkl": {
+            "bytes": 966209,
+            "sha256": "1bf2a3ef0b8f41dc6ab9a086891a56ce139d8aaa6ff4ee54a016def75be346a1"
+          },
+          "openpilot/selfdrive/modeld/models/driving_warp_1928x1208_tinygrad.pkl": {
+            "bytes": 965952,
+            "sha256": "c1ceb6218b35a5014534ad2e2661a1d42eb6927b1e118b3af7fc7d038731f0a7"
+          },
+          "openpilot/sunnypilot/selfdrive/locationd/locationd": {
+            "bytes": 23515232,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "liblive.so",
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib",
+              "/root/rp75-bench/ody-dev/openpilot/sunnypilot/selfdrive/locationd/models/generated"
+            ],
+            "sha256": "67500b14a8d49f3dcaa5575d083d267c650036a8e4d8e7e61428e26ab1266733",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.29",
+                "GLIBC_2.38",
+                "GLIBC_2.2.5"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/sunnypilot/selfdrive/locationd/models/generated/liblive.so": {
+            "bytes": 33985528,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "f8094d3fe27e31bda2fccda27dc477ab63d629cf0c21e7c8d5cdf8ecffbcf708",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.29",
+                "GLIBC_2.2.5"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.21",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4",
+                "CXXABI_1.3.5"
+              ]
+            }
+          },
+          "openpilot/system/loggerd/bootlog": {
+            "bytes": 8417544,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "bf21ec8f638a4e5e41562df97583625235679da83126b50156f990d737dfcafd",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.38",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.2",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/system/loggerd/encoderd": {
+            "bytes": 13365072,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "libavcodec.so.61",
+              "libavutil.so.59",
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "a7c23b6e44d38d8ea57fdc927ad407a890962f848f39a6e1c1421256e9f68a7e",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libavcodec.so.61": [
+                "LIBAVCODEC_61"
+              ],
+              "libavutil.so.59": [
+                "LIBAVUTIL_59"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.16",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/system/loggerd/loggerd": {
+            "bytes": 10130552,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "libavformat.so.61",
+              "libavcodec.so.61",
+              "libavutil.so.59",
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "b9743af067c8d1f076a7d6dbb271adfbf029ab9d6069d75958baf530fded1b5d",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libavcodec.so.61": [
+                "LIBAVCODEC_61"
+              ],
+              "libavformat.so.61": [
+                "LIBAVFORMAT_61"
+              ],
+              "libavutil.so.59": [
+                "LIBAVUTIL_59"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.38",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.2",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "panda/board/obj/bootstub.panda_h7.bin": {
+            "bytes": 18932,
+            "sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7"
+          },
+          "panda/board/obj/panda_h7.bin.signed": {
+            "bytes": 105512,
+            "sha256": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8"
+          },
+          "rednose_repo/rednose/helpers/ekf_sym_pyx.so": {
+            "bytes": 4660184,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "25b6fe690614254b2d2b6652aac283ef64d763ac5bd95ae457efef72425b3c11",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.34",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.21"
+              ]
+            }
+          }
+        },
+        "runtime_and_git_verified_after_unmount": true,
+        "updater_and_native_params_loaded_from_relocated_app": true
+      },
+      "shallow_without_external_objects": true,
+      "shared_runtime_smoke": {
+        "model_smoke": [
+          "driver monitoring: 553 outputs, 266 ms, finite=True",
+          "driving model: 21 outputs, finite=True"
+        ],
+        "runtime_manifest_sha256": "b61ed86d5000230269ed98cc06ebf94f80347983c35250dd8b20243a28a2fea5",
+        "same_settings_directory": true,
+        "settings_initialization": {
+          "build": "ody-dev",
+          "native_settings_verified": true,
+          "phase": "initialize",
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+        },
+        "settings_reopen": {
+          "build": "ody-dev",
+          "native_settings_verified": true,
+          "phase": "resume",
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+        },
+        "transient_updater_state_cleared_on_reopen": true,
+        "updater_state_seen_in_store": true
+      },
+      "storage": {
+        "attribute_overrides": [
+          "openpilot/selfdrive/modeld/models/big_driving_warp_1344x760_tinygrad.pkl",
+          "openpilot/selfdrive/modeld/models/big_driving_warp_1928x1208_tinygrad.pkl"
+        ],
+        "children": {
+          "msgq_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 516096,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/msgq.git"
+          },
+          "opendbc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 1703936,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/prehkopf/opendbc"
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 319488,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/neural-network-data.git"
+          },
+          "panda": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 569344,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnyhaibin/panda.git"
+          },
+          "rednose_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 749568,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/rednose.git"
+          },
+          "teleoprtc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 278528,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/teleoprtc"
+          },
+          "tinygrad_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 11927552,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/tinygrad.git"
+          }
+        },
+        "git_allocated_bytes_excluding_lfs_objects": 7860224,
+        "lfs_cache_allocated_bytes": 948424704,
+        "lfs_manifest_sha256": "05c3a351dc7689d8ddb5deebcfc922ca85574ddbca87657f7132f57887e9f91f",
+        "origin": "https://github.com/prehkopf/openpilot.git"
+      },
+      "updater": {
+        "held_lock_refused": true,
+        "offline_check": {
+          "build": "ody-dev",
+          "failures": 1,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "offline-check",
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "state": "idle"
+        },
+        "overlay_cleanly_unmounted": true,
+        "overlay_survived_process_exit": true,
+        "ready_after_release": {
+          "build": "ody-dev",
+          "failures": 0,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "ready",
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "state": "idle"
+        },
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+        "updater_sha256": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+      }
+    },
+    "ody-next": {
+      "allocated_bytes": 1966780416,
+      "git_diff_clean": true,
+      "initialized_submodules": 7,
+      "inventory": {
+        "lfs_bytes": 926033247,
+        "lfs_files": 295,
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+        "submodules": {
+          "msgq_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+            "submodules": {}
+          },
+          "opendbc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "6c9f3cdae26b73d537f5f092dcea104d5c2cf5c5",
+            "submodules": {}
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "03cac2d30e111e0689c0429cb8c1fe6cb5a905af",
+            "submodules": {}
+          },
+          "panda": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "9b969b15bf3e822567eb266cfae679353e167088",
+            "submodules": {}
+          },
+          "rednose_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "28d4a7f69e80e1c3e0d24ca0733d7daeaeade3d0",
+            "submodules": {}
+          },
+          "teleoprtc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "1aa8fc433bef1519a95c0700c96258c3be6dfb34",
+            "submodules": {}
+          },
+          "tinygrad_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "69fd4d34d4430036378aba2b43f9d339cdd6ea73",
+            "submodules": {}
+          }
+        }
+      },
+      "native_runtime": {
+        "active_root_canary_created_on_start_and_removed_on_offline_check_failure": true,
+        "allocated_bytes_with_git_and_lfs": 2222813184,
+        "artifacts": {
+          "launch_chffrplus.sh": {
+            "bytes": 3714,
+            "sha256": "f7b45eca535131c82747798f3cacbb9c79bed98db5d9ee5c343e19fc0a76bb6a"
+          },
+          "launch_env.sh": {
+            "bytes": 541,
+            "sha256": "3317160d7c1f69b7abf3243a997720a68a37d6fda1e84b58c45567e0028ae4c8"
+          },
+          "launch_openpilot.sh": {
+            "bytes": 48,
+            "sha256": "4953c87b2246a0b7032eb78001043674aeca3b7da0e6566f0c12cfc96e69e91d"
+          },
+          "msgq_repo/msgq/ipc_pyx.so": {
+            "bytes": 1606320,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "08ce5586da315a4e61c4c1f388c15df1b7de5be487526a938fcc9713484fd0d4",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.34",
+                "GLIBC_2.33",
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.3.4",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "msgq_repo/msgq/visionipc/visionipc_pyx.so": {
+            "bytes": 4451704,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "a5851b7d9baa4d22ca57c345c88a332f648c073463c34432bcae94e501e6c142",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "GLIBCXX_3.4.11",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.22",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/common/hardware/comma/agnos.json": {
+            "bytes": 3791,
+            "sha256": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693"
+          },
+          "openpilot/common/libparams_c.so": {
+            "bytes": 4187440,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "2dfbfd66f7f61396f4368aed90d1110296fe1fa60686df5b3203f7502e3ce8d3",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "CXXABI_1.3.7",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.13",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/acados_ocp_solver_pyx.so": {
+            "bytes": 2075968,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libacados_ocp_solver_long.so",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib",
+              "$ORIGIN"
+            ],
+            "sha256": "6b9eb4fcddbbf6321cb8277eedc29d421ff97407defad9b6e96a9b29cb3cd310",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.14",
+                "GLIBC_2.3.4",
+                "GLIBC_2.4",
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libacados.so": {
+            "bytes": 528680,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libqpOASES_e.so.3.1",
+              "libhpipm.so",
+              "libblasfeo.so",
+              "libm.so.6",
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "b5496cea328d9a239b1c1cb69b1327753e54eeebe331ef29ca91b97a85544228",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.14",
+                "GLIBC_2.7",
+                "GLIBC_2.2.5"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libacados_ocp_solver_long.so": {
+            "bytes": 214968,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libacados.so",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib",
+              "$ORIGIN"
+            ],
+            "sha256": "574c43e958f9c3d8b2e7a336da97b695bdcd569eb96dcf6fbf3d1834d605eee6",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.3.4",
+                "GLIBC_2.4",
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libblasfeo.so": {
+            "bytes": 1699728,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "4804a491b10ca1065010c84d1e7fb9cc005acd2cfed504f0655ba94bd77ac01b",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libhpipm.so": {
+            "bytes": 1523000,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libblasfeo.so",
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "1eac1f3673d6f99876104f86ef8b80f884f860ce77ba9ff135af5b2e355616c6",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libqpOASES_e.so.3.1": {
+            "bytes": 266280,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libm.so.6",
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "48444b891f694cb720146a2ce2a83a42086d8a911064e5b14df5f6d08486f47b",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.14",
+                "GLIBC_2.2.5",
+                "GLIBC_2.7"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/locationd/models/generated/libcar.so": {
+            "bytes": 31055808,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "aab9284c1f6a050ca28ab7ace93b891c54512ac3cf12b3799e09708fb6090b79",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.21",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4",
+                "CXXABI_1.3.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/locationd/models/generated/libpose.so": {
+            "bytes": 27088896,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "081765bf3920da366ed99c3919cbdd0d11591dc811582e291e82f151081552b2",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.2.5"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.21",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/selfdrive/modeld/models/dm_warp_1344x760_tinygrad.pkl": {
+            "bytes": 1409504,
+            "sha256": "322f6ac549ec64df484f939ad5d9e533971f8964a36396c1fcc0cc5cf0b8cb95"
+          },
+          "openpilot/selfdrive/modeld/models/dm_warp_1928x1208_tinygrad.pkl": {
+            "bytes": 1409518,
+            "sha256": "baf6c856f6652b6dce82b622769b349a47d1d90930628fa6486d1adb762ba503"
+          },
+          "openpilot/selfdrive/modeld/models/dmonitoring_model_tinygrad.pkl": {
+            "bytes": 12817944,
+            "sha256": "8492b237d59357c23d4bdd0ca6392f3cb940b50655a52525f4fd317a1e4e28a6"
+          },
+          "openpilot/selfdrive/modeld/models/driving_tinygrad.pkl": {
+            "bytes": 69657495,
+            "sha256": "34e3df2bc122791235b8005ec839ef5c254f53c9e162f25b22ee52995e3a05ce"
+          },
+          "openpilot/selfdrive/modeld/models/driving_warp_1344x760_tinygrad.pkl": {
+            "bytes": 966209,
+            "sha256": "1bf2a3ef0b8f41dc6ab9a086891a56ce139d8aaa6ff4ee54a016def75be346a1"
+          },
+          "openpilot/selfdrive/modeld/models/driving_warp_1928x1208_tinygrad.pkl": {
+            "bytes": 965952,
+            "sha256": "c1ceb6218b35a5014534ad2e2661a1d42eb6927b1e118b3af7fc7d038731f0a7"
+          },
+          "openpilot/sunnypilot/selfdrive/locationd/locationd": {
+            "bytes": 23481600,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "liblive.so",
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib",
+              "/root/rp75-bench/ody-next/openpilot/sunnypilot/selfdrive/locationd/models/generated"
+            ],
+            "sha256": "bcf07a6c6ede3df031acae71854c75b836dc4254816b036465b6277193684f91",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.29",
+                "GLIBC_2.38",
+                "GLIBC_2.2.5"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/sunnypilot/selfdrive/locationd/models/generated/liblive.so": {
+            "bytes": 33985528,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "3242d81dd013065fccd201add77b0c8fa0e1884f3821253d0ddb5c2fa023e910",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.29",
+                "GLIBC_2.2.5"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.21",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4",
+                "CXXABI_1.3.5"
+              ]
+            }
+          },
+          "openpilot/system/loggerd/bootlog": {
+            "bytes": 8381224,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "f43566005722f0242e27c0aaf049fe78bec58236fe8a96f346624c468e7a0d3d",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.38",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.2",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/system/loggerd/encoderd": {
+            "bytes": 13317424,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "libavcodec.so.61",
+              "libavutil.so.59",
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "567e84f17b68a2e2ffc5f2e55bd29884818bdc4453899499341e485e25132187",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libavcodec.so.61": [
+                "LIBAVCODEC_61"
+              ],
+              "libavutil.so.59": [
+                "LIBAVUTIL_59"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.16",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/system/loggerd/loggerd": {
+            "bytes": 10092984,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "libavformat.so.61",
+              "libavcodec.so.61",
+              "libavutil.so.59",
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "f768ad13b22a7875ba4a958f33427824465c82b8e159adfe76ca861520aa409e",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libavcodec.so.61": [
+                "LIBAVCODEC_61"
+              ],
+              "libavformat.so.61": [
+                "LIBAVFORMAT_61"
+              ],
+              "libavutil.so.59": [
+                "LIBAVUTIL_59"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.38",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.2",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "panda/board/obj/bootstub.panda_h7.bin": {
+            "bytes": 18932,
+            "sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7"
+          },
+          "panda/board/obj/panda_h7.bin.signed": {
+            "bytes": 105512,
+            "sha256": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8"
+          },
+          "rednose_repo/rednose/helpers/ekf_sym_pyx.so": {
+            "bytes": 4660208,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "0dc0e53142a060b0c1b0aa87b78d5f89ee77a333dcd8d893477b9b93b40c99b2",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.34",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.21"
+              ]
+            }
+          }
+        },
+        "runtime_and_git_verified_after_unmount": true,
+        "updater_and_native_params_loaded_from_relocated_app": true
+      },
+      "shallow_without_external_objects": true,
+      "shared_runtime_smoke": {
+        "model_smoke": [
+          "driver monitoring: 553 outputs, 269 ms, finite=True",
+          "driving model: 21 outputs, finite=True"
+        ],
+        "runtime_manifest_sha256": "8af44d805e95084b97361cd1e939a5676e72977cfa0263fe882ddcc4d308bdce",
+        "same_settings_directory": true,
+        "settings_initialization": {
+          "build": "ody-next",
+          "native_settings_verified": true,
+          "phase": "initialize",
+          "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+        },
+        "settings_reopen": {
+          "build": "ody-next",
+          "native_settings_verified": true,
+          "phase": "resume",
+          "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+        },
+        "transient_updater_state_cleared_on_reopen": true,
+        "updater_state_seen_in_store": true
+      },
+      "storage": {
+        "attribute_overrides": [],
+        "children": {
+          "msgq_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 516096,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/msgq.git"
+          },
+          "opendbc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 1654784,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/prehkopf/opendbc"
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 319488,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/neural-network-data.git"
+          },
+          "panda": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 569344,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnyhaibin/panda.git"
+          },
+          "rednose_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 749568,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/rednose.git"
+          },
+          "teleoprtc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 278528,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/teleoprtc"
+          },
+          "tinygrad_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 11915264,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/tinygrad.git"
+          }
+        },
+        "git_allocated_bytes_excluding_lfs_objects": 7442432,
+        "lfs_cache_allocated_bytes": 928612352,
+        "lfs_manifest_sha256": "41d342f483e054893fba3ff44b28e1e40dd157356b2e45c7e836031e606380d3",
+        "origin": "https://github.com/prehkopf/openpilot.git"
+      },
+      "updater": {
+        "held_lock_refused": true,
+        "offline_check": {
+          "build": "ody-next",
+          "failures": 1,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "offline-check",
+          "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+          "state": "idle"
+        },
+        "overlay_cleanly_unmounted": true,
+        "overlay_survived_process_exit": true,
+        "ready_after_release": {
+          "build": "ody-next",
+          "failures": 0,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "ready",
+          "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+          "state": "idle"
+        },
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+        "updater_sha256": "7404199d0d21728602fc93c13fd42b9516a31858413c5935e4ef2d0a6658bc47"
+      }
+    },
+    "ody-test": {
+      "allocated_bytes": 2007359488,
+      "git_diff_clean": true,
+      "initialized_submodules": 7,
+      "inventory": {
+        "lfs_bytes": 945829543,
+        "lfs_files": 295,
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+        "submodules": {
+          "msgq_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+            "submodules": {}
+          },
+          "opendbc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "0005f6b5cadd4d673159a581d66273ddcdea24e5",
+            "submodules": {}
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "03cac2d30e111e0689c0429cb8c1fe6cb5a905af",
+            "submodules": {}
+          },
+          "panda": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "9b969b15bf3e822567eb266cfae679353e167088",
+            "submodules": {}
+          },
+          "rednose_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "28d4a7f69e80e1c3e0d24ca0733d7daeaeade3d0",
+            "submodules": {}
+          },
+          "teleoprtc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "1aa8fc433bef1519a95c0700c96258c3be6dfb34",
+            "submodules": {}
+          },
+          "tinygrad_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "92b742f711c7d216fd3ed7a46a30a959e3c43bd4",
+            "submodules": {}
+          }
+        }
+      },
+      "native_runtime": {
+        "active_root_canary_created_on_start_and_removed_on_offline_check_failure": true,
+        "allocated_bytes_with_git_and_lfs": 2264489984,
+        "artifacts": {
+          "launch_chffrplus.sh": {
+            "bytes": 3714,
+            "sha256": "f7b45eca535131c82747798f3cacbb9c79bed98db5d9ee5c343e19fc0a76bb6a"
+          },
+          "launch_env.sh": {
+            "bytes": 541,
+            "sha256": "3317160d7c1f69b7abf3243a997720a68a37d6fda1e84b58c45567e0028ae4c8"
+          },
+          "launch_openpilot.sh": {
+            "bytes": 48,
+            "sha256": "4953c87b2246a0b7032eb78001043674aeca3b7da0e6566f0c12cfc96e69e91d"
+          },
+          "msgq_repo/msgq/ipc_pyx.so": {
+            "bytes": 1606320,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "08ce5586da315a4e61c4c1f388c15df1b7de5be487526a938fcc9713484fd0d4",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.34",
+                "GLIBC_2.33",
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.3.4",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "msgq_repo/msgq/visionipc/visionipc_pyx.so": {
+            "bytes": 4451728,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "4c0e7235ec8432f35d6822c57c0f84d8ade56aa0915bb20f96aa59e536c5872d",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "GLIBCXX_3.4.11",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.22",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/common/hardware/comma/agnos.json": {
+            "bytes": 3791,
+            "sha256": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693"
+          },
+          "openpilot/common/libparams_c.so": {
+            "bytes": 4194368,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "db1c68b80043296002932bc35c1622d4bb8c91a22c06e3f11135bf04c7a4672c",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "CXXABI_1.3.7",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.13",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/acados_ocp_solver_pyx.so": {
+            "bytes": 2075968,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libacados_ocp_solver_long.so",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib",
+              "$ORIGIN"
+            ],
+            "sha256": "6b9eb4fcddbbf6321cb8277eedc29d421ff97407defad9b6e96a9b29cb3cd310",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.14",
+                "GLIBC_2.3.4",
+                "GLIBC_2.4",
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libacados.so": {
+            "bytes": 528680,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libqpOASES_e.so.3.1",
+              "libhpipm.so",
+              "libblasfeo.so",
+              "libm.so.6",
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "b5496cea328d9a239b1c1cb69b1327753e54eeebe331ef29ca91b97a85544228",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.14",
+                "GLIBC_2.7",
+                "GLIBC_2.2.5"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libacados_ocp_solver_long.so": {
+            "bytes": 214968,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libacados.so",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib",
+              "$ORIGIN"
+            ],
+            "sha256": "574c43e958f9c3d8b2e7a336da97b695bdcd569eb96dcf6fbf3d1834d605eee6",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.3.4",
+                "GLIBC_2.4",
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libblasfeo.so": {
+            "bytes": 1699728,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "4804a491b10ca1065010c84d1e7fb9cc005acd2cfed504f0655ba94bd77ac01b",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libhpipm.so": {
+            "bytes": 1523000,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libblasfeo.so",
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "1eac1f3673d6f99876104f86ef8b80f884f860ce77ba9ff135af5b2e355616c6",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/libqpOASES_e.so.3.1": {
+            "bytes": 266280,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libm.so.6",
+              "libc.so.6"
+            ],
+            "search_paths": [],
+            "sha256": "48444b891f694cb720146a2ce2a83a42086d8a911064e5b14df5f6d08486f47b",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.14",
+                "GLIBC_2.2.5",
+                "GLIBC_2.7"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.2.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/locationd/models/generated/libcar.so": {
+            "bytes": 31055808,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "aab9284c1f6a050ca28ab7ace93b891c54512ac3cf12b3799e09708fb6090b79",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.21",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4",
+                "CXXABI_1.3.5"
+              ]
+            }
+          },
+          "openpilot/selfdrive/locationd/models/generated/libpose.so": {
+            "bytes": 27088896,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "081765bf3920da366ed99c3919cbdd0d11591dc811582e291e82f151081552b2",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.2.5"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.21",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/selfdrive/modeld/models/dm_warp_1344x760_tinygrad.pkl": {
+            "bytes": 1409504,
+            "sha256": "322f6ac549ec64df484f939ad5d9e533971f8964a36396c1fcc0cc5cf0b8cb95"
+          },
+          "openpilot/selfdrive/modeld/models/dm_warp_1928x1208_tinygrad.pkl": {
+            "bytes": 1409518,
+            "sha256": "baf6c856f6652b6dce82b622769b349a47d1d90930628fa6486d1adb762ba503"
+          },
+          "openpilot/selfdrive/modeld/models/dmonitoring_model_tinygrad.pkl": {
+            "bytes": 13168514,
+            "sha256": "10f5ea686ae217251b4e4e939bd508fc09216a5d78fb1f5b61f037ac56afe739"
+          },
+          "openpilot/selfdrive/modeld/models/driving_tinygrad.pkl": {
+            "bytes": 70300092,
+            "sha256": "237f4c19185b6a8f2a322d7af3979e87f9ba1d4b29677c84d21c12b6c2acb743"
+          },
+          "openpilot/selfdrive/modeld/models/driving_warp_1344x760_tinygrad.pkl": {
+            "bytes": 966209,
+            "sha256": "1bf2a3ef0b8f41dc6ab9a086891a56ce139d8aaa6ff4ee54a016def75be346a1"
+          },
+          "openpilot/selfdrive/modeld/models/driving_warp_1928x1208_tinygrad.pkl": {
+            "bytes": 965952,
+            "sha256": "c1ceb6218b35a5014534ad2e2661a1d42eb6927b1e118b3af7fc7d038731f0a7"
+          },
+          "openpilot/sunnypilot/selfdrive/locationd/locationd": {
+            "bytes": 23502160,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "liblive.so",
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib",
+              "/root/rp75-bench/ody-test/openpilot/sunnypilot/selfdrive/locationd/models/generated"
+            ],
+            "sha256": "0882e7e5de8a8aa7330ddad63fd99b6f683dbd5ca73f395f3ca6fafbd6fca9d6",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.29",
+                "GLIBC_2.38",
+                "GLIBC_2.2.5"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/sunnypilot/selfdrive/locationd/models/generated/liblive.so": {
+            "bytes": 33985528,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "3242d81dd013065fccd201add77b0c8fa0e1884f3821253d0ddb5c2fa023e910",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libm.so.6": [
+                "GLIBC_2.29",
+                "GLIBC_2.2.5"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.21",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4",
+                "CXXABI_1.3.5"
+              ]
+            }
+          },
+          "openpilot/system/loggerd/bootlog": {
+            "bytes": 8404472,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "f1d84909004a81714aa8e01874a1dd436e207b13325455679103089b89e878a1",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.38",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.2",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/system/loggerd/encoderd": {
+            "bytes": 13352000,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "libavcodec.so.61",
+              "libavutil.so.59",
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "5cfde1feac0ad9ff57808a698bb05498f296b5038696162c486c5813eaaf5c6d",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libavcodec.so.61": [
+                "LIBAVCODEC_61"
+              ],
+              "libavutil.so.59": [
+                "LIBAVUTIL_59"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.38",
+                "GLIBC_2.8",
+                "GLIBC_2.16",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.3.2",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "openpilot/system/loggerd/loggerd": {
+            "bytes": 10117480,
+            "interpreter": "/lib64/ld-linux-x86-64.so.2",
+            "machine": "x86_64",
+            "needed": [
+              "libavformat.so.61",
+              "libavcodec.so.61",
+              "libavutil.so.59",
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "1ebff864b713e73fbf416db5932bc3ac40698eb3097a92206120c74181ce6f56",
+            "version_needs": {
+              "ld-linux-x86-64.so.2": [
+                "GLIBC_2.3"
+              ],
+              "libavcodec.so.61": [
+                "LIBAVCODEC_61"
+              ],
+              "libavformat.so.61": [
+                "LIBAVFORMAT_61"
+              ],
+              "libavutil.so.59": [
+                "LIBAVUTIL_59"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.8",
+                "GLIBC_2.3",
+                "GLIBC_2.9",
+                "GLIBC_2.38",
+                "GLIBC_2.7",
+                "GLIBC_2.4",
+                "GLIBC_2.17",
+                "GLIBC_2.33",
+                "GLIBC_2.14",
+                "GLIBC_2.10",
+                "GLIBC_2.32",
+                "GLIBC_2.34",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.2",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.20",
+                "CXXABI_1.3.3",
+                "CXXABI_1.3.9",
+                "CXXABI_1.3.11",
+                "CXXABI_1.3.2",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.26",
+                "GLIBCXX_3.4.9",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.30",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.14",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.22",
+                "CXXABI_1.3.13",
+                "GLIBCXX_3.4.15",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "panda/board/obj/bootstub.panda_h7.bin": {
+            "bytes": 18932,
+            "sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7"
+          },
+          "panda/board/obj/panda_h7.bin.signed": {
+            "bytes": 105512,
+            "sha256": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8"
+          },
+          "rednose_repo/rednose/helpers/ekf_sym_pyx.so": {
+            "bytes": 4660208,
+            "interpreter": null,
+            "machine": "x86_64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "search_paths": [
+              "/root/odynext/.venv/lib/python3.12/site-packages/ffmpeg/install/lib"
+            ],
+            "sha256": "0dc0e53142a060b0c1b0aa87b78d5f89ee77a333dcd8d893477b9b93b40c99b2",
+            "version_needs": {
+              "libc.so.6": [
+                "GLIBC_2.4",
+                "GLIBC_2.34",
+                "GLIBC_2.14",
+                "GLIBC_2.2.5",
+                "GLIBC_2.3.4"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4",
+                "CXXABI_1.3.5",
+                "GLIBCXX_3.4.21"
+              ]
+            }
+          }
+        },
+        "runtime_and_git_verified_after_unmount": true,
+        "updater_and_native_params_loaded_from_relocated_app": true
+      },
+      "shallow_without_external_objects": true,
+      "shared_runtime_smoke": {
+        "model_smoke": [
+          "driver monitoring: 553 outputs, 280 ms, finite=True",
+          "driving model: 21 outputs, finite=True"
+        ],
+        "runtime_manifest_sha256": "4c30bdabaebb676e6091f0d8afd52848248cc67ca793d0368be2011cf7e08059",
+        "same_settings_directory": true,
+        "settings_initialization": {
+          "build": "ody-test",
+          "native_settings_verified": true,
+          "phase": "initialize",
+          "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+        },
+        "settings_reopen": {
+          "build": "ody-test",
+          "native_settings_verified": true,
+          "phase": "resume",
+          "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+        },
+        "transient_updater_state_cleared_on_reopen": true,
+        "updater_state_seen_in_store": true
+      },
+      "storage": {
+        "attribute_overrides": [
+          "openpilot/selfdrive/modeld/models/big_driving_warp_1344x760_tinygrad.pkl",
+          "openpilot/selfdrive/modeld/models/big_driving_warp_1928x1208_tinygrad.pkl"
+        ],
+        "children": {
+          "msgq_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 516096,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/msgq.git"
+          },
+          "opendbc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 1654784,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/prehkopf/opendbc"
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 319488,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/neural-network-data.git"
+          },
+          "panda": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 569344,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnyhaibin/panda.git"
+          },
+          "rednose_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 749568,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/rednose.git"
+          },
+          "teleoprtc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 278528,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/teleoprtc"
+          },
+          "tinygrad_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 11935744,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/tinygrad.git"
+          }
+        },
+        "git_allocated_bytes_excluding_lfs_objects": 7835648,
+        "lfs_cache_allocated_bytes": 948416512,
+        "lfs_manifest_sha256": "05c3a351dc7689d8ddb5deebcfc922ca85574ddbca87657f7132f57887e9f91f",
+        "origin": "https://github.com/prehkopf/openpilot.git"
+      },
+      "updater": {
+        "held_lock_refused": true,
+        "offline_check": {
+          "build": "ody-test",
+          "failures": 1,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "offline-check",
+          "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+          "state": "idle"
+        },
+        "overlay_cleanly_unmounted": true,
+        "overlay_survived_process_exit": true,
+        "ready_after_release": {
+          "build": "ody-test",
+          "failures": 0,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "ready",
+          "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+          "state": "idle"
+        },
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+        "updater_sha256": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+      }
+    }
+  },
+  "scope": "exact Git/LFS source, native PC models, settings and stock updater from the same relocated app"
+}

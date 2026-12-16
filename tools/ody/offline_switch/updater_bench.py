@@ -16,6 +16,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 from app_exchange import _hold_lock
 from bench import BenchError
 from run_source_bench import REVISIONS
+from settings_native import scratch_store
 from source_inventory import InventoryError, verify_checkout
 
 
@@ -64,10 +65,19 @@ def _read_report(reader: int, logs=None) -> dict:
   raise BenchError("updater did not produce a receipt")
 
 
-def _bench_environment(root: Path, checkout: Path) -> dict[str, str]:
+def _params_environment(root: Path, checkout: Path, build: str) -> dict[str, str]:
+  if root.name.startswith("rp75-updater-portable-") and root.parent.name.startswith("rp75-real-app-"):
+    _require(checkout == root / "active", "shared synthetic settings require the relocated runtime")
+    store = scratch_store(checkout, build)
+    store.identity()
+    return store.environment()
+  return {"PARAMS_ROOT": str(root / "settings"), "OPENPILOT_PREFIX": root.name}
+
+
+def _bench_environment(root: Path, checkout: Path, build: str) -> dict[str, str]:
   return dict(ENV, PYTHONPATH=os.pathsep.join(str(checkout / name) for name in (".", "opendbc_repo", "msgq_repo")),
-              UPDATER_LOCK_FILE=str(root / "updater.lock"), UPDATER_STAGING_ROOT=str(root / "staging"), PARAMS_ROOT=str(root / "settings"),
-              OPENPILOT_PREFIX=root.name)
+              UPDATER_LOCK_FILE=str(root / "updater.lock"), UPDATER_STAGING_ROOT=str(root / "staging"),
+              **_params_environment(root, checkout, build))
 
 
 def _verify_build(root: Path, checkout: Path, build: str, revision: str) -> dict:
@@ -80,7 +90,7 @@ def _verify_updater(root: Path, checkout: Path, build: str, revision: str) -> di
   app, stage, lock = (root / name for name in ("active", "staging", "updater.lock"))
   merged = stage / "merged"
   canary = app / ".overlay_init"
-  env = _bench_environment(root, checkout)
+  env = _bench_environment(root, checkout, build)
   argv = [sys.executable, "-B", str(Path(__file__).resolve()), "--child", str(root), str(checkout), build, revision]
 
   with _hold_lock(lock):
@@ -137,7 +147,7 @@ def _configure_updater(root: Path, checkout: Path, build: str, revision: str, wr
   _require_bench()
   _require(root.resolve() == root and root.name.startswith("rp75-updater-") and root.stat().st_mode & 0o077 == 0, "expected private updater scratch")
   app, stage, lock = (root / name for name in ("active", "staging", "updater.lock"))
-  _require(os.environ.get("PARAMS_ROOT") == str(root / "settings") and os.environ.get("OPENPILOT_PREFIX") == root.name
+  _require(all(os.environ.get(name) == value for name, value in _params_environment(root, checkout, build).items())
            and os.environ.get("UPDATER_STAGING_ROOT") == str(stage) and os.environ.get("UPDATER_LOCK_FILE") == str(lock)
            and os.environ.get("GIT_ALLOW_PROTOCOL") == "", "updater environment escaped scratch")
 

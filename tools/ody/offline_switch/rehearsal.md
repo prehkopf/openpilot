@@ -37,6 +37,8 @@ The PC readiness receipt checks that the model process resolves the same per-bui
 
 The PC power-cut guest tests a binding at its own `/data/params` using the exact native x86 Params library and the modem's read-only settings method. The handoff gets the selected store from the same trial as the verified app. The fixed path stays closed before recovery is eligible. For a device rehearsal, verify that authorized readers and writers see the expected store from their own process context before manager readiness. Verify the map helper separately and account for any service that can write or reopen the path outside the new runtime. [Guest settings and recovery bench](README.md#guest-ext4-power-cut-bench)
 
+The relocated PC runtime also exercises the stock updater against the same synthetic store as the model and native settings processes. After the offline check, a fresh Params process retains the saved profile and clears the transient updater state under the pinned manager-start rules. Require the intended updater branch and origin to match the selected runtime before that service resumes on a device. [Shared settings bench](README.md#model-and-updater-checks-with-one-settings-store)
+
 ### Updater ownership during a handoff
 
 All three pinned updaters hold the overlay lock across their normal loop, including the `idle` state. The launcher checks for a finalized overlay and can move the app directory without that lock. An overlay mount can also keep referencing a prior app directory after a pathname exchange. Parked evidence, updater exclusion, launcher exclusion and mount state are distinct checks.

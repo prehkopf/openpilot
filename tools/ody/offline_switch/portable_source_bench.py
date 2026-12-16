@@ -7,12 +7,16 @@ import os
 import re
 import shutil
 import subprocess
+import uuid
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from bench import BenchError
+from app_exchange import _hold_lock
+from bench import BenchError, BootAttempt
+from bench_lifecycle import RUNTIME_MANIFEST, run_models
 from run_source_bench import REVISIONS
 from runtime_inventory import inventory
+from settings_native import run_settings, scratch_store
 from source_inventory import InventoryError, verify_checkout
 from updater_bench import ENV, ORIGIN, _require_bench, _verify_updater
 
@@ -157,7 +161,34 @@ def _stage_runtime(source: Path, recovered: Path, branch: str) -> dict:
   return expected
 
 
-def _verify_build(source: Path, parent: Path, branch: str, revision: str, *, native_runtime: bool) -> dict:
+def _run_shared_runtime(active: Path, branch: str, revision: str, runtime: dict) -> tuple[dict, dict]:
+  artifacts = {name: record["sha256"] for name, record in runtime["artifacts"].items()}
+  manifest = json.dumps({"build": branch, "revision": revision, "artifacts": artifacts}, sort_keys=True).encode()
+  manifest_digest = hashlib.sha256(manifest).hexdigest()
+  with (active / RUNTIME_MANIFEST).open("xb") as stream:
+    stream.write(manifest)
+
+  root = active.parent
+  store = scratch_store(active, branch)
+  attempt = BootAttempt(branch, revision, uuid.uuid4().hex)
+  with _hold_lock(root / "runtime.lock") as lease:
+    initial, identity = run_settings(active, branch, revision, lease, phase="initialize")
+    models = run_models(active, attempt, lease, manifest_digest, root / "cache", settings_identity=identity)
+    updater = _verify_updater(root, active, branch, revision)
+    for key, value in {"UpdateFailedCount": b"1", "UpdaterTargetBranch": branch.encode(), "UpdaterState": b"idle"}.items():
+      _require((store.visible / key).read_bytes() == value, f"updater did not publish {key} in the selected settings store")
+    reopened, reopened_identity = run_settings(active, branch, revision, lease, phase="resume")
+    _require(identity == reopened_identity, "settings directory changed across the model and updater checks")
+    _require(all(not (store.visible / key).exists() for key in ("UpdateFailedCount", "UpdaterTargetBranch", "UpdaterState")),
+             "manager-start settings checks left stale updater state")
+  return updater, {
+    "runtime_manifest_sha256": manifest_digest, "model_smoke": models,
+    "settings_initialization": initial, "settings_reopen": reopened, "same_settings_directory": True,
+    "updater_state_seen_in_store": True, "transient_updater_state_cleared_on_reopen": True,
+  }
+
+
+def _verify_build(source: Path, parent: Path, branch: str, revision: str, *, native_runtime: bool, shared_runtime: bool) -> dict:
   manifest = verify_checkout(source, revision)
   prepared = parent / "prepared"
   recovered = parent / "active"
@@ -181,7 +212,10 @@ def _verify_build(source: Path, parent: Path, branch: str, revision: str, *, nat
   runtime = _stage_runtime(source, recovered, branch)
   combined_bytes = _files_bytes(recovered)
   _require(not os.path.lexists(recovered / ".overlay_init"), "fresh portable checkout already has an updater canary")
-  updater = _verify_updater(parent, recovered, branch, revision)
+  if shared_runtime:
+    updater, report["shared_runtime_smoke"] = _run_shared_runtime(recovered, branch, revision, runtime)
+  else:
+    updater = _verify_updater(parent, recovered, branch, revision)
   _require(inventory(recovered, branch, "x86_64") == runtime, "runtime or recursive source changed during updater startup")
   _require(not _git(recovered, "diff", "--submodule=diff"), "stock updater left a source diff in the selected app")
   return {**report, "updater": updater, "native_runtime": {
@@ -196,15 +230,23 @@ def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("checkouts", type=Path, help="parent of the three exact hydrated worktrees")
   parser.add_argument("--native-runtime", action="store_true", help="stage verified Linux x86-64 artifacts and run the updater from the relocated app")
+  parser.add_argument("--shared-runtime", action="store_true", help="also run both PC models with the same native settings store as the updater")
   args = parser.parse_args()
   try:
     _require_bench()
     reports = {}
-    for branch, revision in REVISIONS.items():
-      with TemporaryDirectory(prefix="rp75-updater-portable-") as scratch:
-        reports[branch] = _verify_build(args.checkouts.resolve() / branch, Path(scratch), branch, revision, native_runtime=args.native_runtime)
-    scope = ("exact local Git/LFS source and inventoried PC artifacts with updater startup from the same relocated app" if args.native_runtime
-             else "relocated exact Git/LFS source snapshots with isolated native updater startup")
+    native_runtime = args.native_runtime or args.shared_runtime
+    session_prefix = "rp75-real-app-" if args.shared_runtime else "rp75-portable-run-"
+    with TemporaryDirectory(prefix=session_prefix) as session:
+      for branch, revision in REVISIONS.items():
+        with TemporaryDirectory(prefix="rp75-updater-portable-", dir=session) as scratch:
+          reports[branch] = _verify_build(args.checkouts.resolve() / branch, Path(scratch), branch, revision,
+                                          native_runtime=native_runtime, shared_runtime=args.shared_runtime)
+    scope = "relocated exact Git/LFS source snapshots with isolated native updater startup"
+    if args.shared_runtime:
+      scope = "exact Git/LFS source, native PC models, settings and stock updater from the same relocated app"
+    elif native_runtime:
+      scope = "exact local Git/LFS source and inventoried PC artifacts with updater startup from the same relocated app"
     print(json.dumps({"scope": scope, "builds": reports}, indent=2, sort_keys=True))
   except (BenchError, InventoryError, OSError, subprocess.SubprocessError) as exc:
     parser.exit(1, f"RP-75 portable source bench failed: {exc}\n")
