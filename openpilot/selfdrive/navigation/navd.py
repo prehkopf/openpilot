@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import math
 import os
 
 import numpy as np
@@ -31,6 +32,40 @@ def set_banner(instruction, banners, distance_to_maneuver):
   instruction.maneuverModifier = primary.get('modifier') or ''
   if banner.get('secondary') is not None:
     instruction.maneuverSecondaryText = banner['secondary']['text']
+
+
+def _number(value):
+  return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _good_banner(banner):
+  return isinstance(banner, dict) and _number(banner.get('distanceAlongGeometry')) and isinstance(banner.get('primary'), dict)
+
+
+def _good_step(step):
+  if not isinstance(step, dict) or not _number(step.get('distance')) or not _number(step.get('duration')):
+    return False
+  banners = step.get('bannerInstructions')
+  if not isinstance(banners, list) or not all(_good_banner(b) for b in banners):
+    return False
+  geometry = step.get('geometry')
+  coordinates = geometry.get('coordinates') if isinstance(geometry, dict) else None
+  # a step is a line: send_instruction projects the ego onto its segments
+  return isinstance(coordinates, list) and len(coordinates) >= 2 and all(
+    isinstance(c, (list, tuple)) and len(c) == 2 and all(_number(v) for v in c) for c in coordinates)
+
+
+def route_steps(response):
+  """The steps of the first leg of the first route of a Mapbox directions response, or None when it is not
+  a route navd can follow: no routes or legs, no steps, or a step without usable geometry, distance,
+  duration or bannerInstructions."""
+  try:
+    steps = response['routes'][0]['legs'][0]['steps']
+  except (KeyError, IndexError, TypeError):
+    return None
+  if not isinstance(steps, list) or not steps or not all(_good_step(step) for step in steps):
+    return None
+  return steps
 
 
 class RouteEngine:
@@ -129,13 +164,19 @@ class RouteEngine:
       resp.raise_for_status()
 
       r = resp.json()
-      if len(r['routes']):
-        self.route = r['routes'][0]['legs'][0]['steps']
-        self.route_geometry = [np.array(step['geometry']['coordinates'], dtype=np.float64).reshape((-1, 2)) for step in self.route]
-        self.step_idx = 0
-      else:
+      if isinstance(r, dict) and isinstance(r.get('routes'), list) and not r['routes']:
         cloudlog.warning("Got empty route response")
         self.clear_route()
+      else:
+        steps = route_steps(r)
+        if steps is None:
+          # a 200 that is not a usable route must not leave the old route guiding to the old place
+          cloudlog.warning("Got malformed route response")  # never the body, the URL or the places
+          self.clear_route()
+        else:
+          self.route = steps
+          self.route_geometry = [np.array(step['geometry']['coordinates'], dtype=np.float64).reshape((-1, 2)) for step in steps]
+          self.step_idx = 0
 
     except requests.exceptions.RequestException as e:
       # requests exceptions carry the URL, and the URL carries the access token; log only the kind of failure

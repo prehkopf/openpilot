@@ -17,7 +17,7 @@ import requests
 import openpilot.cereal.messaging as messaging
 from openpilot.common.prefix import OpenpilotPrefix
 from openpilot.selfdrive.navigation.mapsd import MapsD
-from openpilot.selfdrive.navigation.navd import REROUTE_COUNTER_MIN, ROUTE_RESEND_PERIOD, RouteEngine, set_banner
+from openpilot.selfdrive.navigation.navd import REROUTE_COUNTER_MIN, ROUTE_RESEND_PERIOD, RouteEngine, route_steps, set_banner
 from openpilot.selfdrive.navigation.pmtiles import PMTiles, decode_directory, tile_id
 from openpilot.selfdrive.navigation.renderer import MAJOR, MEDIUM, MINOR, SIZE, STREET, TRACK, MapRenderer, draw_segments, mercator, project, stroke_widths
 from openpilot.selfdrive.navigation.route import RouteTracker
@@ -344,6 +344,83 @@ class TestRouteEngine(unittest.TestCase):
     self.assertEqual(len(self.last_message('navRoute').navRoute.coordinates), 0)
     self.engine.send_instruction()
     self.assertFalse(self.last_message('navInstruction').valid)
+
+  def good_steps(self):
+    return self.response.json.return_value['routes'][0]['legs'][0]['steps']
+
+  def test_malformed_response_clears_route(self):
+    canary = 'body-canary-9137'  # a response body must never reach the log
+    steps = self.good_steps()
+    no_geometry = [{k: v for k, v in steps[0].items() if k != 'geometry'}, steps[1]]
+    no_banners = [steps[0], {k: v for k, v in steps[1].items() if k != 'bannerInstructions'}]
+    bad_banner = [{**steps[0], 'bannerInstructions': [{'primary': {'text': canary}}]}, steps[1]]
+    bad_coordinates = [{**steps[0], 'geometry': {'coordinates': [[0, 0], [canary, 0]]}}, steps[1]]
+    cases = {
+      'no routes key': {'code': 'NoRoute', 'message': canary},
+      'empty routes': {'routes': [], 'message': canary},
+      'no legs': {'routes': [{'summary': canary}]},
+      'empty legs': {'routes': [{'legs': []}]},
+      'no steps': {'routes': [{'legs': [{'summary': canary}]}]},
+      'empty steps': {'routes': [{'legs': [{'steps': []}]}]},
+      'no geometry': {'routes': [{'legs': [{'steps': no_geometry}]}]},
+      'no bannerInstructions': {'routes': [{'legs': [{'steps': no_banners}]}]},
+      'bad banner': {'routes': [{'legs': [{'steps': bad_banner}]}]},
+      'bad coordinates': {'routes': [{'legs': [{'steps': bad_coordinates}]}]},
+      'routes not a list': {'routes': canary},
+      'body not a dict': [canary],
+      'body is null': None,
+    }
+    for name, payload in cases.items():
+      with self.subTest(name):
+        self.load_route()
+        self.assertIsNotNone(self.engine.route)
+        logged = []
+        record = lambda *a, _logged=logged, **kw: _logged.append(repr((a, kw)))  # noqa: E731
+        log = SimpleNamespace(warning=record, exception=record, event=record, error=record)
+        bad = MagicMock(status_code=200)
+        bad.json.return_value = payload
+        with patch('openpilot.selfdrive.navigation.navd.cloudlog', log), patch('requests.get', return_value=bad):
+          self.engine.calculate_route((0.003, 0))
+        self.engine.send_route()
+        self.assertIsNone(self.engine.route)
+        self.assertIsNone(self.engine.route_geometry)
+        self.assertIsNone(self.engine.step_idx)
+        self.assertIsNone(self.engine.nav_destination)  # so the normal retry asks again
+        self.assertEqual(len(self.last_message('navRoute').navRoute.coordinates), 0)
+        self.engine.send_instruction()
+        self.assertFalse(self.last_message('navInstruction').valid)
+        self.assertEqual(len(logged), 2)  # "Calculating route", then one warning
+        for line in logged:
+          for secret in ('test-token', canary, 'http', '0.003'):
+            self.assertNotIn(secret, line)
+
+  def test_malformed_response_is_retried_after_the_hold(self):
+    self.load_route()
+    self.engine.last_position = (0, 0.001)  # off the route, so a reroute is due
+    self.engine.reroute_counter = REROUTE_COUNTER_MIN
+    bad = MagicMock(status_code=200)
+    bad.json.return_value = {'code': 'NoRoute'}
+    with patch('requests.get', return_value=bad) as get:
+      self.engine.recompute_route(gps_ok=True)
+      self.assertEqual(get.call_count, 1)
+      self.assertIsNone(self.engine.route)
+      self.engine.recompute_route(gps_ok=True)  # held back
+      self.assertEqual(get.call_count, 1)
+    with patch('requests.get', return_value=self.response) as get:
+      self.engine.recompute_hold = 0
+      self.engine.recompute_route(gps_ok=True)
+      self.assertEqual(get.call_count, 1)
+    self.assertIsNotNone(self.engine.route)
+
+  def test_route_steps(self):
+    steps = self.good_steps()
+    self.assertIs(route_steps(self.response.json.return_value), steps)
+    for bad in (None, [], {}, {'routes': None}, {'routes': [None]}, {'routes': [{'legs': None}]}, {'routes': [{'legs': [{'steps': None}]}]},
+                {'routes': [{'legs': [{'steps': [None]}]}]}, {'routes': [{'legs': [{'steps': [{**steps[0], 'distance': 'far'}]}]}]},
+                {'routes': [{'legs': [{'steps': [{**steps[0], 'duration': None}]}]}]},
+                {'routes': [{'legs': [{'steps': [{**steps[0], 'geometry': {'coordinates': [[0, 0]]}}]}]}]},
+                {'routes': [{'legs': [{'steps': [{**steps[0], 'geometry': {'coordinates': [[0, 0, 5], [1, 1, 5]]}}]}]}]}):
+      self.assertIsNone(route_steps(bad), bad)
 
   def test_gps_source(self):
     fixes = {'gpsLocation': SimpleNamespace(hasFix=True, latitude=1, longitude=1, bearingDeg=180),
