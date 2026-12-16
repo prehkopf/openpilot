@@ -22,41 +22,54 @@ Merge order when updating: sunnypilot sync, then MVL dev, then comma master, the
 
 ```mermaid
 flowchart LR
-  drive(("drive")) --> pull["pull logs<br/>pull_comma_logs.ps1"]
-  pull --> qa["drive reports<br/>tools/ody/drive_report"]
-  qa --> finding{"finding"}
-  finding -->|bug or idea| code["change on a branch<br/>+ tests"]
-  finding -->|new failure mode| lesson["Lessons learned<br/>+ a prepush check"]
-  lesson --> prepush
-  code --> replay["replay on my drives<br/>(card, controlsd, plannerd,<br/>planner A/B, turns)"]
-  replay --> prepush["prepush.sh"]
-  prepush --> test["ody-test"]
-  test --> drive
-  test -->|a few good drives| next["ody-next<br/>(daily driver)"]
+  code["Candidate on a work branch"] --> replay["Focused tests and exact-revision replay"]
+  replay -.-> review["Source review and evidence"]
+  replay --> prepush{"Full prepush passes?"}
+  prepush -->|No| fix["Record failures and resolve release blockers"] --> code
+  prepush -->|Yes| release{"Hold cleared and test push approved?"}
+  release -->|Yes| test["Publish to ody-test"]
+  test --> parked["Approved parked installation and checks"]
+  parked --> drive["Approved road test"]
+  drive --> report["Drive report and acceptance review"]
+  report -->|Named promotion approval| next["Promote to ody-next"]
 ```
 
-Every Q/A finding becomes a line in `tools/ody/README.md` → Lessons learned, and a prepush check when it can be one. A new check has to be able to fail: break the thing on purpose once and watch it go red.
+Control changes also need independent Opus review of the exact revision. Source review can proceed with a red gate, as in [Dev Build 3](rp74/README.md). A test push, device installation, road test and daily-driver promotion each require the applicable named approval.
+
+Record useful QA findings in the [test guide](../../tools/ody/README.md#lessons-learned) and add a check where possible. Verify that a new check catches the failure it is meant to detect.
 
 ## Branches
 
+Branch snapshot for 2026-12-15.
+
+| Ref | Revision | Role |
+| --- | --- | --- |
+| `ody-dev` | `a8522a146` | Kennesaw `2026.11.16.2`, last verified on the van from a Dec 15 recording. |
+| `ody-test` | `d25ed6c59` | Ideal, published test track. |
+| `ody-next` | `5fcbf52db` | Etowah, published daily-driver release track. |
+| `t/RP-74-dev-build-3` | Tested at `c6947a4e` | Source review branch with documentation above the tested revision. |
+
+The car code lives in [prehkopf/opendbc](https://github.com/prehkopf/opendbc), pinned by `opendbc_repo` in each revision.
+
+## Parked offline build switching
+
+The current branch picker checks remote Git refs and uses the updater to fetch the selected build. The updater has one staging slot, and Restore Previous uses one application backup that can disappear after boot. A three-build offline selector is a proposal.
+
+The pre-Christmas source assessment used `ody-dev`, `ody-test` and `ody-next` at the pins above. All three expect AGNOS 19.9 with the same manifest and panda gitlink `9b969b15`. Their opendbc pins differ, with matching firmware-facing source. The signing mode and build environment can affect the expected image. Compare the actual signed H7 images and their expected signatures before treating the set as firmware-compatible. Dev Build 3 shares the Kennesaw platform pins and has its own red release gate.
+
 ```mermaid
-gitGraph
-  commit id: "sunnypilot sync"
-  commit id: "MVL dev"
-  commit id: "comma 10-11"
-  commit id: "brikowski 10-13"
-  branch ody-test
-  commit id: "Buckhead"
-  commit id: "Chattahoochee"
-  commit id: "Dahlonega"
-  commit id: "Etowah"
-  checkout main
-  merge ody-test id: "ody-next = Etowah"
-  checkout ody-test
-  commit id: "Fayette"
+flowchart LR
+  refs["Three exact application revisions"] --> compatibility{"Common AGNOS and verified firmware compatibility?"}
+  compatibility -->|Yes| bundles["Complete local bundles and a known-good fallback"]
+  compatibility -->|Open| blocked["Resolve compatibility and recovery evidence"]
+  bundles --> bench["Bench test with network disabled"]
+  bench -->|Dry run passes| approve{"Hold cleared and parked rehearsal approved?"}
+  approve -->|Yes| parked["Parked boot and rollback rehearsal"]
 ```
 
-(`main` stands in for `ody-next` here.) `ody-test` gets each release first. After a few clean drives it is promoted to `ody-next`, the daily driver. The car code lives in [prehkopf/opendbc](https://github.com/prehkopf/opendbc) on branches of the same names, pinned as the `opendbc_repo` submodule.
+The three revisions declare about 2.82 GB of Git LFS payloads across three independent copies, before recursive submodules, native build output, models generated at build time, fallback space, maps and logs. The bench gate covers those exact dependencies, disk headroom, and recovery after an interrupted switch or failed boot. Persisted settings also need testing. For example, `ody-dev` defines `FirmStops` and `OdyGentleSetSpeed`, which `ody-next` lacks. First verify a baseline-to-candidate-to-baseline cycle with networking disabled. A later parked rehearsal would check the active revision, firmware, settings and maps after a clean reboot. Only one build would run at a time.
+
+Stock openpilot 1.0 expects AGNOS 20.8 and has a separate [platform rollback gate](rp74/rollback-gate.md). The Christmas software hold and named device approval apply to the parked rehearsal.
 
 ## Names and versions
 

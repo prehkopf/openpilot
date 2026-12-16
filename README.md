@@ -34,21 +34,27 @@ If this build is useful to you, the thanks go to them. If you have an Odyssey an
 
 ## Branches
 
+Published refs and the last verified van build as of 2026-12-15. The Christmas software hold is in effect.
+
 | Branch | Status | Install URL |
 |---|---|---|
-| `ody-next` | My daily driver. Currently **Etowah**, promoted 2026-10-19 after driving it. | `installer.comma.ai/prehkopf/ody-next` |
-| `ody-test` | The next release, on test drives before it moves to `ody-next`. Currently **Ideal**; **Jasper** and **Kennesaw** are next. | `installer.comma.ai/prehkopf/ody-test` |
+| `ody-dev` | **Kennesaw** (`2026.11.16.2`, `a8522a146`), last verified on the van from a Dec 15 recording. | — |
+| `ody-next` | Daily-driver release track, published at `5fcbf52db`. | `installer.comma.ai/prehkopf/ody-next` |
+| `ody-test` | Test release track, published at `d25ed6c59`. | `installer.comma.ai/prehkopf/ody-test` |
+| `t/RP-74-dev-build-3` | [Dev Build 3 source review and openpilot 1.0 evaluation](docs/rehkopfpilot/rp74/README.md). Full prepush remains red. | — |
 | MVL's branches (`sp-honda-*`, …) | Unchanged mirrors of [mvl-boston/openpilot](https://github.com/mvl-boston/openpilot) | through the branch switcher |
 
-Both branches have a **van load** setting (Empty / Family / Family + luggage) that adds gas for a heavier van; it is still being calibrated on loaded drives.
+The Odyssey builds have a **van load** setting (Empty / Family / Family + luggage) that adds gas for a heavier van. Calibration continues on loaded drives.
 
 The matching car code lives in [prehkopf/opendbc](https://github.com/prehkopf/opendbc) on branches of the same names.
 
-## Releases
+See the [release process](docs/rehkopfpilot/release-process.md) for release gates and the status of parked offline switching.
+
+## Release notes
 
 Each release is named after a place in Georgia, A to Z, and versioned by its release date (`YYYY.MM.DD`, with `.2`, `.3` for later releases the same day). The comma shows the name on the home screen and startup banner, for example "Buckhead • 5c3aa0d", and shows a short "what's new" card after an update.
 
-### Kennesaw (2026.11.16.2): proposed for `ody-test`, after Jasper
+### Kennesaw (2026.11.16.2)
 
 Jasper plus **brikowski's Odyssey learner** from his 2026-10-21 to 11-01 work (the opendbc behind his 11-02 `ody-op` stable, `c91503afe`), ported by content. All credit for the controller to brikowski. It sits behind **Driving → van: brikowski learner, off by default**: off, the van runs exactly Jasper's controller.
 

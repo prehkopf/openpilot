@@ -1,12 +1,12 @@
 # Odyssey build: how it's tested
 
 Everything here runs on a PC (Ubuntu 24.04, or WSL2 on Windows). Nothing in this folder runs on the comma.
-A change goes onto the comma only after every layer below passes. Then it gets a few real drives, and those drives go through the drive report.
+The [release process](../../docs/rehkopfpilot/release-process.md) covers exact-revision review, the software hold and named approvals after offline QA. The [Dev Build 3 status](../../docs/rehkopfpilot/rp74/README.md) has the latest RP-74 results and open gates.
 
 | Layer | Script | What it proves |
 |---|---|---|
-| 0. **Pre-push checklist** | `prepush.sh [--full]` | Runs everything below that fits in a few minutes, plus the checks the layers miss. Required before every push to `ody-next` / `ody-test` |
-| 1. opendbc suite | `opendbc_test.sh [branch]` | Panda safety C tests, MISRA, lint, and every car test, including `test_odyssey_port.py` |
+| 0. **Pre-push checklist** | `prepush.sh [--full]` | Full mode is required before a release push or promotion. It adds the exact pinned opendbc suite and Honda A/B process replay. |
+| 1. opendbc suite | `opendbc_test.sh --gitlink <new-dir>` | Panda safety C tests, MISRA, lint, and every car test, including `test_odyssey_port.py`, on the openpilot checkout's committed gitlink. |
 | 2. Full build | `build_pc.sh [branch]` | The whole tree compiles. Prints the Honda tuning it builds (delay, ki) |
 | 3. A/B replay | `replay_ab.sh [base]` | Replays comma's Honda test routes on a sunnypilot base and on this build. Every difference must trace to a deliberate change |
 | 4. Own-route replay | `replay_segments.py <segment>` | card and controlsd from this build run cleanly on my own Odyssey drives |
@@ -18,8 +18,9 @@ A change goes onto the comma only after every layer below passes. Then it gets a
 flowchart LR
   pc["PC (WSL)"] --> l1["1 opendbc suite"] --> l2["2 full build"] --> l3["3 A/B replay<br/>comma's Honda routes"]
   l3 --> l4["4 replay my drives<br/>card · controlsd · plannerd"] --> l5["5 van model + sims"]
-  l5 --> gate{"0 prepush OK?"}
-  gate -->|yes| test["ody-test"] --> van(("van")) --> l7["7 drive report"]
+  l5 --> gate{"Full prepush passes?"}
+  gate -->|Yes| approve{"Hold cleared and test push approved?"}
+  approve -->|Yes| test["ody-test"] --> van["Approved parked checks and road test"] --> l7["7 drive report"]
   l7 -->|lessons + new checks| l1
   gate -->|no| fix["fix"] --> l1
 ```
@@ -61,10 +62,10 @@ Logs come off the comma with `pull_comma_logs.ps1` on the laptop, which copies `
 ## 1. opendbc suite
 
 ```bash
-tools/ody/opendbc_test.sh ody-next      # or ody-test
+tools/ody/opendbc_test.sh --gitlink /path/to/new-opendbc-checkout
 ```
 
-This is opendbc's own `test.sh`, about 10,300 tests. The safety tests need the compiled safety library, so they run on Linux only. Two Odyssey-specific points:
+The full prepush wrapper uses this mode in a fresh clone inside its log directory and propagates the suite exit status. The exact pin must already be available in `opendbc_repo`. Use the branch form (`opendbc_test.sh ody-next <dir>`) for standalone branch checks. The safety tests need Linux and the compiled safety library. Two Odyssey-specific points:
 
 - The MVL Honda controller imports `openpilot.common.params`. `opendbc_shim/` stands in for it so opendbc tests run standalone.
 - **Mutation check.** After changing the Odyssey safety limits (`max_gas` 2000, `min_gas` -60, `STEER_MAX` 3840, delta 2), loosen one on purpose and confirm the safety tests fail. Then put it back. This proves the tests actually guard the limits.
@@ -82,10 +83,10 @@ HONDA_ODYSSEY_5G_MMR op long: delay 0.5 ...
 ## 3. A/B process replay
 
 ```bash
-tools/ody/replay_ab.sh                  # base = sunnypilot master; ody-next was checked against PR #2047 (18aa89b49)
+tools/ody/replay_ab.sh                  # pinned sunnypilot reference (27c132984d)
 ```
 
-This builds the base in `~/spbase`, records its outputs on comma's Honda test routes, and replays this build against them. On ody-next every difference traced to one of three changes:
+The default run builds the pinned sunnypilot reference in a fresh scratch checkout and keeps reference and candidate outputs separate. A base ref and a base directory can be passed explicitly. The reference comparison and a direct fork-versus-candidate replay answer different questions about regressions. In an earlier `ody-next` check against sunnypilot PR #2047 (`18aa89b49`), differences traced to these changes:
 
 - MVL Honda tuning: ki 0 on Nidec, Bosch delay 0.25.
 - brikowski's `longControlState` ordering fix in controlsd.
