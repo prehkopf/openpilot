@@ -376,6 +376,12 @@ For the handoff test, the writable app comes from the verified portable package 
 
 All 18 standalone preparations completed in both runs. Six matched the expected identity from the persisted or cached local record. A conflicting or unregistered cache took precedence over the persisted fixture identity. Missing authentication material yielded an unregistered state. Only the three missing-local-identity cases entered the simulated network retry path. In the directory handoff, Ideal's missing identity and Etowah's conflicting cache kept both trials unconfirmed. Both restored and prepared the reserved Kennesaw copy. All nine pinned source hashes matched, and all 107 focused tests passed. Report SHA-256 `003894a0a39aecf154be0e03af4b18959407f0a7eb1f5179bdb3a457782aacc0`. [Manager preparation and recovery QA](manager-prepare-qa.json)
 
+### Read-only parked system snapshot
+
+The separately approved survey can stream a system snapshot into the existing Kennesaw session. The collector compares Git and settings identities locally, summarizes scope by namespace, and reports free space and inodes. The companion telemetry collector measures existing topic freshness. [Parked survey command and coverage](rehearsal.md#survey-tool-and-recorded-evidence)
+
+All 12 new checks passed in both 119-test WSL runs. The checks used a live Linux child for process and namespace evidence, a real local Git rewrite, and fixtures for registration redaction, changed settings and malformed inputs. The live command refused the PC. Report SHA-256 `1bd43e97e1c45a09f85b861bbbeb2904cc607c4f7443a2413bc16809bb33008c`. [System snapshot QA](device-survey-qa.json)
+
 ## Runtime artifacts
 
 ```bash

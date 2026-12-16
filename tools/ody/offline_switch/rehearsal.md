@@ -94,6 +94,16 @@ Record the launcher, manager, updater and any active persistent manager daemons 
 
 ### Survey tool and recorded evidence
 
+`device_survey.py` collects the system snapshot in the approved Kennesaw session. Stream the reviewed file over SSH so it runs without staging files on the device. In PowerShell, replace `COMMA_HOST` with the approved SSH host.
+
+```powershell
+Get-Content -Raw .\tools\ody\offline_switch\device_survey.py | ssh COMMA_HOST 'python3 -B - --device-snapshot'
+```
+
+The snapshot reports the observed AGNOS version and boot slot, Kennesaw Git identity, available bytes and inodes, default staging markers and mounts, and classified updater and registration settings. Origin comparisons use repository configuration with global and system Git configuration excluded. Registration material is classified from file metadata. The report contains no device identifiers, key contents, raw remote strings, command lines or environment values. A changed settings directory makes its cached settings observations unavailable.
+
+Identified services report the parent, process group, session and mount namespace. Their default app and Params roots are compared by filesystem identity, without reading service environment overrides. Mount observations are scoped to each readable namespace. A missing process label, unknown mount or missing settings comparison leaves ownership unverified. Pair the snapshot with the separately bounded telemetry observation and the physical Park check below.
+
 `parked_survey.py` can audit a local full rlog offline or collect a bounded survey as a local subscriber. The live mode is for the approved parked window. It emits summary states, sample counts and time since the last valid receipt, without route identifiers or raw telemetry.
 
 ```bash

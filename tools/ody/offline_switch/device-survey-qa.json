@@ -1,0 +1,24 @@
+{
+  "device_snapshot_cases": {
+    "PC_live_entry_refused": true,
+    "count": 12,
+    "fixture_snapshot_redacted_identifiers_and_key_paths": true,
+    "known_process_and_real_namespace_observed": true,
+    "local_Git_URL_rewrite_reported_as_conflict": true,
+    "process_replacement_excluded": true,
+    "registration_material_inspected_by_metadata": true,
+    "settings_retarget_suppressed_values": true,
+    "unsafe_file_types_and_malformed_mount_table_rejected": true
+  },
+  "full_focused_suite": {
+    "failed": 0,
+    "matching_runs": 2,
+    "passed": 119,
+    "skipped": 0
+  },
+  "scope": "off-device PATGAMING Ubuntu WSL with private network and mount namespaces",
+  "source_sha256": {
+    "device_survey.py": "41b6278d6ffe08af2b82eaea5c792a77942d390afca4f00a8f71cb87532b7a23",
+    "test_device_survey.py": "a985c55cf0d4ac97f816b6728225db8e5384f5115eb8778e4319b1cffa9a6354"
+  }
+}
