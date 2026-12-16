@@ -94,7 +94,7 @@ step pins_pushed python -I "$CHECKS/pins_pushed.py" "$ROOT" --target "$TARGET"
 while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/pins_pushed.log" | sed 's/^WARN //')
 
 # 7. release audit vs the published branch: params keys whose type changed (and their readers), commits with
-#    no real author identity in openpilot or in the opendbc pin range
+#    no real author identity in openpilot or in the opendbc pin range, cereal fields whose ordinal changed name or type
 if [ $AUDIT_RC != 0 ]; then
   printf "  FAIL  %-22s\n" release_audit
   sed 's/^/        | /' "$LOG/audit_target.log"
@@ -102,6 +102,8 @@ if [ $AUDIT_RC != 0 ]; then
 elif [ -n "$AUDIT_REF" ]; then
   step release_audit python -I "$CHECKS/release_audit.py" "$ROOT" "$AUDIT_REF"
   while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/release_audit.log" | sed 's/^WARN //')
+  step cereal_audit python -I "$CHECKS/cereal_audit.py" "$ROOT" "$AUDIT_REF"
+  while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/cereal_audit.log" | sed 's/^WARN //')
 fi
 
 # 8. release bump: a push to ody-next/ody-test should carry a new codename + release-date version
