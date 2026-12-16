@@ -67,6 +67,20 @@ unshare --net --mount --propagation private -- env GIT_ALLOW_PROTOCOL= GIT_OPTIO
 
 The portable exchange seals the Git objects, hydrated LFS files, native PC runtime and every tracked symlink in one local bundle. Symlink targets come from the exact recursive Git trees. The verifier compares the literal targets, rejects links that escape the bundle or fail to resolve, and checks file hashes after copying. The copy preserves the link and syncs its containing directory. The active checkout then reports its branch, commit and fork origin before the model and settings checks. Unconfirmed trials must restore the specific reserved Kennesaw directory. [Directory sync semantics](https://man7.org/linux/man-pages/man2/fsync.2.html#DESCRIPTION)
 
+```mermaid
+flowchart LR
+  pins["Exact Git trees and native PC files"] --> sealed["Seal files and tracked symlink targets"]
+  sealed --> exchange["Sync the copy and exchange the active directory"]
+  exchange --> trial{"Git identity, settings and models verified?"}
+  trial -->|Confirmed| selected["Record selected build"]
+  trial -->|Interrupted| reserve["Restore reserved Kennesaw directory"]
+  reserve --> verified["Reverify links, settings and models"]
+```
+
+The full portable PC matrix passed nine selections across all six directions and two unconfirmed-trial recoveries to the reserved Kennesaw directory. Each bundle preserved all seven Git symlink targets and passed the model and settings checks. The report gives 6,754,578,432 allocated bytes across the three sealed bundles. One observed scratch footprint during staging was 13,511,409,664 bytes. Report SHA-256 `b47db62331f6b86d6ac36c300215a4bf3fb7fa298c7b153b8b6f7353c51b814c`. [Portable exchange QA](portable-exchange-qa.json)
+
+The sampled ext4 guest includes both pinned symlinks in the AGNOS compatibility chain. All 28 power-cut cases passed link and file verification and the clean-unmount filesystem check. All 22 pending cases recovered Kennesaw, including the four low-space cases. An independent comparison matched the sampled symlinks to the pinned Git blobs and matched the earlier settings and recovery outcomes. Report SHA-256 `1a1e79e0644929ed35c8ffb925e4739cb9a408d6dd21a07e091ed5fad83b6212`. [Symlink power-cut QA](portable-link-powercut-qa.json)
+
 ## Exact-source Panda comparison
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.
