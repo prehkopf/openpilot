@@ -1,0 +1,250 @@
+{
+  "builds": {
+    "ody-dev": {
+      "cases": {
+        "cached-only": {
+          "cached_state": "matched",
+          "effective_state": "matched",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": true,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "conflicting-cache": {
+          "cached_state": "conflict",
+          "effective_state": "conflict",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "missing-auth-material": {
+          "cached_state": "unregistered",
+          "effective_state": "unregistered",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "missing-local-identity": {
+          "cached_state": "missing",
+          "effective_state": "unregistered",
+          "network_path_entered": true,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "persisted-only": {
+          "cached_state": "matched",
+          "effective_state": "matched",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": true,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "unregistered-cache": {
+          "cached_state": "unregistered",
+          "effective_state": "unregistered",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        }
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+    },
+    "ody-next": {
+      "cases": {
+        "cached-only": {
+          "cached_state": "matched",
+          "effective_state": "matched",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": true,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "4638feb356358b54eff752ef045e9009148f02dd312e28f4c45391b9989057fc",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "conflicting-cache": {
+          "cached_state": "conflict",
+          "effective_state": "conflict",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "4638feb356358b54eff752ef045e9009148f02dd312e28f4c45391b9989057fc",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "missing-auth-material": {
+          "cached_state": "unregistered",
+          "effective_state": "unregistered",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "4638feb356358b54eff752ef045e9009148f02dd312e28f4c45391b9989057fc",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "missing-local-identity": {
+          "cached_state": "missing",
+          "effective_state": "unregistered",
+          "network_path_entered": true,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "4638feb356358b54eff752ef045e9009148f02dd312e28f4c45391b9989057fc",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "persisted-only": {
+          "cached_state": "matched",
+          "effective_state": "matched",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": true,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "4638feb356358b54eff752ef045e9009148f02dd312e28f4c45391b9989057fc",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "unregistered-cache": {
+          "cached_state": "unregistered",
+          "effective_state": "unregistered",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "4638feb356358b54eff752ef045e9009148f02dd312e28f4c45391b9989057fc",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        }
+      },
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+    },
+    "ody-test": {
+      "cases": {
+        "cached-only": {
+          "cached_state": "matched",
+          "effective_state": "matched",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": true,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "conflicting-cache": {
+          "cached_state": "conflict",
+          "effective_state": "conflict",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "missing-auth-material": {
+          "cached_state": "unregistered",
+          "effective_state": "unregistered",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "missing-local-identity": {
+          "cached_state": "missing",
+          "effective_state": "unregistered",
+          "network_path_entered": true,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "persisted-only": {
+          "cached_state": "matched",
+          "effective_state": "matched",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": true,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        },
+        "unregistered-cache": {
+          "cached_state": "unregistered",
+          "effective_state": "unregistered",
+          "network_path_entered": false,
+          "prepare_completed": true,
+          "ready_for_offline_identity": false,
+          "source_sha256": {
+            "openpilot/common/settings_profile.py": "833e4a10148c26f9701733a3872146e2916cc529719726d437d66b8c35deb24d",
+            "openpilot/system/athena/registration.py": "6e8acbe2c73d52315762c9b2634e24021773c468b1ce177c6fe326bdc1ab5bce",
+            "openpilot/system/manager/manager.py": "c0f1b1563f35930588bb0d806f3cbe9e0e741af189f4d7d85bb494bdb675fe7e"
+          }
+        }
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+    }
+  },
+  "scope": "exact portable x86 manager prepare and registration with synthetic offline identity",
+  "unconfirmed_identity_trial_recovery": {
+    "ody-next": {
+      "kennesaw_prepared_from_reserved_copy": true,
+      "pending_trial_verified_before_recovery": true,
+      "refused_case": "conflicting-cache",
+      "refused_identity": "conflict"
+    },
+    "ody-test": {
+      "kennesaw_prepared_from_reserved_copy": true,
+      "pending_trial_verified_before_recovery": true,
+      "refused_case": "missing-local-identity",
+      "refused_identity": "unregistered"
+    }
+  }
+}

@@ -353,6 +353,29 @@ The runner exercises the real directory handoff on the staged native x86 applica
 
 Both runs passed all 12 blocked transition and recovery probes. All six fixtures wrote after stock manager cleanup and owner exit. The repeat independently checked that every inactive settings store retained its daemon state before recovery. Ideal and Etowah each returned to the pre-staged Kennesaw copy with its original settings after both writers exited. All nine stock manager blob hashes matched the verified pins. All 107 focused offline tests passed. Report SHA-256 `4c0852d0e9eba1e4f92efc9c8c216258cfc0da537e06187b83268b0488e562f3`. [Detached settings writer QA](daemon-writer-qa.json)
 
+### Manager preparation and offline registration
+
+The runner starts each exact portable x86 manager with `PREPAREONLY=1`. It uses the selected app's native Params, exact Git metadata and settings profile. Each case has a fresh private settings directory and a synthetic persist path. The fixture substitutes modem and registration network calls, skips boot-log collection and uses an in-memory marker for available authentication material. Its network-denied path advances the retry clock without waiting on a real modem or endpoint.
+
+```bash
+unshare --net --mount --propagation private -- python -B tools/ody/offline_switch/manager_prepare_bench.py /path/to/three-worktree-parent
+```
+
+Verification compares the manager's completed identity with the expected local fixture and requires the selected revision, branch, origin and native settings profile. The fixture records state categories and whether the registration network path was entered. The actual device's persisted identity, authentication material, registration state and normal manager runtime remain separate rehearsal evidence. [Rehearsal decision criteria](rehearsal.md#app-and-settings-pairing)
+
+```mermaid
+flowchart LR
+  trial["Selected portable trial app"] --> prepare["Exact manager preparation in private Params"]
+  prepare --> check{"Expected local identity after preparation?"}
+  check -->|Yes| eligible["Pass the bench identity check"]
+  check -->|No| pending["Leave the trial unconfirmed"]
+  pending --> restore["Restore protected Kennesaw and prepare again"]
+```
+
+For the handoff test, the writable app comes from the verified portable package and the selected manager inherits the runtime lease. The PC package includes a scratch prebuilt marker to keep preparation from refreshing its Git index. Startup and recovery use a fresh synthetic profile and the exact selected Git identity. The rejected trials leave their journals pending, and the fresh controller must acknowledge Kennesaw only after its reserved copy prepares with the expected local identity.
+
+All 18 standalone preparations completed in both runs. Six matched the expected identity from the persisted or cached local record. A conflicting or unregistered cache took precedence over the persisted fixture identity. Missing authentication material yielded an unregistered state. Only the three missing-local-identity cases entered the simulated network retry path. In the directory handoff, Ideal's missing identity and Etowah's conflicting cache kept both trials unconfirmed. Both restored and prepared the reserved Kennesaw copy. All nine pinned source hashes matched, and all 107 focused tests passed. Report SHA-256 `003894a0a39aecf154be0e03af4b18959407f0a7eb1f5179bdb3a457782aacc0`. [Manager preparation and recovery QA](manager-prepare-qa.json)
+
 ## Runtime artifacts
 
 ```bash
