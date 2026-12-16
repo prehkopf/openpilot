@@ -123,6 +123,21 @@ On `ody-test`, `opendbc/car/honda/tests/odyssey_load_sim.py` runs the real Honda
 
 To calibrate the load presets: run `fit_plant.py` on a loaded drive and compare `c_gas` and `b` with the empty fit. If needed, update `ODYSSEY_LOAD_FACTORS` and the sim's plant.
 
+To see what load each drive behaved like, run the load estimate. It does that comparison per route and prints one line each:
+
+```bash
+python tools/ody/drive_report/load_estimate.py ~/rlogs/<route> [...] [--min-samples N]   # route prefix, without the segment number
+```
+
+Each line has:
+
+- the `OdysseyLoadPreset` from `initData.params` at the start of the route (`?` if it isn't logged). A change mid-drive isn't visible;
+- the samples the fit used and its rmse;
+- `c_gas` and `b` at the 0.5 s delay, `c_gas` relative to the empty-van fit (0.00111), and the load that implies (`0.00111 / c_gas`, since a heavier van gets less acceleration per gas count);
+- the nearest preset by `ODYSSEY_LOAD_FACTORS` (read from `opendbc.car.honda.carcontroller`), flagged when it differs from the logged preset.
+
+Below 3000 samples (30 s of engaged, pedal-free driving with gas on; `--min-samples` changes it) it prints `no suggestion`. It only reports: no params or controller changes. A load estimate from a hilly or short drive is rough, so look at `b` and the rmse before trusting it. Tests: `tests/test_load_estimate.py` (made-up data only).
+
 ## 6. Freshness
 
 ```bash
