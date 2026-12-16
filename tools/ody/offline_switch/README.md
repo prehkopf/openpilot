@@ -139,6 +139,8 @@ Before spawning the updater worker and again before its managed entry starts, th
 
 The fault matrix uses each pinned build's native Params to save a conflicting branch, an alternate remote and the updates-disabled preference. The stock remote behavior is observed in an isolated scratch Git directory under disabled transports. The real managed entry must refuse each request before startup. The fixture restores the previously verified synthetic values and proceeds with the normal selection and recovery matrix.
 
+All nine destination faults were refused before managed startup and left the saved request and journal intact. Stock Etowah applied the alternate origin in the scratch fixture. Kennesaw and Ideal retained the configured origin in that same fixture. After restoring each valid synthetic store, all nine normal selections, both protected Kennesaw recoveries and all 22 lock and mount refusals matched the earlier managed exchange results apart from model timing. Report SHA-256 `a9f419d0561c6fff6fbb491c7cd7ff17fc1bc400fcc486f3b60070168b28ab25`. [Updater destination QA](updater-destination-qa.json)
+
 ## Exact-source Panda comparison
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.
