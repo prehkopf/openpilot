@@ -14,7 +14,8 @@ from tempfile import TemporaryDirectory
 
 from app_exchange import DirectoryHandoff, HandoffStatus
 from bench import BenchError, BootAttempt, Bundle
-from run_source_bench import BASELINE, PLATFORM_FILES, REVISIONS, _verify_models
+from bench_lifecycle import RUNTIME_MANIFEST, run_models
+from run_source_bench import BASELINE, PLATFORM_FILES, REVISIONS
 from runtime_inventory import inventory
 from source_inventory import InventoryError, verify_checkout
 
@@ -49,6 +50,9 @@ def _stage(checkout: Path, name: str, destination: Path) -> Bundle:
       raise BenchError(f"artifact changed during staging: {source}")
     hashes[relative] = digest
   verify_checkout(checkout, REVISIONS[name])
+  manifest = json.dumps({"build": name, "revision": REVISIONS[name], "artifacts": hashes}, sort_keys=True).encode()
+  (destination / RUNTIME_MANIFEST).write_bytes(manifest)
+  hashes[RUNTIME_MANIFEST] = hashlib.sha256(manifest).hexdigest()
   return Bundle(destination, REVISIONS[name], hashes)
 
 
@@ -65,17 +69,18 @@ def run(root: Path) -> dict:
     bundles = {name: _stage(root / name, name, session / name) for name in REVISIONS}
     handoff = DirectoryHandoff.create(session, BASELINE, bundles, _parked_fixture)
 
-    def acknowledge(expected: str, controller: DirectoryHandoff, attempt: BootAttempt) -> dict:
-      if (attempt.build, attempt.revision) != (expected, REVISIONS[expected]):
-        raise BenchError(f"wrong active application: expected {expected}, got {attempt.build} {attempt.revision}")
-      model_smoke = _verify_models(controller.active, f"{session.name}-{attempt.build}", session / "cache" / attempt.build)
-      controller.confirm_boot(attempt)
+    def checked_boot(expected: str, controller: DirectoryHandoff, *, choose: bool) -> dict:
+      def check(attempt: BootAttempt, lease: int) -> list[str]:
+        if (attempt.build, attempt.revision) != (expected, REVISIONS[expected]):
+          raise BenchError(f"wrong active application: expected {expected}, got {attempt.build} {attempt.revision}")
+        return run_models(controller.active, attempt, lease, bundles[expected].files[RUNTIME_MANIFEST], session / "cache" / expected)
+
+      attempt, model_smoke = controller.check_boot(check, build=expected if choose else None)
       return {"build": attempt.build, "revision": attempt.revision, "model_smoke": model_smoke}
 
     selected = []
     for build in (BASELINE, "ody-test", BASELINE, "ody-next", BASELINE, "ody-test", "ody-next", "ody-test", BASELINE):
-      handoff.choose(build)
-      selected.append(acknowledge(build, handoff, handoff.begin_boot()))
+      selected.append(checked_boot(build, handoff, choose=True))
 
     recovered = {}
     for candidate in ("ody-test", "ody-next"):
@@ -84,7 +89,7 @@ def run(root: Path) -> dict:
       if unconfirmed.build != candidate:
         raise BenchError(f"could not arm unconfirmed trial for {candidate}")
       handoff = DirectoryHandoff(handoff.root, BASELINE, bundles, _parked_fixture)
-      recovered[candidate] = acknowledge(BASELINE, handoff, handoff.begin_boot())
+      recovered[candidate] = checked_boot(BASELINE, handoff, choose=False)
 
     for bundle in bundles.values():
       bundle.verify()

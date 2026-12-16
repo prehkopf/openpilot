@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TypeVar
 
 from bench import BenchError, BenchSelector, BootAttempt, Bundle
 
@@ -17,6 +18,7 @@ from bench import BenchError, BenchSelector, BootAttempt, Bundle
 DIRECTORY_FLAGS = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
 RENAME_EXCHANGE = 2
 MAX_SAMPLE_AGE_S = 2.0  # Bench fixture staleness window.
+CheckResult = TypeVar("CheckResult")
 
 
 @dataclass(frozen=True)
@@ -70,7 +72,7 @@ def _prepare_copy(bundle: Bundle, target: Path) -> None:
 
 
 @contextmanager
-def _hold_lock(path: Path) -> Iterator[None]:
+def _hold_lock(path: Path) -> Iterator[int]:
   import fcntl
 
   handle = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
@@ -79,8 +81,9 @@ def _hold_lock(path: Path) -> Iterator[None]:
       fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError as exc:
       raise BenchError(f"busy lock: {path.name}") from exc
-    yield
+    yield handle
   finally:
+    # A leased child may retain the same open file description after supervisor exit.
     os.close(handle)
 
 
@@ -95,6 +98,7 @@ class DirectoryHandoff:
       raise BenchError("handoff requires a private scratch directory from create()")
     self.active = self.root / "active"
     self.updater_lock = self.root / "updater.lock"
+    self.runtime_lock = self.root / "runtime.lock"
     self.overlay_flag = self.root / "finalized" / ".overlay_consistent"
     self.status = status
     self.bundles = {name: Bundle(bundle.root.resolve(), bundle.revision, dict(bundle.files)) for name, bundle in bundles.items()}
@@ -116,13 +120,13 @@ class DirectoryHandoff:
     return bench
 
   @contextmanager
-  def _locked(self) -> Iterator[None]:
-    with _hold_lock(self.root / "handoff.lock"), _hold_lock(self.updater_lock):
+  def _locked(self) -> Iterator[int]:
+    with _hold_lock(self.root / "handoff.lock"), _hold_lock(self.updater_lock), _hold_lock(self.runtime_lock) as lease:
       if not self.selector.state.is_file() or self.selector.state.is_symlink():
         raise BenchError("missing or invalid handoff journal")
       if not self.active.is_dir() or self.active.is_symlink():
         raise BenchError("missing or invalid active application directory")
-      yield
+      yield lease
 
   def _require_safe(self, *, require_stopped: bool) -> None:
     sample = self.status()
@@ -135,32 +139,52 @@ class DirectoryHandoff:
 
   def choose(self, build: str) -> None:
     with self._locked():
-      self._require_safe(require_stopped=True)
-      if self.selector._read().attempt is not None:
-        raise BenchError("resolve the pending handoff before choosing another build")
-      self.selector.choose(build)
+      self._choose(build)
+
+  def _choose(self, build: str) -> None:
+    self._require_safe(require_stopped=True)
+    if self.selector._read().attempt is not None:
+      raise BenchError("resolve the pending handoff before choosing another build")
+    self.selector.choose(build)
 
   def begin_boot(self) -> BootAttempt:
     with self._locked():
+      return self._begin_boot()
+
+  def _begin_boot(self) -> BootAttempt:
+    self._require_safe(require_stopped=True)
+    # The attempt is durable before any copy or exchange. Restart after an
+    # interrupted trial always prepares a new copy from the sealed baseline.
+    attempt = self.selector.begin_boot()
+    with tempfile.TemporaryDirectory(prefix="exchange-", dir=self.root) as temporary:
+      replacement = Path(temporary) / "app"
+      _prepare_copy(self.bundles[attempt.build], replacement)
       self._require_safe(require_stopped=True)
-      # The attempt is durable before any copy or exchange. Restart after an
-      # interrupted trial always prepares a new copy from the sealed baseline.
-      attempt = self.selector.begin_boot()
-      with tempfile.TemporaryDirectory(prefix="exchange-", dir=self.root) as temporary:
-        replacement = Path(temporary) / "app"
-        _prepare_copy(self.bundles[attempt.build], replacement)
-        self._require_safe(require_stopped=True)
-        _exchange(self.active, replacement)
-        self._require_safe(require_stopped=True)
-      return attempt
+      _exchange(self.active, replacement)
+      self._require_safe(require_stopped=True)
+    return attempt
 
   def confirm_boot(self, attempt: BootAttempt) -> None:
     with self._locked():
-      self._require_safe(require_stopped=False)
-      current = self.selector._read()
-      if current.attempt is None or attempt != BootAttempt(current.build, self.bundles[current.build].revision, current.attempt):
-        raise BenchError("stale or mismatched boot acknowledgement")
-      active = self.bundles[current.build]
-      Bundle(self.active, active.revision, active.files).verify()
-      self._require_safe(require_stopped=False)
-      self.selector.confirm_boot(attempt)
+      self._confirm_boot(attempt)
+
+  def _confirm_boot(self, attempt: BootAttempt) -> None:
+    self._require_safe(require_stopped=False)
+    current = self.selector._read()
+    if current.attempt is None or attempt != BootAttempt(current.build, self.bundles[current.build].revision, current.attempt):
+      raise BenchError("stale or mismatched boot acknowledgement")
+    active = self.bundles[current.build]
+    Bundle(self.active, active.revision, active.files).verify()
+    self._require_safe(require_stopped=False)
+    self.selector.confirm_boot(attempt)
+
+  def check_boot(self, check: Callable[[BootAttempt, int], CheckResult], *, build: str | None = None) -> tuple[BootAttempt, CheckResult]:
+    """Keep the transition locked while a synchronous checker owns the runtime lease."""
+    with self._locked() as lease:
+      if build is not None:
+        self._choose(build)
+      attempt = self._begin_boot()
+      self._require_safe(require_stopped=True)
+      result = check(attempt, lease)
+      self._confirm_boot(attempt)
+      return attempt, result

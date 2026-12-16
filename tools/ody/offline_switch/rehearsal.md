@@ -22,7 +22,7 @@ flowchart TD
 | Gate | Required observation |
 | --- | --- |
 | Exact application bundle | ARM64 prebuilt app and native libraries, hydrated LFS and model files, exact runtime dependency provenance, matching commit metadata. Verify loader and import closure against the intended AGNOS 19.9 system and Python environment. The six generated model outputs need the Qualcomm target and the exact tinygrad and runner pins. |
-| Platform and unchanged firmware | Verify `/VERSION`, current boot slot and the actual Panda signature. Compare it to the expected signed H7 image for each trial build. If they differ, stop and review the proposed firmware action separately. |
+| Platform and unchanged firmware | Verify `/VERSION`, current boot slot and the actual Panda signature. Compare it to the expected signed H7 image for each trial build. Existing `pandad` connection logs record a 16-hex-character signature prefix. Full signature verification needs separate evidence. If the signatures differ, stop and review the proposed firmware action separately. |
 | Recovery baseline | Keep a verified Kennesaw copy outside the updater's staging area and confirm it works with the present platform. Reserve separate space for the trial, that fallback, offline maps, logs and the existing system's needs. |
 | Update coordination | The existing launcher can consume `/data/safe_staging/finalized`, and the offroad updater can fetch moving refs and replace staging. Require an idle updater and absent pending overlay while selecting and booting. Preserve normal update readiness and engagement checks. |
 | Parked evidence | Use a physically isolated bench or a separately reviewed source of fresh, positive parked evidence for the entire operation. `not started` alone is insufficient. The manager runs `card` and `selfdrived` only onroad, so their signals may disappear when the van goes offroad. Missing or stale evidence disarms changes, including a pending fallback. |
@@ -30,5 +30,11 @@ flowchart TD
 | Trial and fallback | Tie a health acknowledgement to the exact bundle identity and trial nonce. Inspect the expected manager and required process health. The launcher can remain alive after the manager exits. Check return to Kennesaw and a second clean parked boot, including settings and absence of OS or firmware changes. |
 
 The PC bench has verified artifact integrity, journaling, stale acknowledgements and fallback after process exits on either side of an atomic directory exchange. Its gate and updater lock are supplied by the test runner. The intended device's AGNOS and Panda state, actual parked signals, normal updater lifecycle and Qualcomm model startup need their own evidence. [Offline bench results](README.md)
+
+## Read-only parked survey
+
+A separate approval can cover a read-only survey on the existing Kennesaw installation with the van parked and Patrick present. Record app and OS identity, boot slot, available disk space, updater and staged-overlay state, and firmware identity where existing telemetry exposes it. Observe whether the already-published gear, speed, engagement and ignition signals stay fresh through the ordinary awake-to-offroad transition. Record signal gaps and compare them with the independently observed Park and parking-brake state.
+
+Collect only observations from the existing services and published data. Use a physically isolated, approved bench for rehearsal if a dependable parked signal is unavailable through the handoff. A read-only survey has its own authorization, independent of an application rehearsal.
 
 Comma's factory recovery erases the device. The flasher follows the published comma four release track, which was observed at `4cbaf87aa` on AGNOS 20.8 on December 15. Exact Kennesaw and AGNOS 19.9 recovery needs a separate verified path. [Factory recovery guidance](https://comma.ai/support/flash-your-comma) · [Flasher configuration](https://github.com/commaai/flash/blob/master/src/config.js)

@@ -40,7 +40,7 @@ From an isolated Linux or WSL checkout, with pytest available, run the test suit
 unshare --net -- env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q -p no:cacheprovider tools/ody/offline_switch
 ```
 
-All 51 automated cases passed on PATGAMING WSL with networking disabled. They cover synthetic selector trials, real directory exchanges interrupted by child-process exits, loss of parked evidence, competing writers, baseline fallback, stale acknowledgements, precise source pins, LFS corruption and ELF validation. A separate source handoff bench used all three actual hydrated source trees and the matching firmware artifacts, including all six directed transitions and an unacknowledged trial on each candidate. Both failed trials returned to Kennesaw. The report hash is `a18fc67e5d344d47dcceab533dbaea49981227367bfd14baff0f908ea72abaac`.
+All 68 automated cases passed on PATGAMING WSL with networking disabled. They cover synthetic selector trials, real directory exchanges interrupted by child-process exits, loss of parked evidence, competing writers, baseline fallback, stale acknowledgements, precise source pins, LFS corruption and ELF validation. A separate source handoff bench used all three actual hydrated source trees and the matching firmware artifacts, including all six directed transitions and an unacknowledged trial on each candidate. Both failed trials returned to Kennesaw. The report hash is `a18fc67e5d344d47dcceab533dbaea49981227367bfd14baff0f908ea72abaac`.
 
 ```bash
 unshare --net -- python -B tools/ody/offline_switch/run_source_bench.py /path/to/three-worktree-parent
@@ -87,6 +87,14 @@ The three sealed x86 payloads total 3,814,738,072 bytes. Holding the largest act
 | `ody-next` | 4,326 | 1,257,164,401 | `d4d659aff1da39065f29192f878ce21062e984301b21a1325523fbe7bce62162` |
 
 The injected process exits cover both sides of the exchange. The next eligible operation restores the sealed baseline for an unconfirmed trial. Stale or missing parked evidence, a held updater lock, finalized staging, and a lost journal freeze handoffs. The gate and updater lock in this runner are bench fixtures. This tests process-crash recovery on WSL ext4. Storage-level power-loss recovery, production updater coordination, actual parked evidence and ARM app startup remain rehearsal gates.
+
+## Runtime lease and readiness receipt
+
+The checked handoff holds its coordinating locks through the exchange, model child and acknowledgement. The model child inherits the runtime lock descriptor, so its lock remains held even if the supervisor dies. The test kills the supervisor, observes that another handoff is blocked while the child is alive, then observes its exit and verifies recovery to Kennesaw. [Linux flock lifetime](https://man7.org/linux/man-pages/man2/flock.2.html) · [Python descriptor inheritance](https://docs.python.org/3/library/subprocess.html#subprocess.Popen)
+
+A private pipe carries a bounded receipt with the current trial token, actual active manifest digest, build, revision and both model smoke results. The receiver rejects a silent child after the deadline, malformed or incomplete receipts, mismatched identity, stale tokens and missing finite outputs. This covers a single supervised bench process. The actual device manager and process tree, AGNOS startup and coordination with the production updater still need their own checks.
+
+With networking disabled, the leased runner passed all nine selected-directory smoke checks and both Kennesaw fallbacks. Each staged bundle added one manifest file to the earlier exchange payload. Report SHA-256 `82d4e9a13e682e523b99da70b9c05109850c6c955ae4c724e970838a24e29ffd`. The final focused tests also verify that duplicate receipt fields are rejected.
 
 ## Runtime artifacts
 
