@@ -1,0 +1,190 @@
+"""Guest-side fault injection for the offline selector on a disposable ext4 disk."""
+
+import argparse
+import json
+import os
+import stat
+import time
+from contextlib import ExitStack
+from pathlib import Path
+from unittest.mock import patch
+
+import app_exchange
+from app_exchange import DirectoryHandoff, HandoffStatus
+from bench import BenchError, Bundle
+
+
+BASELINE = "ody-dev"
+CUTS = ("before-intent-replace", "intent-replaced", "intent-synced", "exchanged", "first-parent-synced", "both-parents-synced",
+        "receipt", "confirmation-replaced", "confirmed")
+
+
+def _cut(phase: str, build: str) -> None:
+  print("RP75_CUT " + json.dumps({"phase": phase, "build": build}), flush=True)
+  while True:
+    time.sleep(1)
+
+
+def _parked() -> HandoffStatus:
+  return HandoffStatus(parked=True, runtime_stopped=True, observed_at=time.monotonic())
+
+
+def _active_build(handoff: DirectoryHandoff, modes: dict) -> str:
+  for name, sealed in handoff.bundles.items():
+    try:
+      Bundle(handoff.active, sealed.revision, sealed.files).verify()
+    except BenchError:
+      continue
+    if all(stat.S_IMODE((handoff.active / path).stat().st_mode) == mode for path, mode in modes[name].items()):
+      return name
+  raise BenchError("active app did not match a sealed file and mode inventory")
+
+
+def _boot(handoff: DirectoryHandoff, modes: dict, expected: str, *, choose: bool = False) -> None:
+  def verify(attempt, _lease):
+    assert attempt.build == expected and attempt.revision == handoff.bundles[expected].revision
+    assert _active_build(handoff, modes) == expected
+  handoff.check_boot(verify, build=expected if choose else None)
+
+
+def _inject(handoff: DirectoryHandoff, modes: dict, expected: str, cut: str, *, choose: bool) -> None:
+  syncing_exchange = False
+  exchange_syncs = 0
+  before_intent = False
+  after_receipt = False
+  real_exchange = app_exchange._exchange
+  real_fsync = os.fsync
+  real_replace = os.replace
+  real_write = handoff.selector._write
+
+  def replace(source, destination, *args, **kwargs):
+    journal = Path(destination) == handoff.selector.state
+    if journal and before_intent and cut == "before-intent-replace":
+      _cut(cut, expected)
+    real_replace(source, destination, *args, **kwargs)
+    if journal and before_intent and cut == "intent-replaced":
+      _cut(cut, expected)
+    if journal and after_receipt and cut == "confirmation-replaced":
+      _cut(cut, expected)
+
+  def write(selection):
+    nonlocal before_intent
+    before_intent = selection.attempt is not None
+    real_write(selection)
+    if before_intent and cut == "intent-synced":
+      _cut(cut, expected)
+    before_intent = False
+
+  def exchange(active, replacement):
+    nonlocal syncing_exchange
+    syncing_exchange = True
+    try:
+      real_exchange(active, replacement)
+    finally:
+      syncing_exchange = False
+
+  def fsync(fd):
+    nonlocal exchange_syncs
+    if syncing_exchange and exchange_syncs == 0 and cut == "exchanged":
+      _cut(cut, expected)
+    real_fsync(fd)
+    if syncing_exchange:
+      exchange_syncs += 1
+      if (exchange_syncs, cut) in ((1, "first-parent-synced"), (2, "both-parents-synced")):
+        _cut(cut, expected)
+
+  def verify(attempt, _lease):
+    nonlocal after_receipt
+    assert attempt.build == expected and _active_build(handoff, modes) == expected
+    if cut == "receipt":
+      _cut(cut, expected)
+    after_receipt = True
+
+  with ExitStack() as patches:
+    patches.enter_context(patch.object(handoff.selector, "_write", write))
+    patches.enter_context(patch.object(app_exchange, "_exchange", exchange))
+    patches.enter_context(patch.object(os, "fsync", fsync))
+    patches.enter_context(patch.object(os, "replace", replace))
+    handoff.check_boot(verify, build=expected if choose else None)
+  if cut == "confirmed":
+    _cut(cut, expected)
+  raise BenchError(f"fault checkpoint was not reached: {cut}")
+
+
+def _recover(handoff: DirectoryHandoff, modes: dict, candidate: str, cut: str, prior: str, *, recovery_cut: bool) -> dict:
+  before = handoff.selector._read()
+  active_before = _active_build(handoff, modes)
+  journal = handoff.selector.state.read_bytes()
+  forbidden = DirectoryHandoff(handoff.root, BASELINE, handoff.bundles, lambda: None)
+
+  def forbid_boot(*_args):
+    raise AssertionError("boot ran without parked evidence")
+
+  try:
+    forbidden.check_boot(forbid_boot)
+  except BenchError as exc:
+    assert "fresh positive parked evidence" in str(exc)
+  else:
+    raise AssertionError("missing parked evidence was accepted")
+  assert handoff.selector.state.read_bytes() == journal and _active_build(handoff, modes) == active_before
+
+  if recovery_cut:
+    assert before.build == BASELINE and before.attempt and active_before == BASELINE
+  elif cut == "before-intent-replace":
+    assert before.build == candidate and before.attempt is None and active_before == prior
+  elif cut == "intent-replaced":
+    assert before.build == candidate and active_before == prior
+  elif cut == "confirmed":
+    assert before.build == candidate and before.attempt is None and active_before == candidate
+  else:
+    assert before.build == candidate
+    assert before.attempt or cut == "confirmation-replaced"
+    if cut == "intent-synced":
+      assert active_before == prior
+    elif cut in ("exchanged", "first-parent-synced"):
+      assert active_before in (prior, candidate)
+    else:
+      assert active_before == candidate
+  expected = BASELINE if before.attempt else candidate
+  _boot(handoff, modes, expected)
+  after = handoff.selector._read()
+  assert after.attempt is None and after.build == expected and _active_build(handoff, modes) == expected
+  for bundle in handoff.bundles.values():
+    bundle.verify()
+  return {"active_after_replay": active_before, "selection_after_replay": before.build, "pending_after_replay": bool(before.attempt), "recovered": expected,
+          "sealed_payloads_verified": True, "unsafe_recovery_refused": True}
+
+
+def main() -> None:
+  parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument("job", choices=("initialize", "cut", "cut-recovery", "verify", "verify-recovery"))
+  parser.add_argument("candidate", choices=(BASELINE, "ody-test", "ody-next"))
+  parser.add_argument("cut", choices=CUTS)
+  parser.add_argument("prior", choices=(BASELINE, "ody-test", "ody-next"))
+  args = parser.parse_args()
+  data, sealed = Path("/state"), Path("/rp75/sealed")
+  manifest = json.loads((sealed / "bundles.json").read_text())
+  bundles = {name: Bundle(sealed / name, entry["revision"], entry["files"]) for name, entry in manifest.items()}
+  modes = {name: entry["modes"] for name, entry in manifest.items()}
+  if args.job == "initialize":
+    handoff = DirectoryHandoff.create(data, BASELINE, bundles, _parked)
+    _boot(handoff, modes, BASELINE)
+    print("RP75_INITIALIZED", flush=True)
+    return
+  handoff_path, = data.glob("rp75-handoff-*")
+  handoff = DirectoryHandoff(handoff_path, BASELINE, bundles, _parked)
+  if args.job == "cut":
+    if args.prior != BASELINE:
+      _boot(handoff, modes, args.prior, choose=True)
+    _inject(handoff, modes, args.candidate, args.cut, choose=True)
+  elif args.job == "cut-recovery":
+    assert handoff.selector._read().attempt is not None
+    _inject(handoff, modes, BASELINE, "receipt", choose=False)
+  else:
+    result = _recover(handoff, modes, args.candidate, args.cut, args.prior, recovery_cut=args.job == "verify-recovery")
+    result["kernel"] = os.uname().release
+    print("RP75_RECOVERED " + json.dumps(result), flush=True)
+
+
+if __name__ == "__main__":
+  main()

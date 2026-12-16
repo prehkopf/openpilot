@@ -102,7 +102,28 @@ The later settings run measured 3,856,883,712 allocated bytes across the three s
 | `ody-test` | 4,343 | 1,278,583,651 | `038f415cc18e27fac3ec33992f89a32faa05f0b07691e4926d894531600f4c08` |
 | `ody-next` | 4,326 | 1,257,164,401 | `d4d659aff1da39065f29192f878ce21062e984301b21a1325523fbe7bce62162` |
 
-The injected process exits cover both sides of the exchange. The next eligible operation restores the sealed baseline for an unconfirmed trial. Stale or missing parked evidence, a held updater lock, finalized staging, and a lost journal freeze handoffs. The gate and updater lock in this runner are bench fixtures. This tests process-crash recovery on WSL ext4. Storage-level power-loss recovery, production updater coordination, actual parked evidence and ARM app startup remain rehearsal gates.
+The injected process exits cover both sides of the exchange. The next eligible operation restores the sealed baseline for an unconfirmed trial. Stale or missing parked evidence, a held updater lock, finalized staging, and a lost journal freeze handoffs. The gate and updater lock in this runner are bench fixtures. This tests process-crash recovery on WSL ext4. Physical storage power-loss recovery, production updater coordination, actual parked evidence and ARM app startup remain rehearsal gates.
+
+## Guest ext4 power-cut bench
+
+The headless QEMU bench reloads the sealed fallback from the same initramfs archive at each boot and uses a new, disposable ext4 data file for each fault case. The seal contains selected application files from the three recursively verified release pins and their matching AGNOS and signed Panda artifacts. The guest runs the selector with a synthetic parked gate and a payload check in place of a model readiness receipt. At a named fault boundary, the host forcibly stops the emulator. A fresh guest boots from a copy of the interrupted data file, observes ext4 journal replay, and checks the exact prior or candidate file hashes and modes required at that boundary. Each recovery also verifies the sealed files and runs a read-only consistency check after the guest unmounts the replay copy.
+
+```bash
+unshare --net -- python -B tools/ody/offline_switch/powercut_bench.py /path/to/three-worktree-parent /path/to/extracted-qemu-tools /path/to/local-x86-kernel --jobs 4
+```
+
+| Journal state after reboot | Expected result |
+| --- | --- |
+| Unattempted candidate selection | A fresh eligible attempt can select the verified candidate. |
+| Pending trial or pending recovery | A fresh eligible attempt restores the independent Kennesaw payload. |
+| Valid confirmation after readiness | The selected app must match the already-validated build. |
+| Parked evidence missing | Keep the verified active files and journal unchanged. |
+
+The unattempted selection and acknowledged selection use the same journal shape. The fixture records the fault phase externally, then grades the replay against that phase and the verified active app identity.
+
+All 24 cases passed using QEMU 8.2.2 and Linux `6.18.33.2-microsoft-standard-WSL2`. The matrix covered nine fault boundaries for each candidate selected from Kennesaw, the other four directed switches at the synthetic receipt, and a second cut during each candidate's recovery. All 18 pending journals recovered to Kennesaw. The six remaining cases followed the valid unattempted or already-confirmed candidate selection. Each replay refused recovery with missing parked evidence, preserved the sealed payloads and passed `e2fsck -fn` after clean unmount. All 84 focused tests passed, including four cases that reject a wrong active or pending build. Report SHA-256 `4aad4800040885360cf2d9d93613b8e8ef897d80de224c51c36dbae5bfb723fd`. [Power-cut QA report](powercut-qa.json) · [QEMU and BusyBox package checksums](powercut-tool-packages.json)
+
+The backing file uses QEMU `cache=none`. The fixture tests abrupt guest loss and ext4 reload on the PC. Physical storage failure, device startup and updater coordination still have separate acceptance gates. [QEMU drive cache modes](https://www.qemu.org/docs/master/system/invocation.html)
 
 ## Runtime lease and readiness receipt
 

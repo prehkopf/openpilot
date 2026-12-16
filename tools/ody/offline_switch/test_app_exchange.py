@@ -8,7 +8,7 @@ from dataclasses import replace
 
 import pytest
 
-from tools.ody.offline_switch import app_exchange, bench
+from tools.ody.offline_switch import app_exchange, bench, powercut_guest
 
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="requires a Linux filesystem and renameat2")
@@ -64,6 +64,30 @@ def assert_artifacts(directory, bundle):
 def assert_active(handoff_fs, build):
   handoff, bundles, _, _ = handoff_fs
   assert_artifacts(handoff.active, bundles[build])
+
+
+@pytest.mark.parametrize("cut,active,second_intent,recovery_cut", [
+  ("both-parents-synced", BASELINE, False, False),
+  ("exchanged", NEXT_BUILD, False, False),
+  ("receipt", TEST_BUILD, True, False),
+  ("receipt", TEST_BUILD, True, True),
+], ids=["lost-durable-exchange", "wrong-third-build", "wrong-pending-selection", "lost-baseline-fallback"])
+def test_powercut_replay_rejects_the_wrong_active_or_pending_build(handoff_fs, cut, active, second_intent, recovery_cut):
+  handoff, bundles, _, _ = handoff_fs
+  if active != BASELINE:
+    handoff.check_boot(lambda *_: None, build=active)
+  handoff.choose(TEST_BUILD)
+  handoff.selector.begin_boot()
+  if second_intent:
+    handoff.selector.begin_boot()
+  journal = handoff.selector.state.read_bytes()
+  modes = {name: {path: stat.S_IMODE((bundle.root / path).stat().st_mode) for path in bundle.files} for name, bundle in bundles.items()}
+
+  with pytest.raises(AssertionError):
+    powercut_guest._recover(handoff, modes, TEST_BUILD, cut, BASELINE, recovery_cut=recovery_cut)
+
+  assert handoff.selector.state.read_bytes() == journal
+  assert_active(handoff_fs, active)
 
 
 @pytest.mark.parametrize("candidate", [TEST_BUILD, NEXT_BUILD])
