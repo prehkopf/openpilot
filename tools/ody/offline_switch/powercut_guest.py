@@ -12,7 +12,7 @@ from unittest.mock import patch
 import app_exchange
 from app_exchange import DirectoryHandoff, HandoffStatus
 from bench import BenchError, Bundle
-from powercut_settings import TIMERS, GuestSettings
+from powercut_settings import NATIVE_LIBRARY, TIMERS, GuestSettings
 
 
 BASELINE = "ody-dev"
@@ -42,6 +42,27 @@ def _active_build(handoff: DirectoryHandoff, modes: dict) -> str:
   raise BenchError("active app did not match a sealed file and mode inventory")
 
 
+def _storage_pressure(handoff: DirectoryHandoff) -> dict[str, int]:
+  capacity = os.statvfs(handoff.root)
+  available = capacity.f_bavail * capacity.f_frsize
+  free = capacity.f_bfree * capacity.f_frsize
+  payload = (handoff.bundles[BASELINE].root / NATIVE_LIBRARY).stat().st_size
+  if not app_exchange.JOURNAL_HEADROOM_BYTES <= available <= free < payload:
+    raise BenchError(f"incorrect low-space fixture: {available} bytes available, {free} free, {payload} for the baseline native library")
+  return {"available_bytes": available, "free_bytes": free, "baseline_native_library_bytes": payload}
+
+
+def _fill_disposable_disk(handoff: DirectoryHandoff) -> None:
+  capacity = os.statvfs(handoff.root)
+  reserve = 768 * 1024
+  fill = handoff.root.parent / "storage-pressure.fill"
+  with fill.open("xb") as stream:
+    os.posix_fallocate(stream.fileno(), 0, capacity.f_bavail * capacity.f_frsize - reserve)
+    os.fsync(stream.fileno())
+  app_exchange._sync_directory(fill.parent)
+  _storage_pressure(handoff)
+
+
 def _boot(handoff: DirectoryHandoff, modes: dict, expected: str, *, choose: bool = False,
           settings: GuestSettings | None = None, timer: int | None = None) -> None:
   def verify(attempt, _lease):
@@ -52,7 +73,8 @@ def _boot(handoff: DirectoryHandoff, modes: dict, expected: str, *, choose: bool
   handoff.check_boot(verify, build=expected if choose else None)
 
 
-def _inject(handoff: DirectoryHandoff, modes: dict, expected: str, cut: str, settings: GuestSettings, *, choose: bool) -> None:
+def _inject(handoff: DirectoryHandoff, modes: dict, expected: str, cut: str, settings: GuestSettings, *, choose: bool,
+            pressure: bool = False) -> None:
   syncing_exchange = False
   exchange_syncs = 0
   before_intent = False
@@ -104,6 +126,8 @@ def _inject(handoff: DirectoryHandoff, modes: dict, expected: str, cut: str, set
     trial_timer = None if expected == BASELINE else TIMERS[expected] + 1
     settings.probe(handoff.active, expected, expected=TIMERS[expected], write=trial_timer)
     if cut == "receipt":
+      if pressure:
+        _fill_disposable_disk(handoff)
       _cut(cut, expected)
     after_receipt = True
 
@@ -119,7 +143,7 @@ def _inject(handoff: DirectoryHandoff, modes: dict, expected: str, cut: str, set
 
 
 def _recover(handoff: DirectoryHandoff, modes: dict, candidate: str, cut: str, prior: str, *, recovery_cut: bool,
-             settings: GuestSettings | None = None) -> dict:
+             settings: GuestSettings | None = None, pressure: bool = False) -> dict:
   before = handoff.selector._read()
   active_before = _active_build(handoff, modes)
   journal = handoff.selector.state.read_bytes()
@@ -158,6 +182,11 @@ def _recover(handoff: DirectoryHandoff, modes: dict, candidate: str, cut: str, p
     else:
       assert active_before == candidate
   expected = BASELINE if before.attempt else candidate
+  if pressure:
+    assert expected == BASELINE
+    protected = handoff.active if active_before == BASELINE else handoff.rollback
+    protected_inode = protected.stat().st_ino
+    capacity = _storage_pressure(handoff)
   timers = TIMERS.copy()
   if candidate != BASELINE and cut in SETTINGS_WRITTEN:
     timers[candidate] += 1
@@ -172,6 +201,9 @@ def _recover(handoff: DirectoryHandoff, modes: dict, candidate: str, cut: str, p
             "recovered": expected, "sealed_payloads_verified": True, "unsafe_recovery_refused": True}
   if settings is not None:
     result.update(settings_after_replay=settings.snapshot(timers), fixed_path_reader_matched=True, settings_alias_closed=True)
+  if pressure:
+    assert handoff.active.stat().st_ino == protected_inode
+    result["storage_pressure"] = {"reused_protected_baseline": True, **capacity}
   return result
 
 
@@ -181,6 +213,7 @@ def main() -> None:
   parser.add_argument("candidate", choices=(BASELINE, "ody-test", "ody-next"))
   parser.add_argument("cut", choices=CUTS)
   parser.add_argument("prior", choices=(BASELINE, "ody-test", "ody-next"))
+  parser.add_argument("capacity", choices=("standard", "low-space"))
   args = parser.parse_args()
   data, sealed = Path("/state"), Path("/rp75/sealed")
   manifest = json.loads((sealed / "bundles.json").read_text())
@@ -198,12 +231,13 @@ def main() -> None:
   if args.job == "cut":
     if args.prior != BASELINE:
       _boot(handoff, modes, args.prior, choose=True, settings=settings)
-    _inject(handoff, modes, args.candidate, args.cut, settings, choose=True)
+    _inject(handoff, modes, args.candidate, args.cut, settings, choose=True, pressure=args.capacity == "low-space")
   elif args.job == "cut-recovery":
     assert handoff.selector._read().attempt is not None
     _inject(handoff, modes, BASELINE, "receipt", settings, choose=False)
   else:
-    result = _recover(handoff, modes, args.candidate, args.cut, args.prior, recovery_cut=args.job == "verify-recovery", settings=settings)
+    result = _recover(handoff, modes, args.candidate, args.cut, args.prior, recovery_cut=args.job == "verify-recovery",
+                      settings=settings, pressure=args.capacity == "low-space")
     result["kernel"] = os.uname().release
     print("RP75_RECOVERED " + json.dumps(result), flush=True)
 

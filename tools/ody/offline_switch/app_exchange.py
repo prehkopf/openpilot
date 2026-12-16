@@ -20,6 +20,8 @@ DIRECTORY_FLAGS = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_N
 RENAME_EXCHANGE = 2
 MAX_SAMPLE_AGE_S = 2.0  # Bench fixture staleness window.
 MOUNTINFO = Path("/proc/self/mountinfo")
+JOURNAL_HEADROOM_BYTES = 256 * 1024
+JOURNAL_HEADROOM_INODES = 16
 CheckResult = TypeVar("CheckResult")
 
 
@@ -73,6 +75,28 @@ def _prepare_copy(bundle: Bundle, target: Path) -> None:
   _sync_directory(target.parent)
 
 
+def _require_capacity(root: Path, *copies: Bundle) -> None:
+  capacity = os.statvfs(root)
+  block = capacity.f_frsize or capacity.f_bsize
+  need_bytes = JOURNAL_HEADROOM_BYTES
+  need_inodes = JOURNAL_HEADROOM_INODES
+  for bundle in copies:
+    files = [Path(name) for name in bundle.files]
+    directories = {folder for name in files for folder in name.parents}
+    entries = len(files) + len(directories) + 1
+    need_inodes += entries
+    # Budget dense copies plus filesystem metadata, even for sparse sources.
+    need_bytes += entries * block
+    for name in files:
+      size = (bundle.root / name).stat().st_size
+      need_bytes += ((size + block - 1) // block) * block
+  free_bytes = capacity.f_bavail * block
+  if free_bytes < need_bytes:
+    raise BenchError(f"insufficient scratch space: need {need_bytes} bytes, have {free_bytes}")
+  if capacity.f_files and capacity.f_favail < need_inodes:
+    raise BenchError(f"insufficient scratch inodes: need {need_inodes}, have {capacity.f_favail}")
+
+
 def _require_unmounted_scratch(root: Path) -> None:
   """Reject a leftover updater mount or any other mount in the handoff tree."""
   try:
@@ -117,6 +141,7 @@ class DirectoryHandoff:
     if not self.root.name.startswith("rp75-handoff-") or root.is_symlink() or self.root.stat().st_mode & 0o077:
       raise BenchError("handoff requires a private scratch directory from create()")
     self.active = self.root / "active"
+    self.rollback = self.root / "rollback"
     self.updater_lock = self.root / "updater.lock"
     self.runtime_lock = self.root / "runtime.lock"
     self.overlay_flag = self.root / "finalized" / ".overlay_consistent"
@@ -133,8 +158,11 @@ class DirectoryHandoff:
       raise BenchError("directory handoff is for an off-device Linux bench")
     root = Path(tempfile.mkdtemp(prefix="rp75-handoff-", dir=parent))
     bench = cls(root, baseline, bundles, status)
-    bench.bundles[baseline].verify()
-    _prepare_copy(bench.bundles[baseline], bench.active)
+    protected = bench.bundles[baseline]
+    protected.verify()
+    _require_capacity(root, protected, protected)
+    _prepare_copy(protected, bench.active)
+    _prepare_copy(protected, bench.rollback)
     bench.selector.choose(baseline)
     _sync_directory(root.parent)
     return bench
@@ -166,6 +194,10 @@ class DirectoryHandoff:
     self._require_safe(require_stopped=True)
     if self.selector._read().attempt is not None:
       raise BenchError("resolve the pending handoff before choosing another build")
+    if build not in self.bundles:
+      raise BenchError(f"unknown build: {build}")
+    if build != self.selector.baseline:
+      self._arm_rollback(self.bundles[build])
     self.selector.choose(build)
 
   def begin_boot(self) -> BootAttempt:
@@ -174,16 +206,70 @@ class DirectoryHandoff:
 
   def _begin_boot(self) -> BootAttempt:
     self._require_safe(require_stopped=True)
-    # The attempt is durable before any copy or exchange. Restart after an
-    # interrupted trial always prepares a new copy from the sealed baseline.
+    _require_capacity(self.root)
+    # Persist the attempt before exchanging the active path. An unconfirmed
+    # trial uses the protected copy even if there is no room to stage an app.
     attempt = self.selector.begin_boot()
+    if attempt.build == self.selector.baseline:
+      self._restore_baseline()
+    else:
+      bundle = self.bundles[attempt.build]
+      self._arm_rollback(bundle)
+      self._stage_active(bundle)
+    return attempt
+
+  def _matches_baseline(self, path: Path) -> bool:
+    baseline = self.bundles[self.selector.baseline]
+    try:
+      Bundle(path, baseline.revision, baseline.files).verify()
+    except BenchError:
+      return False
+    return True
+
+  def _arm_rollback(self, candidate: Bundle) -> None:
+    if self._matches_baseline(self.rollback):
+      _require_capacity(self.root, candidate)
+      return
+    if self.rollback.is_symlink() or (self.rollback.exists() and not self.rollback.is_dir()):
+      raise BenchError("invalid rollback directory")
+    baseline = self.bundles[self.selector.baseline]
+    _require_capacity(self.root, candidate, baseline)
+    with tempfile.TemporaryDirectory(prefix="rearm-", dir=self.root) as temporary:
+      reserve = Path(temporary) / "app"
+      _prepare_copy(baseline, reserve)
+      self._require_safe(require_stopped=True)
+      _require_capacity(self.root)
+      if self.rollback.exists():
+        _exchange(self.rollback, reserve)
+      else:
+        reserve.rename(self.rollback)
+        _sync_directory(reserve.parent)
+        _sync_directory(self.root)
+
+  def _restore_baseline(self) -> None:
+    self._require_safe(require_stopped=True)
+    if self._matches_baseline(self.active):
+      return
+    if self._matches_baseline(self.rollback):
+      self._require_safe(require_stopped=True)
+      _require_capacity(self.root)
+      _exchange(self.active, self.rollback)
+      self._require_safe(require_stopped=True)
+      return
+    # Older bench sessions may have no reserved copy. Retain sealed-source
+    # recovery in that case when there is still room to stage it.
+    baseline = self.bundles[self.selector.baseline]
+    _require_capacity(self.root, baseline)
+    self._stage_active(baseline)
+
+  def _stage_active(self, bundle: Bundle) -> None:
     with tempfile.TemporaryDirectory(prefix="exchange-", dir=self.root) as temporary:
       replacement = Path(temporary) / "app"
-      _prepare_copy(self.bundles[attempt.build], replacement)
+      _prepare_copy(bundle, replacement)
       self._require_safe(require_stopped=True)
+      _require_capacity(self.root)
       _exchange(self.active, replacement)
       self._require_safe(require_stopped=True)
-    return attempt
 
   def confirm_boot(self, attempt: BootAttempt) -> None:
     with self._locked():

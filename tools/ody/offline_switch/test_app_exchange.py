@@ -6,6 +6,7 @@ import sys
 import time
 import traceback
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -293,6 +294,51 @@ def test_loss_of_parked_evidence_blocks_pending_fallback(handoff_fs):
   del gate["status"]
   recovered = reopen(handoff_fs).begin_boot()
   assert recovered.build == BASELINE
+  assert_active(handoff_fs, BASELINE)
+
+
+def capacity_fixture(*, blocks=1024, inodes=4096):
+  return SimpleNamespace(f_frsize=4096, f_bsize=4096, f_bavail=blocks, f_files=4096, f_favail=inodes)
+
+
+@pytest.mark.parametrize("capacity,reason", [
+  (capacity_fixture(blocks=64), "insufficient scratch space"),
+  (capacity_fixture(inodes=app_exchange.JOURNAL_HEADROOM_INODES), "insufficient scratch inodes"),
+])
+def test_new_trial_preserves_journal_when_capacity_is_short(handoff_fs, monkeypatch, capacity, reason):
+  handoff, _, _, _ = handoff_fs
+  journal = handoff.selector.state.read_bytes()
+  monkeypatch.setattr(app_exchange.os, "statvfs", lambda _path: capacity)
+
+  with pytest.raises(app_exchange.BenchError, match=reason):
+    handoff.choose(TEST_BUILD)
+
+  assert handoff.selector.state.read_bytes() == journal
+  assert_active(handoff_fs, BASELINE)
+
+
+def test_pending_trial_reuses_protected_inode_with_room_only_for_journal(handoff_fs, monkeypatch):
+  handoff, bundles, _, _ = handoff_fs
+  handoff.choose(TEST_BUILD)
+  handoff.begin_boot()
+  protected = handoff.rollback.stat().st_ino
+  monkeypatch.setattr(app_exchange.os, "statvfs", lambda _path: capacity_fixture(blocks=64))
+
+  def forbid_copy(*_args):
+    pytest.fail("recovery attempted another app copy")
+
+  monkeypatch.setattr(app_exchange, "_prepare_copy", forbid_copy)
+  recovered, _ = reopen(handoff_fs).check_boot(lambda *_: None)
+  assert recovered.build == BASELINE
+  assert handoff.active.stat().st_ino == protected
+  assert_active(handoff_fs, BASELINE)
+  assert_artifacts(handoff.rollback, bundles[TEST_BUILD])
+  journal = handoff.selector.state.read_bytes()
+
+  with pytest.raises(app_exchange.BenchError, match="insufficient scratch space"):
+    reopen(handoff_fs).choose(NEXT_BUILD)
+
+  assert handoff.selector.state.read_bytes() == journal
   assert_active(handoff_fs, BASELINE)
 
 

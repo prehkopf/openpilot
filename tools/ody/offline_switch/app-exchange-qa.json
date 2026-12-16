@@ -9,7 +9,7 @@
     {
       "build": "ody-dev",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 432 ms, finite=True",
+        "driver monitoring: 553 outputs, 644 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
@@ -24,7 +24,7 @@
     {
       "build": "ody-test",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 442 ms, finite=True",
+        "driver monitoring: 553 outputs, 523 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
@@ -39,7 +39,7 @@
     {
       "build": "ody-dev",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 495 ms, finite=True",
+        "driver monitoring: 553 outputs, 399 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
@@ -54,7 +54,7 @@
     {
       "build": "ody-next",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 467 ms, finite=True",
+        "driver monitoring: 553 outputs, 514 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
@@ -69,7 +69,7 @@
     {
       "build": "ody-dev",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 382 ms, finite=True",
+        "driver monitoring: 553 outputs, 486 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
@@ -84,7 +84,7 @@
     {
       "build": "ody-test",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 260 ms, finite=True",
+        "driver monitoring: 553 outputs, 465 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
@@ -99,7 +99,7 @@
     {
       "build": "ody-next",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 430 ms, finite=True",
+        "driver monitoring: 553 outputs, 498 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
@@ -114,7 +114,7 @@
     {
       "build": "ody-test",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 460 ms, finite=True",
+        "driver monitoring: 553 outputs, 403 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
@@ -129,7 +129,7 @@
     {
       "build": "ody-dev",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 371 ms, finite=True",
+        "driver monitoring: 553 outputs, 395 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
@@ -146,7 +146,7 @@
     "ody-next": {
       "build": "ody-dev",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 311 ms, finite=True",
+        "driver monitoring: 553 outputs, 430 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
@@ -167,7 +167,7 @@
     "ody-test": {
       "build": "ody-dev",
       "model_smoke": [
-        "driver monitoring: 553 outputs, 398 ms, finite=True",
+        "driver monitoring: 553 outputs, 416 ms, finite=True",
         "driving model: 21 outputs, finite=True"
       ],
       "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",

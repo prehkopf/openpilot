@@ -37,6 +37,7 @@ for item in $($b cat /proc/cmdline); do
     rpcandidate=*) candidate=${item#rpcandidate=} ;;
     rpcut=*) cut=${item#rpcut=} ;;
     rpprior=*) prior=${item#rpprior=} ;;
+    rpcapacity=*) capacity=${item#rpcapacity=} ;;
   esac
 done
 for x in 1 2 3 4 5; do [ -b /dev/sda ] && break; $b sleep 1; done
@@ -45,7 +46,7 @@ if $b dmesg | $b grep -q 'EXT4-fs.*recovery complete'; then
   echo RP75_EXT4_REPLAY
 fi
 runner='import sys; sys.path.insert(0, "/rp75"); from powercut_guest import main; main()'
-if ! /opt/python/bin/python3.12 -I -B -c "$runner" "$job" "$candidate" "$cut" "$prior"; then
+if ! /opt/python/bin/python3.12 -I -B -c "$runner" "$job" "$candidate" "$cut" "$prior" "$capacity"; then
   echo RP75_GUEST_FAILED
   $b poweroff -f
   exit 1
@@ -150,15 +151,17 @@ def _initramfs(scratch: Path, tools: Path, checkouts: Path) -> tuple[Path, dict]
   return output, bundles
 
 
-def _guest(tools: Path, kernel: Path, initramfs: Path, disk: Path, job: str, candidate: str, cut: str, prior: str) -> dict:
+def _guest(tools: Path, kernel: Path, initramfs: Path, disk: Path, job: str, candidate: str, cut: str, prior: str,
+           *, pressure: bool = False) -> dict:
   if not disk.is_file() or disk.is_symlink() or not disk.resolve().is_relative_to(initramfs.parent.resolve()):
     raise BenchError("guest disk must be a disposable regular file")
   drive_path = str(disk).replace(",", ",,")
   libs = tools / "usr/lib/x86_64-linux-gnu"
+  capacity = "low-space" if pressure else "standard"
   args = [str(tools / "usr/bin/qemu-system-x86_64"), "-machine", "pc,accel=tcg", "-m", "512", "-smp", "1", "-nodefaults", "-nic", "none",
           "-display", "none", "-monitor", "none", "-serial", "stdio", "-no-reboot", "-L", str(tools / "usr/share/qemu"),
           "-bios", str(tools / "usr/share/seabios/bios-256k.bin"), "-kernel", str(kernel), "-initrd", str(initramfs), "-append",
-          f"console=ttyS0 rdinit=/init panic=1 loglevel=4 rpjob={job} rpcandidate={candidate} rpcut={cut} rpprior={prior}",
+          f"console=ttyS0 rdinit=/init panic=1 loglevel=4 rpjob={job} rpcandidate={candidate} rpcut={cut} rpprior={prior} rpcapacity={capacity}",
           "-drive", f"file={drive_path},if=ide,format=raw,cache=none"]
   env = dict(ENV, LD_LIBRARY_PATH=str(libs), QEMU_MODULE_DIR=str(libs / "qemu"))
   guest = subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
@@ -197,8 +200,11 @@ def _guest(tools: Path, kernel: Path, initramfs: Path, disk: Path, job: str, can
             if job not in ("verify", "verify-recovery") or len(reports) != 1 or "RP75_EXT4_REPLAY" not in messages:
               raise BenchError("guest did not report journal recovery and verification\n" + "\n".join(messages[-18:]))
             result = json.loads(reports[0])
-            if result.keys() != {"active_after_replay", "selection_after_replay", "pending_after_replay", "recovered", "settings_after_replay",
-                                 "fixed_path_reader_matched", "settings_alias_closed", "sealed_payloads_verified", "unsafe_recovery_refused", "kernel"}:
+            fields = {"active_after_replay", "selection_after_replay", "pending_after_replay", "recovered", "settings_after_replay",
+                      "fixed_path_reader_matched", "settings_alias_closed", "sealed_payloads_verified", "unsafe_recovery_refused", "kernel"}
+            if pressure:
+              fields.add("storage_pressure")
+            if result.keys() != fields:
               raise BenchError("unexpected guest recovery report fields")
             return {**result, "ext4_journal_replayed": True}
     raise BenchError("guest did not reach the requested checkpoint\n" + "\n".join(messages[-18:]))
@@ -215,37 +221,39 @@ def run(checkouts: Path, tools: Path, kernel: Path, jobs: int = 1) -> dict:
   if jobs < 1:
     raise BenchError("guest job count must be positive")
   checkouts, tools, kernel = checkouts.resolve(), tools.resolve(), kernel.resolve()
-  cases = [(candidate, cut, BASELINE, False) for candidate in REVISIONS if candidate != BASELINE for cut in CUTS]
-  cases += [(candidate, "receipt", prior, False) for prior in REVISIONS if prior != BASELINE for candidate in REVISIONS if candidate != prior]
-  cases += [(candidate, "receipt", BASELINE, True) for candidate in REVISIONS if candidate != BASELINE]
+  candidates = [candidate for candidate in REVISIONS if candidate != BASELINE]
+  cases = [(candidate, cut, BASELINE, False, False) for candidate in candidates for cut in CUTS]
+  cases += [(candidate, "receipt", prior, False, False) for prior in candidates for candidate in REVISIONS if candidate != prior]
+  cases += [(candidate, "receipt", BASELINE, True, False) for candidate in candidates]
+  cases += [(candidate, "receipt", BASELINE, again, True) for candidate in candidates for again in (False, True)]
   with TemporaryDirectory(prefix="rp75-guest-powercut-") as directory:
     scratch = Path(directory)
     initramfs, bundles = _initramfs(scratch, tools, checkouts)
     golden = scratch / "golden.ext4"
     with golden.open("xb") as stream:
       stream.truncate(64 * 1024 * 1024)
-    subprocess.run(["mkfs.ext4", "-F", "-q", "-E", "lazy_itable_init=0,lazy_journal_init=0", str(golden)], check=True, env=ENV)
+    subprocess.run(["mkfs.ext4", "-F", "-q", "-m", "0", "-E", "lazy_itable_init=0,lazy_journal_init=0", str(golden)], check=True, env=ENV)
     _guest(tools, kernel, initramfs, golden, "initialize", "ody-test", "confirmed", BASELINE)
     def run_case(case: tuple) -> dict:
-      candidate, cut, prior, cut_recovery = case
+      candidate, cut, prior, cut_recovery, pressure = case
       with TemporaryDirectory(prefix="case-", dir=scratch) as test_directory:
         crashed, replay = (Path(test_directory) / name for name in ("crashed.ext4", "replay.ext4"))
         shutil.copyfile(golden, crashed)
-        _guest(tools, kernel, initramfs, crashed, "cut", candidate, cut, prior)
+        _guest(tools, kernel, initramfs, crashed, "cut", candidate, cut, prior, pressure=pressure)
         cut_hash = _sha(crashed)
         if cut_recovery:
           recovery_disk = Path(test_directory) / "recovery-cut.ext4"
           shutil.copyfile(crashed, recovery_disk)
-          _guest(tools, kernel, initramfs, recovery_disk, "cut-recovery", candidate, cut, prior)
+          _guest(tools, kernel, initramfs, recovery_disk, "cut-recovery", candidate, cut, prior, pressure=pressure)
         else:
           recovery_disk = crashed
         shutil.copyfile(recovery_disk, replay)
         verification = "verify-recovery" if cut_recovery else "verify"
-        result = _guest(tools, kernel, initramfs, replay, verification, candidate, cut, prior)
+        result = _guest(tools, kernel, initramfs, replay, verification, candidate, cut, prior, pressure=pressure)
         check = subprocess.run(["e2fsck", "-fn", str(replay)], env=ENV, capture_output=True, text=True, check=False)
         if check.returncode:
           raise BenchError(f"ext4 consistency check was unsuccessful\n{check.stdout}\n{check.stderr}")
-        print(f"verified {candidate} {cut} from {prior}, cut during recovery={cut_recovery}", file=sys.stderr, flush=True)
+        print(f"verified {candidate} {cut} from {prior}, cut during recovery={cut_recovery}, low space={pressure}", file=sys.stderr, flush=True)
         return {"candidate": candidate, "phase": cut, "prior": prior, "cut_during_recovery": cut_recovery,
                 "initial_cut_image_sha256": cut_hash, "replayed_cut_image_sha256": _sha(recovery_disk),
                 "filesystem_check_clean": True, **result}
