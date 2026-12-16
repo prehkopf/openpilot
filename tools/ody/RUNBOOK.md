@@ -1,8 +1,8 @@
 # Odyssey fork: branches, pushes and CI (runbook)
 
-For Patrick and for Claude chats. What each layer of testing proves is in [README.md](README.md); this file says
-which branch gets what, how a change gets onto `ody-next`, and the traps. Written 2026-12-09 from the remote's
-branches, `prepush.sh` and the local CI job files. If this file and the remote disagree, the remote wins.
+For Patrick and the RehkopfPilot lead. Written 2026-12-09 from the remote branches, `prepush.sh` and the local CI
+job files. The branch and hold snapshot was rechecked on 2026-12-15. Check published refs and live dispatcher
+state before acting. See [the testing guide](README.md) for what each test covers.
 
 Outside this repo (rehkopfops, Patrick's ops repo):
 
@@ -14,39 +14,38 @@ Outside this repo (rehkopfops, Patrick's ops repo):
 
 ## Branches
 
-State on 2026-12-09 (`git log -1 origin/<branch>`, `git ls-tree origin/<branch> opendbc_repo`):
+Published snapshot checked 2026-12-15 with `git ls-remote` and `git ls-tree`.
 
 | Branch | What it is | Head | opendbc pin |
 |---|---|---|---|
-| `ody-next` | Daily driver and origin HEAD. Dispatcher tickets (`t/T-RP-*`) and chat fixes merge here | moves daily | moves with it |
+| `ody-next` | **Etowah** release branch and origin HEAD | `5fcbf52db` | `6c9f3cdae` |
 | `ody-test` | Test-drive branch for the next release. Has not moved since **Ideal 2026.10.30** | `d25ed6c59` | `0005f6b5c` |
 | `ody-qa` | **Jasper** release candidate (RP-4), last commit 2026-11-16 | `c8e2abd09` | `561e93788` (on opendbc `t/RP-4-jasper`) |
-| `ody-dev` | **Kennesaw** release candidate (RP-5), Jasper plus 7 commits, last commit 2026-11-16 | `466a5032c` | `46fce3bb3` (on opendbc `t/RP-5-kennesaw`) |
+| `ody-dev` | **Kennesaw**, with RP-70 added on 2026-12-12. The December 15 drive log identifies this build on the van. | `a8522a146` | `46fce3bb3` (on opendbc `t/RP-5-kennesaw`) |
 | `ody-sg`, `ody-sg-old`, `ody-tw`, `odyssey-*`, `backup-*` | Old experiments and backups, untouched since early 2026 | | |
 | `sp-honda-*`, `0111-*` and the rest | Unchanged mirrors of MVL's branches, so the on-device branch switcher can reach them | | |
 | `t/<card>` | Work branches. Pushed for review only; never installed | | |
 
-How they relate (merge bases checked 2026-12-09):
+Merge bases and commit counts rechecked 2026-12-15.
 
-- `ody-next`, `ody-test`, `ody-qa` and `ody-dev` all split from **Etowah** (`9e23fd69b`, 2026-10-18). None of them
-  contains another. `ody-next` has 61 commits the others lack (the dispatcher work since 12-01); `ody-test` has 53,
-  `ody-qa` 63, `ody-dev` 66.
-- `ody-dev` and `ody-qa` share Jasper (`0b7d800c9`, 2026-11-16). `ody-dev` adds Kennesaw on top.
-- So there is no automatic flow between them today. A release reaches `ody-next` only by a deliberate promotion
-  (the way Etowah was: `dbb1aa8dd` "Promote Etowah to ody-next"). Promoting Jasper or Kennesaw now means merging
-  61 commits of `ody-next` work with them first.
+- The four branches share **Etowah** (`9e23fd69b`, 2026-10-18). Relative to that base, `ody-next` has 65 commits,
+  `ody-test` 53, `ody-qa` 63, and `ody-dev` 67. `ody-next` diverges from each of the other three branches.
+- `ody-qa` and `ody-dev` both contain the `ody-test` Ideal tip. They share Jasper (`0b7d800c9`, 2026-11-16) and then
+  diverge. `ody-dev` includes Kennesaw and RP-70.
+- A release reaches `ody-next` through an approved promotion, as Etowah did in `dbb1aa8dd`. Reconcile the selected
+  changes with the current release branch before testing a promotion.
 - opendbc (`prehkopf/opendbc`) has `ody-next` and `ody-test`, but **no** `ody-dev` or `ody-qa`. Each openpilot
   branch pins an opendbc commit through the `opendbc_repo` submodule; the Jasper and Kennesaw pins live on opendbc's
   `t/RP-4-jasper` and `t/RP-5-kennesaw` branches.
-- The root [README.md](../../README.md) still says `ody-test` is "the same as `ody-next`" (Etowah). That is no
-  longer true; see the table.
 
-Who may push where (`work/rehkopfpilot.md`):
+Release authority is documented in RehkopfOps `work/rehkopfpilot.md`.
 
 - `t/*` branches: any chat, after the work's own tests.
-- `ody-next` and `ody-test`: Patrick's go, after a green prepush on the exact commit being pushed (below). The
-  dispatcher does not auto-merge this repo. Ready-to-merge requests are merged at the keyboard by a chat after the
-  full Linux prepush.
+- `ody-next` and `ody-test` require Patrick's named go and a green full Linux prepush on the exact commit to push.
+- The RehkopfPilot project is paused in the dispatcher. Codex handles approved work at the keyboard. Patrick
+  must explicitly resume dispatcher work.
+- The Christmas software hold covers the van's current `ody-dev` build. Device changes require separate named
+  approval. RP-71 map work has its own approval and schedule.
 - Promotions, codenames, MVL mirroring: Patrick's go.
 
 ## How a change gets onto ody-next
