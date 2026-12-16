@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 DEFAULT_FINGERPRINT = "HONDA_ODYSSEY_5G_MMR"
 DEFAULT_SAFETY_MODEL = "hondaBosch"
 DEFAULT_SAFETY_PARAM = 259
-MATCH_TOL_NS = {"card": 5_000_000, "controlsd": 5_000_000, "plannerd": 25_000_000}
+MATCH_TOL_NS = {"card": 5_000_000, "controlsd": 5_000_000, "plannerd": 25_000_000, "selfdrived": 5_000_000}
 
 _SEG_RE = re.compile(r"^([0-9a-f]+)--([0-9a-z]+)--(\d+)$")
 
@@ -52,6 +52,18 @@ def compare_series(rep: list[tuple[int, float]], rec: list[tuple[int, float]], t
   }
 
 
+def compare_states(rep: list[tuple[int, object]], rec: list[tuple[int, object]], tol_ns: int) -> dict:
+  """Like compare_series, for values that are equal or not (selfdriveState enabled/state): same = matched pairs with equal values."""
+  rep = sorted(rep, key=lambda x: x[0])
+  rec = sorted(rec, key=lambda x: x[0])
+  pairs = match_by_time([t for t, _ in rep], [t for t, _ in rec], tol_ns)
+  return {"matched": len(pairs), "total": len(rep), "same": sum(1 for i, j in pairs if rep[i][1] == rec[j][1])}
+
+
+def fmt_states(r: dict) -> str:
+  return f"same {r['same']}/{r['matched']} matched (replayed {r['total']})"
+
+
 def segment_failures(procs: list[ProcResult], fingerprint: str | None, safety: list[tuple[str, int]], sendcan_with_msgs: int,
                      expect_fingerprint: str = DEFAULT_FINGERPRINT,
                      expect_safety: tuple[str, int] = (DEFAULT_SAFETY_MODEL, DEFAULT_SAFETY_PARAM)) -> list[str]:
@@ -80,6 +92,9 @@ def segment_failures(procs: list[ProcResult], fingerprint: str | None, safety: l
   pln = by_name.get("plannerd")
   if pln is not None and not pln.crash and pln.counts.get("longitudinalPlan", 0) == 0:
     fails.append("plannerd: no longitudinalPlan output")
+  sd = by_name.get("selfdrived")
+  if sd is not None and not sd.crash and sd.counts.get("selfdriveState", 0) == 0:
+    fails.append("selfdrived: no selfdriveState output")
   return fails
 
 

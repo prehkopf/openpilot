@@ -1,11 +1,15 @@
+import ast
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import replay_checks as rc
+from test_opendbc_test_sh import find_bash
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 
@@ -14,6 +18,7 @@ def good_procs():
     rc.ProcResult("card", valid=True, counts={"carState": 10, "sendcan": 5}),
     rc.ProcResult("controlsd", valid=True, counts={"carControl": 10}),
     rc.ProcResult("plannerd", valid=True, counts={"longitudinalPlan": 5}),
+    rc.ProcResult("selfdrived", valid=True, counts={"selfdriveState": 10, "onroadEvents": 10}),
   ]
 
 
@@ -101,9 +106,42 @@ class TestSegmentFailures(unittest.TestCase):
     procs[2] = rc.ProcResult("plannerd", crash="KeyError: x")
     self.assertEqual(run(procs), ["plannerd: crash KeyError: x"])
 
+  def test_selfdrived_crash(self):
+    procs = good_procs()
+    procs[3] = rc.ProcResult("selfdrived", crash="AttributeError: x")
+    self.assertEqual(run(procs), ["selfdrived: crash AttributeError: x"])
+
+  def test_selfdrived_invalid(self):
+    procs = good_procs()
+    procs[3].valid = False
+    self.assertEqual(run(procs), ["selfdrived: check_most_messages_valid is false"])
+
+  def test_selfdrived_no_output(self):
+    procs = good_procs()
+    procs[3].counts = {"onroadEvents": 10}
+    self.assertEqual(run(procs), ["selfdrived: no selfdriveState output"])
+
+  def test_selfdrived_missing_from_run_is_not_a_failure(self):
+    self.assertEqual(run(good_procs()[:3]), [])
+
   def test_custom_expectations(self):
     self.assertEqual(run(fp="OTHER", safety=[("honda", 1)], expect_fingerprint="OTHER", expect_safety=("honda", 1)), [])
     self.assertEqual(len(run(fp="OTHER", expect_fingerprint="OTHER", expect_safety=("honda", 1))), 1)
+
+
+class TestCompareStates(unittest.TestCase):
+  def test_counts_equal_values_among_matched(self):
+    rec = [(0, (False, "disabled")), (10, (True, "enabled")), (20, (True, "enabled"))]
+    rep = [(0, (False, "disabled")), (11, (True, "enabled")), (21, (True, "softDisabling")), (500, (True, "enabled"))]
+    r = rc.compare_states(rep, rec, 2)
+    self.assertEqual(r, {"matched": 3, "total": 4, "same": 2})
+    self.assertEqual(rc.fmt_states(r), "same 2/3 matched (replayed 4)")
+
+  def test_no_match(self):
+    self.assertEqual(rc.compare_states([(0, 1)], [(1000, 1)], 5), {"matched": 0, "total": 1, "same": 0})
+
+  def test_tolerance_entry(self):
+    self.assertEqual(rc.MATCH_TOL_NS["selfdrived"], 5_000_000)
 
 
 class TestNewestFirst(unittest.TestCase):
@@ -120,14 +158,108 @@ class TestWiring(unittest.TestCase):
     for needle in ("len(cs) == len(rec_cs)", "rec_cc[:len(cc)]"):
       self.assertNotIn(needle, s)
 
+  def test_replay_segments_runs_selfdrived(self):
+    tree = ast.parse((ROOT / "tools/ody/replay_segments.py").read_text())
+    procs = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == "PROCS")
+    self.assertIn("selfdrived", procs)
+    for p in procs:
+      self.assertIn(p, rc.MATCH_TOL_NS)
+
   def test_prepush(self):
     s = (ROOT / "tools/ody/prepush.sh").read_text()
     self.assertIn("--pick-newest-long", s)
     self.assertNotIn("tail -40", s)
+    self.assertNotIn("grep -v -E", s)  # the old "first folder under /mnt/c/Users" guess
 
   def test_prepush_runs_ody_tests(self):
     s = (ROOT / "tools/ody/prepush.sh").read_text()
     self.assertIn("step ody_tests python -m pytest -q -p no:cacheprovider tools/ody/tests", s)
+
+
+PREPUSH = (ROOT / "tools/ody/prepush.sh").read_text()
+
+
+def prepush_bash(snippet, *args):
+  """Run a snippet cut out of prepush.sh (the script itself needs a build) under bash; returns (exit code, stdout)."""
+  bash = find_bash()
+  if bash is None:
+    raise AssertionError("no bash found")
+  r = subprocess.run([bash, "-c", snippet, "bash", *args], capture_output=True, text=True)
+  return r.returncode, r.stdout
+
+
+def cut(pattern):
+  m = re.search(pattern, PREPUSH, re.M | re.S)
+  if m is None:
+    raise AssertionError(f"prepush.sh has nothing matching {pattern!r}")
+  return m.group(0)
+
+
+class TestPrepushRlogs(unittest.TestCase):
+  def setUp(self):
+    self.FUNC = cut(r"^default_rlogs\(\) \{.*?^\}")
+
+  def default_rlogs(self, *users):
+    """Make <users dir>/<each given path>, run default_rlogs on it, return its output relative to the users dir."""
+    with tempfile.TemporaryDirectory() as tmp:
+      base = pathlib.Path(tmp).as_posix()
+      for u in users:
+        (pathlib.Path(tmp) / u).mkdir(parents=True)
+      return prepush_bash(self.FUNC + '\ndefault_rlogs "$1"', base)[1].strip().removeprefix(base).lstrip("/")
+
+  def test_first_user_with_an_rlogs_folder(self):
+    # the old guess took the first folder under Users ("Alice" here), whether or not it holds rlogs
+    self.assertEqual(self.default_rlogs("Alice/Documents", "Public/Documents", "Patrick/Documents/openpilot/rlogs", "Zed/Documents/openpilot/rlogs"),
+                     "Patrick/Documents/openpilot/rlogs")
+
+  def test_none_exists(self):
+    self.assertEqual(self.default_rlogs("Default/Documents", "Public"), "")
+
+  def test_no_users_dir(self):
+    self.assertEqual(prepush_bash(self.FUNC + '\ndefault_rlogs "$1"', "/nonexistent-dir-for-test")[1].strip(), "")
+
+
+class TestPrepushMissingSegment(unittest.TestCase):
+  # step 5 of prepush.sh with stubs: python finds no segment
+  STUBS = 'python() { return 0; }\nstep() { echo "STEP $*"; }\nwarn() { echo "WARN $*"; WARNS+=("$*"); }\nFAILS=(); WARNS=(); RLOGS=/nonexistent\n'
+
+  def run_block(self, target, explicit=False):
+    """target / explicit as the option parser leaves them (explicit: --target was given)."""
+    block = cut(r"^SEG=\$\(.*?^else warn .*?; fi$")
+    func = cut(r"^release_line\(\) \{.*?^\}") if "release_line()" in PREPUSH else ""  # absent: judge the block's behaviour alone
+    return prepush_bash(f'{self.STUBS}{func}\nTARGET="$1"; TARGET_EXPLICIT="$2"\n{block}\necho "FAILS=${{FAILS[*]}} WARNS=${{#WARNS[@]}}"',
+                        target, "1" if explicit else "0")[1]
+
+  def assert_fails(self, out, target):
+    self.assertIn("FAIL  replay", out)
+    self.assertIn(target, out)
+    self.assertIn("FAILS=replay WARNS=0", out)
+
+  def assert_warns(self, out):
+    self.assertIn("WARN no segment with openpilot long", out)
+    self.assertIn("FAILS= WARNS=1", out)
+
+  def test_release_line_upstream_fails(self):
+    for line in ("ody-dev", "ody-qa", "ody-test", "ody-next"):
+      self.assert_fails(self.run_block(line), line)
+
+  def test_explicit_target_fails(self):
+    self.assert_fails(self.run_block("some-other-branch", explicit=True), "some-other-branch")
+
+  def test_work_branch_upstream_only_warns(self):
+    # RP-60 resolves TARGET to a work branch's own upstream (origin/t/... -> t/...): not a push to a release line
+    self.assert_warns(self.run_block("t/RP-30-swarm"))
+
+  def test_no_target_only_warns(self):
+    self.assert_warns(self.run_block(""))
+
+  def test_empty_explicit_target_only_warns(self):
+    self.assert_warns(self.run_block("", explicit=True))
+
+  def test_release_line_names_are_exact(self):
+    func = cut(r"^release_line\(\) \{.*?^\}")
+    for name, want in (("ody-next", 0), ("ody-next-old", 1), ("t/ody-next", 1), ("main", 1), ("", 1)):
+      self.assertEqual(prepush_bash(func + '\nrelease_line "$1"', name)[0], want, name)
 
 
 def scan(files):
