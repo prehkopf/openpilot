@@ -1,0 +1,452 @@
+{
+  "builds": {
+    "ody-dev": {
+      "artifact": {
+        "bytes": 86352,
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "machine": "aarch64",
+        "needed": [
+          "libstdc++.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-aarch64.so.1"
+        ],
+        "search_paths": [],
+        "sha256": "9796b611e66c0fd8b1e435eac97cbd192d73b73a413300997d06742c40408890",
+        "version_needs": {
+          "ld-linux-aarch64.so.1": [
+            "GLIBC_2.17"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.17"
+          ],
+          "libgcc_s.so.1": [
+            "GCC_3.0"
+          ],
+          "libstdc++.so.6": [
+            "GLIBCXX_3.4.32",
+            "GLIBCXX_3.4.19",
+            "GLIBCXX_3.4.11",
+            "CXXABI_1.3.9",
+            "GLIBCXX_3.4.18",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.9",
+            "CXXABI_1.3",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4"
+          ]
+        }
+      },
+      "msgq_revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+      "python": {
+        "extensions": {
+          "msgq/ipc_pyx.so": {
+            "bytes": 249808,
+            "entry_point": "PyInit_ipc_pyx",
+            "interpreter": null,
+            "machine": "aarch64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-aarch64.so.1"
+            ],
+            "search_paths": [],
+            "sha256": "ca892a26d215e30afd685ba7646c3d443624efc31637651970fa5112bb944985",
+            "version_needs": {
+              "ld-linux-aarch64.so.1": [
+                "GLIBC_2.17"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.34",
+                "GLIBC_2.33",
+                "GLIBC_2.17"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "msgq/visionipc/visionipc_pyx.so": {
+            "bytes": 402992,
+            "entry_point": "PyInit_visionipc_pyx",
+            "interpreter": null,
+            "machine": "aarch64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-aarch64.so.1"
+            ],
+            "search_paths": [],
+            "sha256": "53b327d4e1f77f3d80f47c591d9069027ff56f7dd91446e6b20aec7249ff6bdf",
+            "version_needs": {
+              "ld-linux-aarch64.so.1": [
+                "GLIBC_2.17"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.34",
+                "GLIBC_2.33",
+                "GLIBC_2.17"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.11",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.22",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          }
+        },
+        "upstream_tests": {
+          "machine": "aarch64",
+          "python": "3.12.13",
+          "tests_passed": 29,
+          "visionipc_cross_process_frame_verified": true
+        }
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "test_output": [
+        "[PASS] ALIGN",
+        "[PASS] msgq_msg_init_size",
+        "[PASS] msgq_msg_init_data",
+        "[PASS] msgq_init_subscriber",
+        "[PASS] msgq_msg_send first message",
+        "[PASS] msgq_msg_send test wraparound",
+        "[PASS] msgq_msg_recv test wraparound",
+        "[PASS] msgq_msg_send test invalidation",
+        "[PASS] msgq_init_subscriber init 2 subscribers",
+        "[PASS] Write 1 msg, read 1 msg",
+        "[PASS] Write 2 msg, read 2 msg - conflate = false",
+        "[PASS] Write 2 msg, read 2 msg - conflate = true",
+        "[PASS] 1 publisher, 1 slow subscriber",
+        "[PASS] 1 publisher, 2 subscribers",
+        "",
+        "14/14 tests passed"
+      ]
+    },
+    "ody-next": {
+      "artifact": {
+        "bytes": 86352,
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "machine": "aarch64",
+        "needed": [
+          "libstdc++.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-aarch64.so.1"
+        ],
+        "search_paths": [],
+        "sha256": "9796b611e66c0fd8b1e435eac97cbd192d73b73a413300997d06742c40408890",
+        "version_needs": {
+          "ld-linux-aarch64.so.1": [
+            "GLIBC_2.17"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.17"
+          ],
+          "libgcc_s.so.1": [
+            "GCC_3.0"
+          ],
+          "libstdc++.so.6": [
+            "GLIBCXX_3.4.32",
+            "GLIBCXX_3.4.19",
+            "GLIBCXX_3.4.11",
+            "CXXABI_1.3.9",
+            "GLIBCXX_3.4.18",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.9",
+            "CXXABI_1.3",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4"
+          ]
+        }
+      },
+      "msgq_revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+      "python": {
+        "extensions": {
+          "msgq/ipc_pyx.so": {
+            "bytes": 249808,
+            "entry_point": "PyInit_ipc_pyx",
+            "interpreter": null,
+            "machine": "aarch64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-aarch64.so.1"
+            ],
+            "search_paths": [],
+            "sha256": "ca892a26d215e30afd685ba7646c3d443624efc31637651970fa5112bb944985",
+            "version_needs": {
+              "ld-linux-aarch64.so.1": [
+                "GLIBC_2.17"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.34",
+                "GLIBC_2.33",
+                "GLIBC_2.17"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "msgq/visionipc/visionipc_pyx.so": {
+            "bytes": 402992,
+            "entry_point": "PyInit_visionipc_pyx",
+            "interpreter": null,
+            "machine": "aarch64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-aarch64.so.1"
+            ],
+            "search_paths": [],
+            "sha256": "53b327d4e1f77f3d80f47c591d9069027ff56f7dd91446e6b20aec7249ff6bdf",
+            "version_needs": {
+              "ld-linux-aarch64.so.1": [
+                "GLIBC_2.17"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.34",
+                "GLIBC_2.33",
+                "GLIBC_2.17"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.11",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.22",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          }
+        },
+        "upstream_tests": {
+          "machine": "aarch64",
+          "python": "3.12.13",
+          "tests_passed": 29,
+          "visionipc_cross_process_frame_verified": true
+        }
+      },
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "test_output": [
+        "[PASS] ALIGN",
+        "[PASS] msgq_msg_init_size",
+        "[PASS] msgq_msg_init_data",
+        "[PASS] msgq_init_subscriber",
+        "[PASS] msgq_msg_send first message",
+        "[PASS] msgq_msg_send test wraparound",
+        "[PASS] msgq_msg_recv test wraparound",
+        "[PASS] msgq_msg_send test invalidation",
+        "[PASS] msgq_init_subscriber init 2 subscribers",
+        "[PASS] Write 1 msg, read 1 msg",
+        "[PASS] Write 2 msg, read 2 msg - conflate = false",
+        "[PASS] Write 2 msg, read 2 msg - conflate = true",
+        "[PASS] 1 publisher, 1 slow subscriber",
+        "[PASS] 1 publisher, 2 subscribers",
+        "",
+        "14/14 tests passed"
+      ]
+    },
+    "ody-test": {
+      "artifact": {
+        "bytes": 86352,
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "machine": "aarch64",
+        "needed": [
+          "libstdc++.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-aarch64.so.1"
+        ],
+        "search_paths": [],
+        "sha256": "9796b611e66c0fd8b1e435eac97cbd192d73b73a413300997d06742c40408890",
+        "version_needs": {
+          "ld-linux-aarch64.so.1": [
+            "GLIBC_2.17"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.33",
+            "GLIBC_2.34",
+            "GLIBC_2.17"
+          ],
+          "libgcc_s.so.1": [
+            "GCC_3.0"
+          ],
+          "libstdc++.so.6": [
+            "GLIBCXX_3.4.32",
+            "GLIBCXX_3.4.19",
+            "GLIBCXX_3.4.11",
+            "CXXABI_1.3.9",
+            "GLIBCXX_3.4.18",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.9",
+            "CXXABI_1.3",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4"
+          ]
+        }
+      },
+      "msgq_revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+      "python": {
+        "extensions": {
+          "msgq/ipc_pyx.so": {
+            "bytes": 249808,
+            "entry_point": "PyInit_ipc_pyx",
+            "interpreter": null,
+            "machine": "aarch64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-aarch64.so.1"
+            ],
+            "search_paths": [],
+            "sha256": "ca892a26d215e30afd685ba7646c3d443624efc31637651970fa5112bb944985",
+            "version_needs": {
+              "ld-linux-aarch64.so.1": [
+                "GLIBC_2.17"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.34",
+                "GLIBC_2.33",
+                "GLIBC_2.17"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.11",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.29",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          },
+          "msgq/visionipc/visionipc_pyx.so": {
+            "bytes": 402992,
+            "entry_point": "PyInit_visionipc_pyx",
+            "interpreter": null,
+            "machine": "aarch64",
+            "needed": [
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6",
+              "ld-linux-aarch64.so.1"
+            ],
+            "search_paths": [],
+            "sha256": "53b327d4e1f77f3d80f47c591d9069027ff56f7dd91446e6b20aec7249ff6bdf",
+            "version_needs": {
+              "ld-linux-aarch64.so.1": [
+                "GLIBC_2.17"
+              ],
+              "libc.so.6": [
+                "GLIBC_2.34",
+                "GLIBC_2.33",
+                "GLIBC_2.17"
+              ],
+              "libgcc_s.so.1": [
+                "GCC_3.0"
+              ],
+              "libstdc++.so.6": [
+                "GLIBCXX_3.4.32",
+                "GLIBCXX_3.4.19",
+                "GLIBCXX_3.4.11",
+                "CXXABI_1.3.9",
+                "GLIBCXX_3.4.18",
+                "GLIBCXX_3.4.29",
+                "GLIBCXX_3.4.9",
+                "CXXABI_1.3",
+                "GLIBCXX_3.4.22",
+                "GLIBCXX_3.4.21",
+                "GLIBCXX_3.4"
+              ]
+            }
+          }
+        },
+        "upstream_tests": {
+          "machine": "aarch64",
+          "python": "3.12.13",
+          "tests_passed": 29,
+          "visionipc_cross_process_frame_verified": true
+        }
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "test_output": [
+        "[PASS] ALIGN",
+        "[PASS] msgq_msg_init_size",
+        "[PASS] msgq_msg_init_data",
+        "[PASS] msgq_init_subscriber",
+        "[PASS] msgq_msg_send first message",
+        "[PASS] msgq_msg_send test wraparound",
+        "[PASS] msgq_msg_recv test wraparound",
+        "[PASS] msgq_msg_send test invalidation",
+        "[PASS] msgq_init_subscriber init 2 subscribers",
+        "[PASS] Write 1 msg, read 1 msg",
+        "[PASS] Write 2 msg, read 2 msg - conflate = false",
+        "[PASS] Write 2 msg, read 2 msg - conflate = true",
+        "[PASS] 1 publisher, 1 slow subscriber",
+        "[PASS] 1 publisher, 2 subscribers",
+        "",
+        "14/14 tests passed"
+      ]
+    }
+  },
+  "scope": "Ubuntu AArch64 userland and pinned native Msgq C++ unit suite under QEMU Cortex-A57 with CPython Msgq and generic CPU VisionIPC tests"
+}

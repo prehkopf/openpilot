@@ -132,7 +132,23 @@ unshare --net -- python -B tools/ody/offline_switch/arm_cpu_bench.py /path/to/th
 
 Kennesaw, Ideal and Etowah all pin Msgq `e7396e76dadbb49e374d4b664ff6bbb43a39bcb0` and passed 14 of 14 cases each. Their AArch64 executables matched byte for byte at SHA-256 `9796b611e66c0fd8b1e435eac97cbd192d73b73a413300997d06742c40408890`. The test loaded `/lib/ld-linux-aarch64.so.1` from the isolated Ubuntu runtime. ELF metadata recorded requirements up to `GLIBC_2.34` and `GLIBCXX_3.4.32` with no embedded library search path. A fresh repeat produced the same report SHA-256 `53da872a11457118d46420ebb95e438c188b18e3d44e3237af8c6a8dcc591d33`. [AArch64 QA report](arm-msgq-qa.json) · [Toolchain package manifest](arm-toolchain-packages.json)
 
-This verifies the native Msgq C++ transport on an emulated AArch64 CPU and Ubuntu userland. Full native bundles still need the AGNOS 19.9 loader and runtime, the CPython 3.12 Msgq and VisionIPC extensions, native Params, and Qualcomm camera and inference startup. Etowah has its own tinygrad pin and big-model assets, so its Qualcomm startup needs an independent check.
+The optional `--python-root` run uses an isolated AArch64 CPython 3.12.13 runtime. The archive SHA-256 `11e713ae1f969385907a76533cc554f6b2e3f1a84896009f91c3fc871034a170` matched the publisher's digest. Host Cython 3.3.0, pinned in the three lockfiles, generated the bindings. The bench built `ipc_pyx.so` and `visionipc_pyx.so` and verified their exported Python entry points and imports from the staged ARM library files. [CPython distribution and digest](https://github.com/astral-sh/python-build-standalone/releases/expanded_assets/20260807)
+
+```bash
+unshare --net -- python -B tools/ody/offline_switch/arm_cpu_bench.py /path/to/three-worktree-parent /path/to/extracted-toolchain-root --python-root /path/to/aarch64/python
+```
+
+All 29 pinned Python cases passed per build, covering Msgq messaging, pollers, fake events and CPU VisionIPC. In a separate-process check on each pin, the consumer verified the buffer dimensions, pixel pattern, frame ID and both timestamps. The guest used private `/dev/shm` and `/tmp`. A fresh repeat produced the same report SHA-256 `e322af66b4ac7f1f53c4edf3d7ac0cadb6654a1a9f45023d688d8aff89965f67`. This exercised the generic Linux CPU allocator. ION and Qualcomm camera and inference startup remain open. Etowah has its own tinygrad pin and big-model assets, so its Qualcomm startup needs an independent check. [AArch64 Python IPC QA](arm-python-ipc-qa.json)
+
+### AArch64 native Params bench
+
+The Params runner regenerates the C++ schemas from each exact checkout and its pinned opendbc submodule. It builds `libparams_c.so` from that checkout's native sources and verifies the three AArch64 Cap'n Proto, json11 and ZeroMQ wheels against the exact `uv.lock` checksums shared by the pins. The AArch64 CPython guest loads the checkout's actual ctypes wrapper and the newly built library. A scratch fixture and Python logging adapter allow the upstream tests to run without starting the manager. The C++ logging and native filesystem implementation remain active inside the isolated namespace.
+
+```bash
+unshare --net -- python -B tools/ody/offline_switch/arm_params_bench.py /path/to/three-worktree-parent /path/to/extracted-toolchain-root /path/to/aarch64/python /path/to/locked-arm-wheels
+```
+
+All 13 unchanged upstream Params cases passed per pin. One guest process applied each checkout's profile and saved a synthetic timer. A fresh guest reopened the build's isolated store, checked the saved timer and applied-version marker, and cleared the intended transient key. A repeat produced the same report SHA-256 `871f421b017883b4977f5e2a05bbf6cd22c013ee68ac02f2e879152a68c9b2aa`. This exercised the native settings stack under AArch64 Ubuntu userland. Exact AGNOS 19.9 loader closure and the device's app-to-settings-root handoff are still required. [AArch64 native Params QA and checksums](arm-params-qa.json)
 
 ## Remaining work before a parked rehearsal
 

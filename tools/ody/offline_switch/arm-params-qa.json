@@ -1,0 +1,220 @@
+{
+  "builds": {
+    "ody-dev": {
+      "artifact": {
+        "bytes": 1244856,
+        "interpreter": null,
+        "machine": "aarch64",
+        "needed": [
+          "libstdc++.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-aarch64.so.1"
+        ],
+        "search_paths": [],
+        "sha256": "5010d8f5d65f9ffc5c747fbf16046018353ee7ecc7ad9d94012ca5710fcc7827",
+        "version_needs": {
+          "ld-linux-aarch64.so.1": [
+            "GLIBC_2.17"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.38",
+            "GLIBC_2.33",
+            "GLIBC_2.32",
+            "GLIBC_2.34",
+            "GLIBC_2.17"
+          ],
+          "libgcc_s.so.1": [
+            "GCC_3.0"
+          ],
+          "libstdc++.so.6": [
+            "CXXABI_1.3.7",
+            "GLIBCXX_3.4.20",
+            "CXXABI_1.3.3",
+            "CXXABI_1.3.9",
+            "CXXABI_1.3.11",
+            "CXXABI_1.3.13",
+            "CXXABI_1.3.2",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.18",
+            "GLIBCXX_3.4.26",
+            "GLIBCXX_3.4.9",
+            "CXXABI_1.3",
+            "GLIBCXX_3.4.30",
+            "GLIBCXX_3.4.11",
+            "GLIBCXX_3.4.14",
+            "CXXABI_1.3.5",
+            "GLIBCXX_3.4.22",
+            "GLIBCXX_3.4.15",
+            "GLIBCXX_3.4.19",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4"
+          ]
+        }
+      },
+      "guest_processes": {
+        "initialize": {
+          "params_tests_passed": 13,
+          "phase": "initialize",
+          "profile_and_timer_verified": true,
+          "python": "3.12.13"
+        },
+        "reopen": {
+          "phase": "reopen",
+          "profile_and_timer_verified": true,
+          "python": "3.12.13"
+        }
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+    },
+    "ody-next": {
+      "artifact": {
+        "bytes": 1245208,
+        "interpreter": null,
+        "machine": "aarch64",
+        "needed": [
+          "libstdc++.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-aarch64.so.1"
+        ],
+        "search_paths": [],
+        "sha256": "c89f53ec74d24b182e2c25fd0bb9396fa85773e31479c2af2d1805eae19e0e95",
+        "version_needs": {
+          "ld-linux-aarch64.so.1": [
+            "GLIBC_2.17"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.38",
+            "GLIBC_2.33",
+            "GLIBC_2.32",
+            "GLIBC_2.34",
+            "GLIBC_2.17"
+          ],
+          "libgcc_s.so.1": [
+            "GCC_3.0"
+          ],
+          "libstdc++.so.6": [
+            "CXXABI_1.3.7",
+            "GLIBCXX_3.4.20",
+            "CXXABI_1.3.3",
+            "CXXABI_1.3.9",
+            "CXXABI_1.3.11",
+            "CXXABI_1.3.13",
+            "CXXABI_1.3.2",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.18",
+            "GLIBCXX_3.4.26",
+            "GLIBCXX_3.4.9",
+            "CXXABI_1.3",
+            "GLIBCXX_3.4.30",
+            "GLIBCXX_3.4.11",
+            "GLIBCXX_3.4.14",
+            "CXXABI_1.3.5",
+            "GLIBCXX_3.4.22",
+            "GLIBCXX_3.4.15",
+            "GLIBCXX_3.4.19",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4"
+          ]
+        }
+      },
+      "guest_processes": {
+        "initialize": {
+          "params_tests_passed": 13,
+          "phase": "initialize",
+          "profile_and_timer_verified": true,
+          "python": "3.12.13"
+        },
+        "reopen": {
+          "phase": "reopen",
+          "profile_and_timer_verified": true,
+          "python": "3.12.13"
+        }
+      },
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+    },
+    "ody-test": {
+      "artifact": {
+        "bytes": 1244832,
+        "interpreter": null,
+        "machine": "aarch64",
+        "needed": [
+          "libstdc++.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-aarch64.so.1"
+        ],
+        "search_paths": [],
+        "sha256": "00e9dad87e0b766b78a10ae677b99aa53f5b1fb360c9a7a7aa18f6e0a834e2f4",
+        "version_needs": {
+          "ld-linux-aarch64.so.1": [
+            "GLIBC_2.17"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.38",
+            "GLIBC_2.33",
+            "GLIBC_2.32",
+            "GLIBC_2.34",
+            "GLIBC_2.17"
+          ],
+          "libgcc_s.so.1": [
+            "GCC_3.0"
+          ],
+          "libstdc++.so.6": [
+            "CXXABI_1.3.7",
+            "GLIBCXX_3.4.20",
+            "CXXABI_1.3.3",
+            "CXXABI_1.3.9",
+            "CXXABI_1.3.11",
+            "CXXABI_1.3.13",
+            "CXXABI_1.3.2",
+            "GLIBCXX_3.4.29",
+            "GLIBCXX_3.4.18",
+            "GLIBCXX_3.4.26",
+            "GLIBCXX_3.4.9",
+            "CXXABI_1.3",
+            "GLIBCXX_3.4.30",
+            "GLIBCXX_3.4.11",
+            "GLIBCXX_3.4.14",
+            "CXXABI_1.3.5",
+            "GLIBCXX_3.4.22",
+            "GLIBCXX_3.4.15",
+            "GLIBCXX_3.4.19",
+            "GLIBCXX_3.4.21",
+            "GLIBCXX_3.4"
+          ]
+        }
+      },
+      "guest_processes": {
+        "initialize": {
+          "params_tests_passed": 13,
+          "phase": "initialize",
+          "profile_and_timer_verified": true,
+          "python": "3.12.13"
+        },
+        "reopen": {
+          "phase": "reopen",
+          "profile_and_timer_verified": true,
+          "python": "3.12.13"
+        }
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+    }
+  },
+  "scope": "AArch64 Params on Ubuntu userland with pinned C++ dependencies and synthetic settings",
+  "wheels": {
+    "comma-deps-capnproto": {
+      "sha256": "4a115a789af5835dde75371abdd0c1766df40764eaccfd912de4212522935d08",
+      "wheel": "comma_deps_capnproto-1.0.1.post103-py3-none-manylinux_2_28_aarch64.whl"
+    },
+    "comma-deps-json11": {
+      "sha256": "0f7764609db411d98c540d985c289a2c37f282fbf2a75e2503017f1243546653",
+      "wheel": "comma_deps_json11-20170411.0.post103-py3-none-manylinux_2_28_aarch64.whl"
+    },
+    "comma-deps-zeromq": {
+      "sha256": "d25d7b336707f39a6c92f0b01b40ca761d067564b39c6c56a6a7f4cca7fd512d",
+      "wheel": "comma_deps_zeromq-4.3.5.post103-py3-none-manylinux_2_28_aarch64.whl"
+    }
+  }
+}
