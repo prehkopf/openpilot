@@ -15,7 +15,8 @@ MPH = 2.237
 BANDS = [(0, 34, "<34 mph"), (34, 55, "34-55"), (55, 200, ">55 mph")]
 TTC_MAX = 3.0  # s, a close call needs a time to collision below this
 V_MIN = 2.0  # m/s, and an ego speed above this
-GAP = 0.2  # a time step larger than this between rows of one route ends an episode
+GAP = 0.2  # a time step larger than this between rows of one route ends an episode (and a row counts at most this long)
+MERGE_GAP_S = 0.3  # non-qualifying rows (radar vRel noise, a TTC blip) shorter than this do not split an episode in two
 
 class Row(typing.NamedTuple):
   route: str
@@ -68,16 +69,22 @@ def is_close(r):
   return r.lead and r.v_rel < 0 and r.v_ego > V_MIN and r.d_rel / -r.v_rel < TTC_MAX
 
 
+def dwells(rows):
+  # seconds each row stands for: the time to the next row of the same route, at most GAP; the last row of a route counts DT
+  nexts = [*rows[1:], None][:len(rows)]
+  return [DT if nxt is None or nxt.route != r.route else min(nxt.t - r.t, GAP) for r, nxt in zip(rows, nexts, strict=True)]
+
+
 def summarize(rows):
   bands = {name: {"minutes": 0.0, "long_minutes": 0.0, "episodes": 0, "seconds": 0.0, "min_ttc": None, "long_active": 0, "fcw": 0, "braked": 0}
            for _, _, name in BANDS}
   first_t = {}
-  for r in rows:
+  for r, dwell in zip(rows, dwells(rows), strict=True):
     first_t.setdefault(r.route, r.t)
     b = bands[band_of(r.v_ego)]
-    b["minutes"] += DT / 60
+    b["minutes"] += dwell / 60
     if r.long_active:
-      b["long_minutes"] += DT / 60
+      b["long_minutes"] += dwell / 60
 
   episodes = []
   cur = []
@@ -103,13 +110,17 @@ def summarize(rows):
     b["braked"] += brake is not None
     cur.clear()
 
+  # cur holds only qualifying rows, so the episode's stats, end time and duration come from its last qualifying row. Rows that do not
+  # qualify are skipped over as long as the next qualifying row follows within MERGE_GAP_S, on the same route, with no time step above GAP.
+  prev = None
   for r in rows:
-    if cur and (r.route != cur[-1].route or r.t - cur[-1].t > GAP):
+    if prev is not None and (r.route != prev.route or r.t - prev.t > GAP):
       close()
     if is_close(r):
+      if cur and r.t - cur[-1].t > MERGE_GAP_S:
+        close()
       cur.append(r)
-    else:
-      close()
+    prev = r
   close()
   return {"bands": bands, "episodes": episodes}
 
