@@ -60,6 +60,14 @@ def test_parse_receiving_objects():
   assert parse_fetch_progress("Receiving objects:  7%") == 7
 
 
+def test_parse_unpacking_objects():
+  # fetches under 100 objects are unpacked, not indexed
+  assert parse_fetch_progress("Unpacking objects:  45% (3/7)") == 45
+  assert parse_fetch_progress("Unpacking objects: 100% (7/7), 1.20 KiB | 1.20 MiB/s, done.") == 100
+  assert parse_fetch_progress("Unpacking objects:  10% (1/7)\rUnpacking objects:  60% (4/7)\r") == 60
+  assert parse_fetch_progress("Unpacking objects: 150% (1/1)") is None
+
+
 def test_parse_takes_the_last_update_in_a_chunk():
   assert parse_fetch_progress("Receiving objects:  10% (3/30)\rReceiving objects:  60% (18/30)\r") == 60
 
@@ -208,14 +216,25 @@ def test_real_fetch_from_local_bare_repo(remote_and_clone):
   assert "FETCH_HEAD" in output  # git's normal summary still reaches the log
 
 
-def test_real_small_fetch_has_no_percentage_but_still_works(remote_and_clone):
-  # a small pack is unpacked without a receiving phase: no percentage, the state stays 'downloading...', the fetch is unaffected
+def test_unpacking_objects_is_reported_and_kept_like_receiving():
+  # what git writes to a terminal for a fetch of fewer than 100 objects
+  script = "Unpacking objects:   0% (0/7)\rUnpacking objects:  57% (4/7)\rUnpacking objects: 100% (7/7), 1.20 KiB | 1.20 MiB/s, done.\n"
+  seen: list[int] = []
+  output = run_with_progress(_fake_git(script), None, seen.append)
+  assert seen == [0, 57, 100]
+  assert output == "Unpacking objects: 100% (7/7), 1.20 KiB | 1.20 MiB/s, done.\n"
+
+
+def test_real_small_fetch_still_works(remote_and_clone):
+  # git's unpack-objects only prints progress to a terminal, so on a pipe a small fetch reports no percentage; it must be unaffected
   _, work, clone = remote_and_clone
   seen: list[int] = []
   output = run_with_progress(["git", "fetch", "--progress", "origin", "ody-test"], str(clone), seen.append)
   assert _git("rev-parse", "FETCH_HEAD", cwd=clone) == _git("rev-parse", "HEAD", cwd=work)
-  assert seen == []
+  assert seen == sorted(seen) and "\r" not in output
   assert "FETCH_HEAD" in output
+
+
 
 def test_real_fetch_failure_raises_called_process_error(remote_and_clone):
   _, _, clone = remote_and_clone
@@ -257,7 +276,13 @@ def test_fetch_update_uses_progress_fetch_and_throttled_state(fetch_env, monkeyp
   monkeypatch.setattr(updated, "run_with_progress", fake_fetch)
   u.fetch_update()
   assert ("fetch", ["git", "fetch", "--progress", "origin", "ody-test"], updated.OVERLAY_MERGED) in calls
-  assert [v for k, v in params.puts if k == "UpdaterState"] == ["downloading...", "downloading 3%", "finalizing update..."]
+  assert [v for k, v in params.puts if k == "UpdaterState"] == ["downloading...", "downloading 3%", "downloading...", "finalizing update..."]
+  # the stale percentage is replaced as soon as the fetch returns, before checkout/clean/submodules
+  monkeypatch.setattr(updated, "run", lambda cmd, cwd=None: params.puts.append(("run", cmd[1])) or "")
+  params.puts.clear()
+  u.fetch_update()
+  seq = [v for k, v in params.puts if k in ("UpdaterState", "run")]
+  assert seq.index("checkout") > seq.index("downloading...", seq.index("downloading 3%")) and len("downloading...") <= 16
   # the reset commands still run after the fetch, in order, and the update is finalized
   runs = [c[1] for c in calls if c[0] == "run"]
   assert ["git", "checkout", "--force", "--no-recurse-submodules", "-B", "ody-test", "FETCH_HEAD"] in runs

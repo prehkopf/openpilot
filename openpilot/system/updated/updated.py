@@ -96,8 +96,9 @@ def run(cmd: list[str], cwd: str | None = None) -> str:
 
 # `git fetch --progress` rewrites one line in place with carriage returns, e.g.
 # "Receiving objects:  45% (450/1000), 1.20 MiB | 3.40 MiB/s\r", and ends the phase with
-# "Receiving objects: 100% (1000/1000), 2.00 MiB | 3.40 MiB/s, done.\n".
-FETCH_PROGRESS_RE = re.compile(r"Receiving objects:\s+(\d{1,3})%")
+# "Receiving objects: 100% (1000/1000), 2.00 MiB | 3.40 MiB/s, done.\n". Fetches of fewer than 100 objects are unpacked
+# instead, which reports "Unpacking objects:  45% (3/7)" the same way.
+FETCH_PROGRESS_RE = re.compile(r"(?:Receiving|Unpacking) objects:\s+(\d{1,3})%")
 # any in-place progress line ("Compressing objects:  45% (45/100)", "Resolving deltas: ..."); dropped from the log
 # when it is superseded by the next rewrite, the final "..., done." line of each phase is kept
 FETCH_PROGRESS_ANY_RE = re.compile(r"\d{1,3}% \(\d+/\d+\)")
@@ -105,7 +106,7 @@ FETCH_PROGRESS_INTERVAL = 1.0  # seconds, minimum time between UpdaterState writ
 
 
 def parse_fetch_progress(text: str) -> int | None:
-  """Percentage of the last 'Receiving objects: NN%' in text, or None if there is none."""
+  """Percentage of the last 'Receiving objects: NN%' (or 'Unpacking objects: NN%') in text, or None if there is none."""
   matches = FETCH_PROGRESS_RE.findall(text)
   if not matches:
     return None
@@ -505,6 +506,8 @@ class Updater:
     reporter = FetchProgressReporter(lambda state: self.params.put("UpdaterState", state, block=True))
     git_fetch_output = run_with_progress(["git", "fetch", "--progress", "origin", branch], OVERLAY_MERGED, reporter.update)
     cloudlog.info("git fetch success: %s", git_fetch_output)
+    # the last percentage written (e.g. 'downloading 87%') must not stay frozen through checkout, submodules and AGNOS
+    self.params.put("UpdaterState", "downloading...", block=True)
 
     cloudlog.info("git reset in progress")
     cmds = [
