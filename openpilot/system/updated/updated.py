@@ -11,6 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from openpilot.common.basedir import BASEDIR
+from openpilot.common.forks import fork_for_url
 from openpilot.common.params import Params
 from openpilot.common.time_helpers import system_time_valid
 from openpilot.common.markdown import parse_markdown
@@ -361,10 +362,14 @@ class Updater:
     url = self.params.get("UpdaterTargetRemote")
     if not url:
       return
+    fork = fork_for_url(url)
+    if fork is None:
+      cloudlog.warning("update remote not in the branch switcher's fork list, ignored")
+      return
     current = run(["git", "remote", "get-url", "origin"], path).strip()
-    if current != url:
-      cloudlog.warning(f"update remote {current} -> {url}")
-      run(["git", "remote", "set-url", "origin", url], path)
+    if current != fork.url:
+      cloudlog.info(f"switching update remote to {fork.name}")
+      run(["git", "remote", "set-url", "origin", fork.url], path)
 
   def check_for_update(self) -> None:
     cloudlog.info("checking for updates")

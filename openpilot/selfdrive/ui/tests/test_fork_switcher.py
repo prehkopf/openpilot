@@ -44,15 +44,20 @@ def _git(*args, cwd):
   return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
-def test_updater_follows_chosen_fork(tmp_path):
+def test_updater_follows_chosen_fork(tmp_path, monkeypatch):
   from openpilot.system.updated.updated import Updater
+  monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "")
   _git("init", "-q", cwd=tmp_path)
   _git("remote", "add", "origin", HOME_FORK.url, cwd=tmp_path)
   u = object.__new__(Updater)
   u.params = FakeParams()
   u.apply_target_remote(str(tmp_path))  # nothing chosen: untouched
   assert _git("remote", "get-url", "origin", cwd=tmp_path) == HOME_FORK.url
-  u.params = FakeParams(UpdaterTargetRemote=MVL.url)
+  for url in ("https://example.com/x.git", tmp_path.as_uri()):
+    u.params = FakeParams(UpdaterTargetRemote=url)
+    u.apply_target_remote(str(tmp_path))
+    assert _git("remote", "get-url", "origin", cwd=tmp_path) == HOME_FORK.url
+  u.params = FakeParams(UpdaterTargetRemote="https://github.com/MVL-BOSTON/openpilot/")
   u.apply_target_remote(str(tmp_path))
   assert _git("remote", "get-url", "origin", cwd=tmp_path) == MVL.url
   u.apply_target_remote(str(tmp_path))  # idempotent
