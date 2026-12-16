@@ -51,6 +51,10 @@ The exact pins read the manager's `BLOCK` list once, at manager startup. The upd
 
 The isolated stock launcher bench reproduced the two moves on all three exact pins under the default updater lock. Killing the launcher after its first move left `/data/openpilot` absent in the fixture. An owned bench launch rejected both occupied leases and unresolved fixed staging. It proceeded only after the staging paths were clear and the selected app was present. [Stock launcher QA](README.md#exact-stock-launcher-and-update-staging)
 
+The follow-up test passed the launcher lease into the stock shell. On all three pins it blocked another guarded launch after the owner was killed and again after the fixture manager exited while the shell stayed alive. The updater lease was free for both probes. After stopping the fixture group, the guard accepted a fresh launch. [Launcher process lifetime QA](README.md#launcher-lease-after-supervisor-or-manager-exit)
+
+Verify the real process tree before treating its lease as released. On all three pins the manager stdout helper forks a PTY, and `manage_athenad` and `manage_sunnylinkd` start as separate process groups through `DaemonProcess`. That process class leaves them running during ordinary manager cleanup. Athena can write Params, including its upload queue and ping time. The approved supervisor needs evidence of each relevant writer's exit or exclusion and must verify the selected store from the next process context. A launcher PID or its process group alone provides incomplete coverage. [Manager process controls](https://github.com/prehkopf/openpilot/blob/a8522a1463ddb8236a3ca867e056b7043fd79e31/openpilot/system/manager/process.py#L180) · [Manager stdout helper](https://github.com/prehkopf/openpilot/blob/a8522a1463ddb8236a3ca867e056b7043fd79e31/openpilot/system/manager/helpers.py#L16)
+
 The isolated updater bench ran each exact service with native Params and a real scratch overlay. The service rejected a held lock, started after release, verified the selected branch, commit and origin, and reported its disabled Git transport check without finalizing an update. The overlay outlived process exit in all three cases. Require a clean unmount and verify the resulting mount state from the owning namespace before any exchange. [Stock updater QA](README.md#stock-updater-startup-and-clean-unmount)
 
 The pinned manager process controls also passed an isolated lifecycle run with the exact updater child. An explicit exclusion prevented startup during the handoff and cleared a failed child handle. Removing the exclusion after releasing the updater lock started a fresh child. A simulated onroad transition stopped and reaped it, followed by explicit unmount. The fixture supplies the exclusion on each scheduler call. An approved supervisor must own that decision in the full runtime because the stock manager reads `BLOCK` once at startup. [Manager scheduling bench](README.md#manager-scheduling-and-updater-recovery)
@@ -79,6 +83,8 @@ A separate approval can cover a read-only survey on the existing Kennesaw instal
 Record whether the saved updater branch matches the active build and whether updates are disabled. Report only match, absent or conflict for the stored remote.
 
 Collect only observations from the existing services and published data. Use a physically isolated, approved bench for rehearsal if a dependable parked signal is unavailable through the handoff. A read-only survey has its own authorization, independent of an application rehearsal.
+
+Record the launcher, manager, updater and any active persistent manager daemons by process name, parent, process group, session and mount namespace. Summarize whether they share the same app and settings locations. Collect process metadata without dumping environment values or full command lines.
 
 ### Survey tool and recorded evidence
 

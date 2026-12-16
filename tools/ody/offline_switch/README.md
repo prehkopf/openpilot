@@ -293,6 +293,22 @@ All three stock launchers consumed a finalized fixture despite the default updat
 
 This proves the stock launcher and proposed ownership checks in an app-only fixture. Production still needs one supervisor to own every relevant launcher and updater entry point, apply the same checks to their actual paths and mounts, and verify the selected manager and normal updater resume. [Rehearsal decision criteria](rehearsal.md#updater-ownership-during-a-handoff)
 
+### Launcher lease after supervisor or manager exit
+
+The same runner starts each exact launcher in a private process group with an inherited launcher lease. The scratch manager confirms the build, `/data/pythonpath` and its working directory. Linux PID file descriptors track the launcher and the manager fixture through the faults. Killing the owner frees its updater lease. The stock shell keeps the launcher lease and a competing launch is refused. Letting the manager fixture exit leaves the shell alive and the competing launch still blocked. After the group stops, a fresh guarded launch reaches the expected manager.
+
+```mermaid
+flowchart LR
+  start["Guarded stock launch"] --> owner["Owner killed. Launcher lease stays held."]
+  owner --> manager["Fixture manager exits. Stock shell stays alive."]
+  owner --> refused["Competing guarded launch refused"]
+  manager --> refused
+  manager --> stop["Stop the owned fixture group"]
+  stop --> retry["Fresh guarded launch passes"]
+```
+
+All three pins passed both refusals and the fresh launch. Two runs matched, including all nine independently verified script hashes and the original staging results. All 107 focused checks passed. The test uses the exact stock shell scripts, an inert manager fixture and scratch staging. The device gate covers the real manager, detached services and any other writer that can retain the prior app or settings directory. Report SHA-256 `b84527654818c5ee484fc0df44b12dd02fefc9c36dc95373b40c8b97b4cb23f2`. [Launcher ownership QA](launcher-ownership-qa.json) · [Rehearsal decision criteria](rehearsal.md#updater-ownership-during-a-handoff)
+
 ### Stock updater startup and clean unmount
 
 The updater bench runs the exact `updated.py` from each verified native checkout with native Params. Each process uses a sparse scratch worktree with the exact published branch, commit and fork origin. A private mount namespace contains the real OverlayFS mount. The harness confines privileged mount operations to validated scratch paths and provisions a new empty staging root. A private network namespace and an empty Git protocol allowlist keep the check offline. [Git protocol allowlist](https://git-scm.com/docs/git#Documentation/git.txt-codeGITALLOWPROTOCOLcode)
