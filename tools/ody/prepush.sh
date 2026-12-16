@@ -17,7 +17,6 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option $1"; exit 2 ;;
   esac; shift
 done
-[ -z "$TARGET" ] && TARGET=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null | sed 's#^origin/##')
 source .venv/bin/activate
 export PYTHONPATH="$ROOT"
 CHECKS="$ROOT/tools/ody/checks"
@@ -30,8 +29,13 @@ step() {  # name, command...   (required)
   else printf "  FAIL  %-22s %4ss  (log: %s)\n" "$name" $((SECONDS-t0)) "$LOG/$name.log"; tail -15 "$LOG/$name.log" | sed 's/^/        | /'; FAILS+=("$name"); fi
 }
 warn() { printf "  WARN  %s\n" "$*"; WARNS+=("$*"); }
+# which published ref the release audit and release bump compare with (--target, else upstream, else origin/ody-next)
+AUDIT_REF=$(python -I "$CHECKS/audit_target.py" ${TARGET:+--target "$TARGET"} 2>"$LOG/audit_target.log"); AUDIT_RC=$?
+while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/audit_target.log" | sed 's/^WARN //')
+# TARGET (used by pins_pushed) is the branch that was named (--target) or is the upstream, not the ody-next fallback
+[ -z "$TARGET" ] && [ $AUDIT_RC = 0 ] && [ -n "$AUDIT_REF" ] && ! grep -q "^WARN" "$LOG/audit_target.log" && TARGET="${AUDIT_REF#origin/}"
 
-echo "RehkopfPilot pre-push: $(git log --oneline -1) -> ${TARGET:-<no target>}"
+echo "RehkopfPilot pre-push: $(git log --oneline -1) -> ${AUDIT_REF:-<no audit ref>}"
 echo "build: $(cat BUILD_NAME 2>/dev/null) $(grep -o '"[^"]*"' openpilot/sunnypilot/common/version.h)"
 
 # 1. build (params keys are compiled in, so a stale build gives false UnknownKeyName failures)
@@ -91,15 +95,19 @@ while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/pins_pushed.log" | se
 
 # 7. release audit vs the published branch: params keys whose type changed (and their readers), commits with
 #    no real author identity in openpilot or in the opendbc pin range
-if [ -n "$TARGET" ] && git rev-parse -q --verify "origin/$TARGET" >/dev/null; then
-  step release_audit python -I "$CHECKS/release_audit.py" "$ROOT" "origin/$TARGET"
+if [ $AUDIT_RC != 0 ]; then
+  printf "  FAIL  %-22s\n" release_audit
+  sed 's/^/        | /' "$LOG/audit_target.log"
+  FAILS+=("release_audit")
+elif [ -n "$AUDIT_REF" ]; then
+  step release_audit python -I "$CHECKS/release_audit.py" "$ROOT" "$AUDIT_REF"
   while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/release_audit.log" | sed 's/^WARN //')
 fi
 
 # 8. release bump: a push to ody-next/ody-test should carry a new codename + release-date version
-if [ -n "$TARGET" ] && git rev-parse -q --verify "origin/$TARGET" >/dev/null; then
-  git diff --quiet "origin/$TARGET" HEAD -- BUILD_NAME && warn "BUILD_NAME unchanged vs origin/$TARGET (next codename? see NOTES)"
-  git diff --quiet "origin/$TARGET" HEAD -- openpilot/sunnypilot/common/version.h && warn "version.h unchanged vs origin/$TARGET (should be today's date YYYY.MM.DD)"
+if [ -n "$AUDIT_REF" ]; then
+  git diff --quiet "$AUDIT_REF" HEAD -- BUILD_NAME && warn "BUILD_NAME unchanged vs $AUDIT_REF (next codename? see NOTES)"
+  git diff --quiet "$AUDIT_REF" HEAD -- openpilot/sunnypilot/common/version.h && warn "version.h unchanged vs $AUDIT_REF (should be today's date YYYY.MM.DD)"
   today=$(date +%Y.%m.%d); grep -q "\"$today" openpilot/sunnypilot/common/version.h || warn "version is not today's date ($today)"
 fi
 
