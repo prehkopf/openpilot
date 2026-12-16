@@ -17,7 +17,12 @@ from bench import BenchError, BootAttempt, Bundle
 from bench_lifecycle import RUNTIME_MANIFEST, run_models
 from run_source_bench import BASELINE, PLATFORM_FILES, REVISIONS
 from runtime_inventory import inventory
+from settings_native import run_settings
 from source_inventory import InventoryError, verify_checkout
+
+
+class UnconfirmedTrial(Exception):
+  """The bench withheld acknowledgement after a candidate made a settings write."""
 
 
 def _stage(checkout: Path, name: str, destination: Path) -> Bundle:
@@ -68,28 +73,40 @@ def run(root: Path) -> dict:
     session = Path(scratch)
     bundles = {name: _stage(root / name, name, session / name) for name in REVISIONS}
     handoff = DirectoryHandoff.create(session, BASELINE, bundles, _parked_fixture)
+    initialized_settings = set()
 
     def checked_boot(expected: str, controller: DirectoryHandoff, *, choose: bool) -> dict:
-      def check(attempt: BootAttempt, lease: int) -> list[str]:
+      def check(attempt: BootAttempt, lease: int) -> tuple[dict, list[str]]:
         if (attempt.build, attempt.revision) != (expected, REVISIONS[expected]):
           raise BenchError(f"wrong active application: expected {expected}, got {attempt.build} {attempt.revision}")
-        return run_models(controller.active, attempt, lease, bundles[expected].files[RUNTIME_MANIFEST], session / "cache" / expected)
+        phase = "resume" if expected in initialized_settings else "initialize"
+        settings = run_settings(controller.active, expected, attempt.revision, lease, phase=phase)
+        models = run_models(controller.active, attempt, lease, bundles[expected].files[RUNTIME_MANIFEST], session / "cache" / expected)
+        return settings, models
 
-      attempt, model_smoke = controller.check_boot(check, build=expected if choose else None)
-      return {"build": attempt.build, "revision": attempt.revision, "model_smoke": model_smoke}
+      attempt, (settings, model_smoke) = controller.check_boot(check, build=expected if choose else None)
+      initialized_settings.add(expected)
+      return {"build": attempt.build, "revision": attempt.revision, "settings": settings, "model_smoke": model_smoke}
 
     selected = []
     for build in (BASELINE, "ody-test", BASELINE, "ody-next", BASELINE, "ody-test", "ody-next", "ody-test", BASELINE):
       selected.append(checked_boot(build, handoff, choose=True))
 
+    interrupted = {}
+
+    def interrupt_trial(attempt: BootAttempt, lease: int) -> None:
+      interrupted[attempt.build] = run_settings(handoff.active, attempt.build, attempt.revision, lease, phase="unconfirmed")
+      raise UnconfirmedTrial
+
     recovered = {}
     for candidate in ("ody-test", "ody-next"):
-      handoff.choose(candidate)
-      unconfirmed = handoff.begin_boot()
-      if unconfirmed.build != candidate:
-        raise BenchError(f"could not arm unconfirmed trial for {candidate}")
+      try:
+        handoff.check_boot(interrupt_trial, build=candidate)
+      except UnconfirmedTrial:
+        if candidate not in interrupted:
+          raise BenchError(f"unexpected active build in unconfirmed trial for {candidate}") from None
       handoff = DirectoryHandoff(handoff.root, BASELINE, bundles, _parked_fixture)
-      recovered[candidate] = checked_boot(BASELINE, handoff, choose=False)
+      recovered[candidate] = {"unconfirmed_settings_write": interrupted[candidate], **checked_boot(BASELINE, handoff, choose=False)}
 
     for bundle in bundles.values():
       bundle.verify()

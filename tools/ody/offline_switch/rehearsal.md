@@ -4,9 +4,9 @@ The three candidate revisions share AGNOS 19.9 and matching bench-signed Panda b
 
 ```mermaid
 flowchart TD
-  baseline["Verified Kennesaw and independent recovery copy"] --> ready{"Exact bundle, platform and parked evidence verified?"}
+  baseline["Verified Kennesaw app, settings root and recovery copy"] --> ready{"Exact bundle, platform and parked evidence verified?"}
   ready -->|No| hold["Keep the current app and record the missing evidence"]
-  ready -->|Yes| stage["Prepare one trial and record its identity"]
+  ready -->|Yes| stage["Record the trial app and settings-root identities together"]
   stage --> safe{"Parked evidence still valid and updater idle?"}
   safe -->|No| freeze["Freeze transitions and stop the trial"]
   safe -->|Yes| boot["One supervised application launch"]
@@ -26,7 +26,7 @@ flowchart TD
 | Recovery baseline | Keep a verified Kennesaw copy outside the updater's staging area and confirm it works with the present platform. Reserve separate space for the trial, that fallback, offline maps, logs and the existing system's needs. |
 | Update coordination | The existing launcher can consume `/data/safe_staging/finalized`, and the offroad updater can fetch moving refs and replace staging. Require an idle updater and absent pending overlay while selecting and booting. Preserve normal update readiness and engagement checks. |
 | Parked evidence | Use a physically isolated bench or a separately reviewed source of fresh, positive parked evidence for the entire operation. `not started` alone is insufficient. The manager runs `card` and `selfdrived` only onroad, so their signals may disappear when the van goes offroad. Missing or stale evidence disarms changes, including a pending fallback. |
-| Settings and models | Exercise independent per-build preferences and check settings outside the Params namespace. The modem reads `/data/params/d` directly, the on-device model directory is shared, and the launcher maintains a global `/data/pythonpath`. Verify the selected model, the intended power-off timer and an offline map check without using RP-71 approval for software changes. |
+| Settings and models | Keep the selected app and its settings root paired through startup, interruption and fallback. Verify both Params clients and consumers outside that namespace. The modem reads `/data/params/d` directly, the on-device model directory is shared, and the launcher maintains a global `/data/pythonpath`. Check the selected model, the intended power-off timer and offline maps. RP-71 covers its separately approved map work. |
 | Trial and fallback | Tie a health acknowledgement to the exact bundle identity and trial nonce. Inspect the expected manager and required process health. The launcher can remain alive after the manager exits. Check return to Kennesaw and a second clean parked boot, including settings and absence of OS or firmware changes. |
 
 The PC bench has verified artifact integrity, journaling, stale acknowledgements and fallback after process exits on either side of an atomic directory exchange. Its gate and updater lock are supplied by the test runner. The intended device's AGNOS and Panda state, actual parked signals, normal updater lifecycle and Qualcomm model startup need their own evidence. [Offline bench results](README.md)

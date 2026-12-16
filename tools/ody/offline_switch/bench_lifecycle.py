@@ -64,7 +64,8 @@ def verify_receipt(data: bytes, attempt: BootAttempt, manifest_digest: str) -> l
 def run_models(active: Path, attempt: BootAttempt, lease: int, manifest_digest: str, cache: Path, timeout: float = 180) -> list[str]:
   prefix = f"{active.parent.name}-{attempt.build}"
   imports = (active, *(active / name for name in ("opendbc_repo", "msgq_repo", "tinygrad_repo", "rednose_repo", "teleoprtc_repo")))
-  env = dict(os.environ, OPENPILOT_PREFIX=prefix, PYTHONPATH=os.pathsep.join(map(str, imports)), XDG_CACHE_HOME=str(cache))
+  env = dict(os.environ, OPENPILOT_PREFIX=prefix, PARAMS_ROOT=str(cache / "params"),
+             PYTHONPATH=os.pathsep.join(map(str, imports)), XDG_CACHE_HOME=str(cache))
   reader, writer = os.pipe()
   with os.fdopen(reader, "rb", buffering=0), os.fdopen(writer, "wb", buffering=0) as sender, tempfile.TemporaryFile() as log:
     child = subprocess.Popen([sys.executable, "-B", str(Path(__file__).resolve()), str(writer), attempt.token], cwd=active, env=env,

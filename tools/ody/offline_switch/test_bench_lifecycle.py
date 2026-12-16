@@ -71,15 +71,18 @@ def test_duplicate_receipt_fields_do_not_override_identity():
 
 
 @pytest.mark.skipif(platform.machine() != "x86_64", reason="requires the Linux x86 smoke runner")
-def test_leased_child_reports_identity_from_the_active_directory(tmp_path):
+def test_leased_child_reports_identity_from_the_active_directory(tmp_path, monkeypatch):
   active = tmp_path / "active"
+  cache = tmp_path / "cache"
+  monkeypatch.setenv("PARAMS_ROOT", str(tmp_path / "ambient-params"))
   check = active / "tools/ody/checks/model_e2e.py"
   check.parent.mkdir(parents=True)
-  check.write_text("\n".join(f"print({line!r})" for line in SMOKE) + "\n", encoding="utf-8")
+  check.write_text("import os\n" + f"assert os.environ['PARAMS_ROOT'] == {str(cache / 'params')!r}\n"
+                   + "\n".join(f"print({line!r})" for line in SMOKE) + "\n", encoding="utf-8")
   manifest = json.dumps({"build": ATTEMPT.build, "revision": ATTEMPT.revision}).encode()
   (active / bench_lifecycle.RUNTIME_MANIFEST).write_bytes(manifest)
   with (tmp_path / "runtime.lock").open("wb") as lease:
-    outputs = bench_lifecycle.run_models(active, ATTEMPT, lease.fileno(), hashlib.sha256(manifest).hexdigest(), tmp_path / "cache", timeout=5)
+    outputs = bench_lifecycle.run_models(active, ATTEMPT, lease.fileno(), hashlib.sha256(manifest).hexdigest(), cache, timeout=5)
   assert outputs == SMOKE
 
 

@@ -56,6 +56,14 @@ unshare --net -- python -B tools/ody/offline_switch/settings_preflight.py /path/
 
 This runs the exact checked-in Python settings profiles with in-memory stores and models startup cleanup using the checked-in key definitions and manager source. In a shared-store sequence, Ideal drops Kennesaw's gentle set-speed override, Etowah drops Ideal's pass-hint override, and Kennesaw's return reapplies its v2 profile and resets the example timer to 60 minutes. Fresh Kennesaw and Ideal stores use 60 minutes and fresh Etowah uses 1,800. Six activations with separate stores preserved their synthetic overrides and kept unavailable keys out. A device implementation needs per-build settings isolation and a parked power-off check before approval.
 
+The application exchange runner also checks settings from the selected x86 payload under its runtime lease. Each child loads the active app's native Params library and uses a distinct scratch `PARAMS_ROOT` with the default `d` name. The probe checks startup clears, invokes the device migration on synthetic values, fills defaults and applies the exact profile. A fresh process then reopens that build's store and verifies the typed overrides and the timer file before the handoff is acknowledged. Both unconfirmed candidate trials exercise a native timer write before the runner restores Kennesaw and checks its independent store. The model smoke has its own scratch Params root.
+
+With networking disabled, the exact three x86 payloads passed nine selections over all six directed switches. The bench verified three native settings initializations, six reopens, and both Kennesaw fallbacks. In the unconfirmed trials, Ideal wrote a synthetic timer of 121 minutes and Etowah wrote 46 minutes. Kennesaw reopened at its original 90-minute fixture on both fallbacks and passed the driving and monitoring smoke checks again. Report SHA-256 `79efa7a3550b2d08e69700c3d02f0ecadfefcec890b20ac2fd6fa5e40303c039`.
+
+An off-device negative check supplied a different scratch root to the settings child. It exited before opening Params. The model-child regression test also verifies that an inherited Params root cannot override the intended scratch path.
+
+This is a check of the settings portion of startup. The device launch still needs to bind the selected app and settings root through recovery, verify the modem's fixed `/data/params/d` consumers, and account for shared model and map paths, device identity and updater state. Use explicit, typed fields for any approved migration. Kennesaw and Ideal's native flag-filtered key enumeration aliases entries, so this probe uses the unfiltered enumeration used by the manager. It uses generated settings and leaves any enrolled device data outside the test.
+
 ## Native PC models
 
 All three release sources built with the native x86 WSL `scons --minimal` path under a disabled network namespace. The existing model smoke check independently exited 0 in each build, reporting 553 finite driver-monitoring values and 21 driving outputs with finite numeric values on synthetic images. The compiled models are specific to this PC build environment. The hashes record artifact identity for the smoke checks.
@@ -79,6 +87,8 @@ The Linux bench copies each verified release file list and audited runtime outpu
 With networking disabled, all nine selections covered the six directed switches. The model smoke ran from the exchanged active path and passed for driving and monitoring before each acknowledgement. Both unconfirmed candidate trials returned to the protected Kennesaw copy and repeated both checks successfully. The report SHA-256 is `8bf44dd72f3d24df9ba5908668f932586bf2e1b9b7232590db237d31bbc99934`.
 
 The three sealed x86 payloads total 3,814,738,072 bytes. Holding the largest active and staged copies alongside them plans for about 6.37 GB of file data, plus filesystem overhead, model caches and any interrupted staging directories. The manifest hashes cover sorted tuples of relative path, file mode, byte size and file SHA-256 encoded as compact JSON. Measure ARM bundles and actual free space separately before device work.
+
+The later settings run measured 3,856,883,712 allocated bytes across the three sealed x86 payloads on WSL ext4. Adding two copies at the largest measured allocation gives 6,443,040,768 bytes for a sealed set, active app and staged app before caches, settings or interrupted staging. This is a PC storage estimate. Reserve headroom using the eventual ARM artifacts and the comma's measured free space.
 
 | Build | Files | Bytes | Sealed manifest SHA-256 |
 | --- | ---: | ---: | --- |
