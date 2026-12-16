@@ -1,6 +1,7 @@
 import hashlib
 import os
 import stat
+import subprocess
 import sys
 import time
 import traceback
@@ -212,6 +213,71 @@ def test_updater_lock_and_finalized_overlay_block_choice(handoff_fs):
   with pytest.raises(app_exchange.BenchError):
     reopen(handoff_fs).choose(TEST_BUILD)
   assert_active(handoff_fs, BASELINE)
+
+
+def test_mount_appearing_during_staging_blocks_exchange_and_leaves_recovery(handoff_fs, monkeypatch, tmp_path):
+  handoff, _, _, _ = handoff_fs
+  mountinfo = tmp_path / "mountinfo"
+  unrelated = f"1 0 0:1 / / rw - ext4 /dev/root rw\n2 1 0:2 / {handoff.root}-other rw - tmpfs none rw\n".encode()
+  mountinfo.write_bytes(unrelated)
+  monkeypatch.setattr(app_exchange, "MOUNTINFO", mountinfo)
+  handoff.choose(TEST_BUILD)
+  prepare = app_exchange._prepare_copy
+
+  def prepare_then_mount(bundle, replacement):
+    prepare(bundle, replacement)
+    point = f"{handoff.root}/staging\\040area/merged"
+    mountinfo.write_bytes(unrelated + f"3 1 0:3 / {point} rw shared:7 - overlay overlay rw\n".encode())
+
+  with monkeypatch.context() as patch:
+    patch.setattr(app_exchange, "_prepare_copy", prepare_then_mount)
+    with pytest.raises(app_exchange.BenchError, match="mount remains"):
+      handoff.begin_boot()
+
+  assert_active(handoff_fs, BASELINE)
+  mountinfo.write_bytes(unrelated)
+  recovered, _ = reopen(handoff_fs).check_boot(lambda *_: None)
+  assert recovered.build == BASELINE
+  assert_active(handoff_fs, BASELINE)
+
+
+@pytest.mark.parametrize("table", [None, b"", b"1 0 invalid record\n"])
+def test_handoff_requires_a_readable_mount_table(handoff_fs, monkeypatch, tmp_path, table):
+  handoff, _, _, _ = handoff_fs
+  mountinfo = tmp_path / "mountinfo"
+  if table is not None:
+    mountinfo.write_bytes(table)
+  monkeypatch.setattr(app_exchange, "MOUNTINFO", mountinfo)
+  journal = handoff.selector.state.read_bytes()
+
+  with pytest.raises(app_exchange.BenchError, match="handoff mount table"):
+    handoff.choose(TEST_BUILD)
+
+  assert handoff.selector.state.read_bytes() == journal
+  assert_active(handoff_fs, BASELINE)
+
+
+@pytest.mark.skipif(os.getenv("RP75_TEST_OVERLAY") != "1", reason="requires an opted-in private Linux mount namespace")
+def test_idle_lock_and_no_finalized_update_do_not_override_real_overlay_mount(handoff_fs):
+  assert os.readlink("/proc/self/ns/mnt") != os.readlink("/proc/1/ns/mnt"), "run in a private mount namespace"
+  handoff, _, _, _ = handoff_fs
+  merged, upper, work = (handoff.root / "update staging" / name for name in ("merged", "upper", "work"))
+  for path in (merged, upper, work):
+    path.mkdir(parents=True)
+  opts = f"lowerdir={handoff.active},upperdir={upper},workdir={work}"
+  subprocess.run(["mount", "-t", "overlay", "overlay", "-o", opts, str(merged)], check=True)
+  try:
+    assert (merged / APP).read_bytes() == BASELINE.encode()
+    assert not handoff.overlay_flag.exists()
+    with pytest.raises(app_exchange.BenchError, match="mount remains"):
+      handoff.choose(TEST_BUILD)
+    assert_active(handoff_fs, BASELINE)
+  finally:
+    subprocess.run(["umount", str(merged)], check=True)
+
+  attempt, _ = handoff.check_boot(lambda *_: None, build=TEST_BUILD)
+  assert attempt.build == TEST_BUILD
+  assert_active(handoff_fs, TEST_BUILD)
 
 
 def test_loss_of_parked_evidence_blocks_pending_fallback(handoff_fs):

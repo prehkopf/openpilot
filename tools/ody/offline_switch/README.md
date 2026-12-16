@@ -104,6 +104,16 @@ The later settings run measured 3,856,883,712 allocated bytes across the three s
 
 The injected process exits cover both sides of the exchange. The next eligible operation restores the sealed baseline for an unconfirmed trial. Stale or missing parked evidence, a held updater lock, finalized staging, and a lost journal freeze handoffs. The gate and updater lock in this runner are bench fixtures. This tests process-crash recovery on WSL ext4. Physical storage power-loss recovery, production updater coordination, actual parked evidence and ARM app startup remain rehearsal gates.
 
+The scratch handoff also refuses mounts at or beneath its root. A real OverlayFS regression keeps the old app mounted as the lower tree, leaves the updater lock free, and verifies a successful handoff only after clean unmount. The isolated bench has one relevant mount namespace. [Updater ownership and device gates](rehearsal.md#updater-ownership-during-a-handoff)
+
+Run the opt-in mount regression on an off-device Linux bench with OverlayFS and mount privileges. The test requires a separate mount namespace and uses only its scratch paths.
+
+```bash
+unshare --net --mount --propagation private -- env RP75_TEST_OVERLAY=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q -p no:cacheprovider tools/ody/offline_switch/test_app_exchange.py
+```
+
+The mount checkpoint passed 86 tests with networking disabled on PATGAMING WSL, including the real mount and four synthetic regressions. Three existing parked telemetry cases were excluded from the repeat because this WSL environment lacked the native Cap’n Proto bindings.
+
 ## Guest ext4 power-cut bench
 
 The headless QEMU bench reloads the sealed fallback from the same initramfs archive at each boot and uses a new, disposable ext4 data file for each fault case. The seal contains selected application files from the three recursively verified release pins and their matching AGNOS and signed Panda artifacts. The guest runs the selector with a synthetic parked gate and a payload check in place of a model readiness receipt. At a named fault boundary, the host forcibly stops the emulator. A fresh guest boots from a copy of the interrupted data file, observes ext4 journal replay, and checks the exact prior or candidate file hashes and modes required at that boundary. Each recovery also verifies the sealed files and runs a read-only consistency check after the guest unmounts the replay copy.

@@ -2,6 +2,7 @@
 
 import ctypes
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -18,6 +19,7 @@ from bench import BenchError, BenchSelector, BootAttempt, Bundle
 DIRECTORY_FLAGS = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
 RENAME_EXCHANGE = 2
 MAX_SAMPLE_AGE_S = 2.0  # Bench fixture staleness window.
+MOUNTINFO = Path("/proc/self/mountinfo")
 CheckResult = TypeVar("CheckResult")
 
 
@@ -69,6 +71,24 @@ def _prepare_copy(bundle: Bundle, target: Path) -> None:
         os.fsync(stream.fileno())
     _sync_directory(Path(directory))
   _sync_directory(target.parent)
+
+
+def _require_unmounted_scratch(root: Path) -> None:
+  """Reject a leftover updater mount or any other mount in the handoff tree."""
+  try:
+    mount_table = MOUNTINFO.read_bytes()
+  except OSError as exc:
+    raise BenchError("cannot read the handoff mount table") from exc
+  if not mount_table:
+    raise BenchError("empty handoff mount table")
+  for row in mount_table.removesuffix(b"\n").split(b"\n"):
+    fields, separator, _ = row.partition(b" - ")
+    columns = fields.split(b" ")
+    if not separator or len(columns) < 6 or not columns[4].startswith(b"/"):
+      raise BenchError("invalid handoff mount table")
+    path = re.sub(rb"\\(011|012|040|134)", lambda escape: bytes([int(escape[1], 8)]), columns[4])
+    if Path(os.fsdecode(path)).is_relative_to(root):
+      raise BenchError("a mount remains in the handoff tree")
 
 
 @contextmanager
@@ -136,6 +156,7 @@ class DirectoryHandoff:
       raise BenchError("prior runtime must be stopped before exchange")
     if os.path.lexists(self.overlay_flag):
       raise BenchError("a finalized update is staged")
+    _require_unmounted_scratch(self.root)
 
   def choose(self, build: str) -> None:
     with self._locked():
