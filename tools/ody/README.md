@@ -144,6 +144,7 @@ python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # ti
 python tools/ody/drive_report/stop_launch_report.py ~/rlogs/<route> [...]  # Brake Hold, op-long stops and launches
 python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires, what is in front, and how the van responded (peak aEgo, jerk, cmd, time to 2 m/s)
 python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph
+python tools/ody/drive_report/lane_change_report.py ~/rlogs/<route> [...]  # lane-change prompts: would the road-edge block (sunnypilot #2049) have stopped them, did the driver nudge into it
 ```
 
 What to look at after a drive:
@@ -153,6 +154,7 @@ What to look at after a drive:
 - **Steer saturation** and the share of time above 2560 steer counts.
 - **Disengage causes.** Brake disengages should be driver choice.
 - **Panda TX blocks.** They're benign when they happen only at engage and disengage edges.
+- **Road-edge block.** `RoadEdgeLaneChangeEnabled` is off, so the logged `leftLaneChangeEdgeBlock` / `rightLaneChangeEdgeBlock` are always false. `lane_change_report.py` runs the shipped `relc.py` over every `modelV2` frame with it forced on (`Params` is stubbed while it is built; `relc.py` is not changed, and the report needs a built tree for that import) and lists each `preLaneChange` episode: start, mph, direction, whether the next frame was `laneChangeStarting`, logged block, whether the block would have applied on that side (any frame, seconds, and on the last prompt frame), and whether the driver pushed the wheel toward that side (`steeringPressed` with the `steeringTorque` sign, as `desire_helper.py` does). The summary counts attempts, completed, would have applied, would have stopped a lane change that went through (block up on its last prompt frame), and nudged while the block was up. Choices: an episode is a run of consecutive `preLaneChange` frames, so the prompt coming back after `laneChangeStarting` is a new attempt; direction is the one at the start; the controller restarts at every route change or time gap over 0.2 s, so a missing segment or a dropped-frame gap restarts its 1 s reaction timer (segments that follow each other carry the state across); it runs on every frame, not just during prompts. Tests: `tests/test_lane_change_report.py` (fake controller and log reader, no built tree).
 - **Event durations.** They come from `onroadEvents` message times (sent once a second or when the events change). Extracts made before this change show approximate durations, with a note.
 
 ## Updating from upstream
