@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import os
 import re
+import time
+import codecs
 import datetime
 import subprocess
 import shutil
@@ -90,6 +92,93 @@ def write_time_to_param(params, param) -> None:
 
 def run(cmd: list[str], cwd: str | None = None) -> str:
   return subprocess.check_output(cmd, cwd=cwd, stderr=subprocess.STDOUT, encoding='utf8')
+
+
+# `git fetch --progress` rewrites one line in place with carriage returns, e.g.
+# "Receiving objects:  45% (450/1000), 1.20 MiB | 3.40 MiB/s\r", and ends the phase with
+# "Receiving objects: 100% (1000/1000), 2.00 MiB | 3.40 MiB/s, done.\n".
+FETCH_PROGRESS_RE = re.compile(r"Receiving objects:\s+(\d{1,3})%")
+# any in-place progress line ("Compressing objects:  45% (45/100)", "Resolving deltas: ..."); dropped from the log
+# when it is superseded by the next rewrite, the final "..., done." line of each phase is kept
+FETCH_PROGRESS_ANY_RE = re.compile(r"\d{1,3}% \(\d+/\d+\)")
+FETCH_PROGRESS_INTERVAL = 1.0  # seconds, minimum time between UpdaterState writes
+
+
+def parse_fetch_progress(text: str) -> int | None:
+  """Percentage of the last 'Receiving objects: NN%' in text, or None if there is none."""
+  matches = FETCH_PROGRESS_RE.findall(text)
+  if not matches:
+    return None
+  pct = int(matches[-1])
+  return pct if 0 <= pct <= 100 else None
+
+
+class FetchProgressReporter:
+  """Turns percentages into 'downloading NN%' strings, at most one write per interval and none for an unchanged value."""
+  def __init__(self, write, interval: float = FETCH_PROGRESS_INTERVAL, clock=time.monotonic):
+    self._write = write
+    self._interval = interval
+    self._clock = clock
+    self._last_pct: int | None = None
+    self._last_t: float | None = None
+
+  def update(self, pct: int) -> None:
+    if pct == self._last_pct:
+      return
+    now = self._clock()
+    if self._last_t is not None and now - self._last_t < self._interval:
+      return
+    self._last_pct = pct
+    self._last_t = now
+    self._write(f"downloading {pct}%")
+
+
+def run_with_progress(cmd: list[str], cwd: str | None = None, on_progress=None) -> str:
+  """Same contract as run() (stderr merged into the returned text, CalledProcessError with .output on a non-zero exit),
+  but reads the output as it is produced and calls on_progress(pct) for each 'Receiving objects: NN%' update.
+  In-place progress rewrites are not kept in the returned text; everything else is."""
+  decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+  kept: list[str] = []
+  pending = ""
+
+  def handle(segment: str, terminator: str) -> None:
+    nonlocal on_progress
+    if on_progress is not None:
+      pct = parse_fetch_progress(segment)
+      if pct is not None:
+        try:
+          on_progress(pct)
+        except Exception:
+          cloudlog.exception("fetch progress report failed, continuing without it")
+          on_progress = None
+    if terminator == "\r" and FETCH_PROGRESS_ANY_RE.search(segment):
+      return  # superseded by the next rewrite of the same line
+    kept.append(segment + ("\n" if terminator else ""))
+
+  with subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
+    try:
+      while True:
+        chunk = os.read(proc.stdout.fileno(), 65536)
+        if not chunk:
+          break
+        pending += decoder.decode(chunk)
+        last = max(pending.rfind("\r"), pending.rfind("\n"))
+        if last >= 0:
+          for m in re.finditer(r"([^\r\n]*)(\r\n|\r|\n)", pending[:last + 1]):
+            handle(m.group(1), "\r" if m.group(2) == "\r" else "\n")
+          pending = pending[last + 1:]
+      pending += decoder.decode(b"", final=True)
+      if pending:
+        handle(pending, "")
+    except BaseException:
+      proc.kill()
+      raise
+    returncode = proc.wait()
+
+  output = "".join(kept)
+  if returncode != 0:
+    raise subprocess.CalledProcessError(returncode, cmd, output=output)
+  return output
 
 
 def set_consistent_flag(consistent: bool) -> None:
@@ -412,7 +501,9 @@ class Updater:
     run(["git", "config", "--replace-all", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*"], OVERLAY_MERGED)
 
     branch = self.target_branch
-    git_fetch_output = run(["git", "fetch", "origin", branch], OVERLAY_MERGED)
+    # --progress makes git write its progress even though stderr is a pipe; the percentage goes to UpdaterState
+    reporter = FetchProgressReporter(lambda state: self.params.put("UpdaterState", state, block=True))
+    git_fetch_output = run_with_progress(["git", "fetch", "--progress", "origin", branch], OVERLAY_MERGED, reporter.update)
     cloudlog.info("git fetch success: %s", git_fetch_output)
 
     cloudlog.info("git reset in progress")
