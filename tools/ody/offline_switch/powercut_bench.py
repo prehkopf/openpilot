@@ -20,7 +20,7 @@ from tempfile import TemporaryDirectory
 
 from bench import AGNOS_MANIFEST, PANDA_APP, PANDA_BOOTSTUB, BenchError
 from panda_firmware import verify_h7
-from powercut_guest import BASELINE, CUTS
+from powercut_guest import BASELINE, CUTS, PLATFORM_REPLAY_REFUSALS
 from powercut_settings import MODEM, NATIVE_LIBRARY, PARAMS_WRAPPER
 from run_source_bench import PLATFORM_FILES, REVISIONS
 from source_inventory import InventoryError, verify_checkout
@@ -38,6 +38,7 @@ for item in $($b cat /proc/cmdline); do
     rpcut=*) cut=${item#rpcut=} ;;
     rpprior=*) prior=${item#rpprior=} ;;
     rpcapacity=*) capacity=${item#rpcapacity=} ;;
+    rpplatform=*) platform=${item#rpplatform=} ;;
   esac
 done
 for x in 1 2 3 4 5; do [ -b /dev/sda ] && break; $b sleep 1; done
@@ -46,7 +47,7 @@ if $b dmesg | $b grep -q 'EXT4-fs.*recovery complete'; then
   echo RP75_EXT4_REPLAY
 fi
 runner='import sys; sys.path.insert(0, "/rp75"); from powercut_guest import main; main()'
-if ! /opt/python/bin/python3.12 -I -B -c "$runner" "$job" "$candidate" "$cut" "$prior" "$capacity"; then
+if ! /opt/python/bin/python3.12 -I -B -c "$runner" "$job" "$candidate" "$cut" "$prior" "$capacity" "$platform"; then
   echo RP75_GUEST_FAILED
   $b poweroff -f
   exit 1
@@ -117,7 +118,7 @@ def _archive(root: Path, output: Path) -> None:
     entry(0, "TRAILER!!!", 0, b"")
 
 
-def _initramfs(scratch: Path, tools: Path, checkouts: Path) -> tuple[Path, dict]:
+def _initramfs(scratch: Path, tools: Path, checkouts: Path, *, platform_guarded: bool = False) -> tuple[Path, dict]:
   root = scratch / "initramfs"
   root.mkdir()
   for name in ("bin", "dev", "proc", "state", "tmp"):
@@ -130,7 +131,7 @@ def _initramfs(scratch: Path, tools: Path, checkouts: Path) -> tuple[Path, dict]
   bench = root / "rp75"
   sealed = bench / "sealed"
   sealed.mkdir(parents=True)
-  for name in ("bench.py", "app_exchange.py", "powercut_guest.py", "powercut_settings.py"):
+  for name in ("bench.py", "app_exchange.py", "powercut_guest.py", "powercut_settings.py", "panda_firmware.py", "source_inventory.py"):
     shutil.copy2(Path(__file__).with_name(name), bench / name)
 
   bundles = {}
@@ -147,11 +148,13 @@ def _initramfs(scratch: Path, tools: Path, checkouts: Path) -> tuple[Path, dict]
       destination = target / relative
       destination.parent.mkdir(parents=True, exist_ok=True)
       destination.symlink_to(link_target)
-    verify_h7(checkout / "panda", (target / PANDA_APP).read_bytes(), (target / PANDA_BOOTSTUB).read_bytes())
+    firmware = verify_h7(checkout / "panda", (target / PANDA_APP).read_bytes(), (target / PANDA_BOOTSTUB).read_bytes())
     (target / "identity.json").write_text(json.dumps({"name": name, "revision": revision}, sort_keys=True))
     files = {file.relative_to(target).as_posix(): file for file in target.rglob("*") if not file.is_symlink() and file.is_file()}
     bundles[name] = {"revision": revision, "files": {path: _sha(file) for path, file in files.items()}, "links": links,
                      "modes": {path: stat.S_IMODE(file.stat().st_mode) for path, file in files.items()}}
+    if platform_guarded:
+      bundles[name]["platform_expectation"] = {key: firmware[key] for key in ("app_signature_sha256", "bootstub_sha256")}
   (sealed / "bundles.json").write_text(json.dumps(bundles, sort_keys=True))
   output = scratch / "guest.cpio.gz"
   _archive(root, output)
@@ -159,16 +162,18 @@ def _initramfs(scratch: Path, tools: Path, checkouts: Path) -> tuple[Path, dict]
 
 
 def _guest(tools: Path, kernel: Path, initramfs: Path, disk: Path, job: str, candidate: str, cut: str, prior: str,
-           *, pressure: bool = False) -> dict:
+           *, pressure: bool = False, platform_guarded: bool = False) -> dict:
   if not disk.is_file() or disk.is_symlink() or not disk.resolve().is_relative_to(initramfs.parent.resolve()):
     raise BenchError("guest disk must be a disposable regular file")
   drive_path = str(disk).replace(",", ",,")
   libs = tools / "usr/lib/x86_64-linux-gnu"
   capacity = "low-space" if pressure else "standard"
+  guard = "guarded" if platform_guarded else "none"
+  cmdline = " ".join(("console=ttyS0 rdinit=/init panic=1 loglevel=4", f"rpjob={job}", f"rpcandidate={candidate}", f"rpcut={cut}",
+                      f"rpprior={prior}", f"rpcapacity={capacity}", f"rpplatform={guard}"))
   args = [str(tools / "usr/bin/qemu-system-x86_64"), "-machine", "pc,accel=tcg", "-m", "512", "-smp", "1", "-nodefaults", "-nic", "none",
           "-display", "none", "-monitor", "none", "-serial", "stdio", "-no-reboot", "-L", str(tools / "usr/share/qemu"),
-          "-bios", str(tools / "usr/share/seabios/bios-256k.bin"), "-kernel", str(kernel), "-initrd", str(initramfs), "-append",
-          f"console=ttyS0 rdinit=/init panic=1 loglevel=4 rpjob={job} rpcandidate={candidate} rpcut={cut} rpprior={prior} rpcapacity={capacity}",
+          "-bios", str(tools / "usr/share/seabios/bios-256k.bin"), "-kernel", str(kernel), "-initrd", str(initramfs), "-append", cmdline,
           "-drive", f"file={drive_path},if=ide,format=raw,cache=none"]
   env = dict(ENV, LD_LIBRARY_PATH=str(libs), QEMU_MODULE_DIR=str(libs / "qemu"))
   guest = subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
@@ -211,6 +216,12 @@ def _guest(tools: Path, kernel: Path, initramfs: Path, disk: Path, job: str, can
                       "fixed_path_reader_matched", "settings_alias_closed", "sealed_payloads_verified", "unsafe_recovery_refused", "kernel"}
             if pressure:
               fields.add("storage_pressure")
+            if platform_guarded:
+              fields.add("platform_replay_checks")
+              expected = {"fresh_guest_boot_observed": True, "refused_without_journal_or_app_change": list(PLATFORM_REPLAY_REFUSALS),
+                          "recovered_with_fresh_matching_observation": True}
+              if result.get("platform_replay_checks") != expected:
+                raise BenchError("guest did not report every platform replay barrier")
             if result.keys() != fields:
               raise BenchError("unexpected guest recovery report fields")
             return {**result, "ext4_journal_replayed": True}
@@ -222,7 +233,7 @@ def _guest(tools: Path, kernel: Path, initramfs: Path, disk: Path, job: str, can
     guest.stdout.close()
 
 
-def run(checkouts: Path, tools: Path, kernel: Path, jobs: int = 1) -> dict:
+def run(checkouts: Path, tools: Path, kernel: Path, jobs: int = 1, *, platform_guarded: bool = False) -> dict:
   if platform.system() != "Linux" or platform.machine() != "x86_64" or Path("/AGNOS").exists():
     raise BenchError("the power-cut bench is for off-device Linux x86 only")
   if jobs < 1:
@@ -235,28 +246,30 @@ def run(checkouts: Path, tools: Path, kernel: Path, jobs: int = 1) -> dict:
   cases += [(candidate, "receipt", BASELINE, again, True) for candidate in candidates for again in (False, True)]
   with TemporaryDirectory(prefix="rp75-guest-powercut-") as directory:
     scratch = Path(directory)
-    initramfs, bundles = _initramfs(scratch, tools, checkouts)
+    initramfs, bundles = _initramfs(scratch, tools, checkouts, platform_guarded=platform_guarded)
     golden = scratch / "golden.ext4"
     with golden.open("xb") as stream:
       stream.truncate(64 * 1024 * 1024)
     subprocess.run(["mkfs.ext4", "-F", "-q", "-m", "0", "-E", "lazy_itable_init=0,lazy_journal_init=0", str(golden)], check=True, env=ENV)
-    _guest(tools, kernel, initramfs, golden, "initialize", "ody-test", "confirmed", BASELINE)
+    _guest(tools, kernel, initramfs, golden, "initialize", "ody-test", "confirmed", BASELINE, platform_guarded=platform_guarded)
     def run_case(case: tuple) -> dict:
       candidate, cut, prior, cut_recovery, pressure = case
       with TemporaryDirectory(prefix="case-", dir=scratch) as test_directory:
         crashed, replay = (Path(test_directory) / name for name in ("crashed.ext4", "replay.ext4"))
         shutil.copyfile(golden, crashed)
-        _guest(tools, kernel, initramfs, crashed, "cut", candidate, cut, prior, pressure=pressure)
+        _guest(tools, kernel, initramfs, crashed, "cut", candidate, cut, prior, pressure=pressure, platform_guarded=platform_guarded)
         cut_hash = _sha(crashed)
         if cut_recovery:
           recovery_disk = Path(test_directory) / "recovery-cut.ext4"
           shutil.copyfile(crashed, recovery_disk)
-          _guest(tools, kernel, initramfs, recovery_disk, "cut-recovery", candidate, cut, prior, pressure=pressure)
+          _guest(tools, kernel, initramfs, recovery_disk, "cut-recovery", candidate, cut, prior, pressure=pressure,
+                 platform_guarded=platform_guarded)
         else:
           recovery_disk = crashed
         shutil.copyfile(recovery_disk, replay)
         verification = "verify-recovery" if cut_recovery else "verify"
-        result = _guest(tools, kernel, initramfs, replay, verification, candidate, cut, prior, pressure=pressure)
+        result = _guest(tools, kernel, initramfs, replay, verification, candidate, cut, prior, pressure=pressure,
+                        platform_guarded=platform_guarded)
         check = subprocess.run(["e2fsck", "-fn", str(replay)], env=ENV, capture_output=True, text=True, check=False)
         if check.returncode:
           raise BenchError(f"ext4 consistency check was unsuccessful\n{check.stdout}\n{check.stderr}")
@@ -267,8 +280,10 @@ def run(checkouts: Path, tools: Path, kernel: Path, jobs: int = 1) -> dict:
 
     with ThreadPoolExecutor(max_workers=jobs) as executor:
       results = list(executor.map(run_case, cases))
-  return {"scope": "abrupt x86 QEMU guest loss, native Params and fixed-path settings, sampled sealed apps, and real ext4 journal replay",
-          "cache": "none", "kernel_sha256": _sha(kernel), "bundles": bundles, "cases": results}
+  scope = "abrupt x86 QEMU guest loss, native Params and fixed-path settings, sampled sealed apps, and real ext4 journal replay"
+  if platform_guarded:
+    scope += " with a required boot-bound synthetic platform observation"
+  return {"scope": scope, "cache": "none", "kernel_sha256": _sha(kernel), "bundles": bundles, "cases": results}
 
 
 def main() -> None:
@@ -277,9 +292,10 @@ def main() -> None:
   parser.add_argument("tools", type=Path, help="isolated Ubuntu QEMU/BusyBox tool tree")
   parser.add_argument("kernel", type=Path, help="known local x86 Linux kernel with built-in IDE and ext4")
   parser.add_argument("--jobs", type=int, default=1, help="number of independent scratch guests to test concurrently")
+  parser.add_argument("--platform-guarded", action="store_true", help="require fresh platform evidence after each guest power cut")
   args = parser.parse_args()
   try:
-    print(json.dumps(run(args.checkouts, args.tools, args.kernel, args.jobs), indent=2, sort_keys=True))
+    print(json.dumps(run(args.checkouts, args.tools, args.kernel, args.jobs, platform_guarded=args.platform_guarded), indent=2, sort_keys=True))
   except (BenchError, InventoryError, OSError, subprocess.SubprocessError, AssertionError) as exc:
     parser.exit(1, f"RP-75 power-cut bench failed: {exc}\n")
 

@@ -1,0 +1,1152 @@
+{
+  "bundles": {
+    "ody-dev": {
+      "files": {
+        "identity.json": "64a5e383d840bb360c85a0b258c1fa0903e03f60b755bae565393e703dea5395",
+        "launch_chffrplus.sh": "a8ebaeddcbf7abe18928db25573f82bab097869b6e592e83c47f370223f1d6eb",
+        "openpilot/common/hardware/comma/agnos.json": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693",
+        "openpilot/common/hardware/comma/modem.py": "2220ed324104288308df36439368722d0e11224d983ee9974cba1838101abe92",
+        "openpilot/common/libparams_c.so": "b267e3f545b18579c6495fc7beb8b990833b7f86a50580eb68e758518f7b7812",
+        "openpilot/common/params.py": "c7333c07046b075d99ff343392f25982691b66d57eab037eee55581c8b5ae8c4",
+        "openpilot/common/params_keys.h": "ef3318813b175d761591abc51c4f6572dfab756e0d4b0b9396abb1bd49b7206f",
+        "platform/agnos.json": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693",
+        "platform/bootstub.panda_h7.bin": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7",
+        "platform/panda_h7.bin.signed": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8",
+        "settings_profile.json": "e28afc3f393ccb0a837889c73314283c92820e0db929b2835f77802d556c9863"
+      },
+      "links": {
+        "openpilot/system/hardware/comma/agnos.json": "../../../common/hardware/comma/agnos.json",
+        "system/hardware/tici/agnos.json": "../../../openpilot/system/hardware/comma/agnos.json"
+      },
+      "modes": {
+        "identity.json": 420,
+        "launch_chffrplus.sh": 493,
+        "openpilot/common/hardware/comma/agnos.json": 420,
+        "openpilot/common/hardware/comma/modem.py": 493,
+        "openpilot/common/libparams_c.so": 493,
+        "openpilot/common/params.py": 420,
+        "openpilot/common/params_keys.h": 420,
+        "platform/agnos.json": 420,
+        "platform/bootstub.panda_h7.bin": 493,
+        "platform/panda_h7.bin.signed": 420,
+        "settings_profile.json": 420
+      },
+      "platform_expectation": {
+        "app_signature_sha256": "53af68001a56869973010480715d282391b3494b32dff40aa3d6fb538844cc9a",
+        "bootstub_sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7"
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+    },
+    "ody-next": {
+      "files": {
+        "identity.json": "e8e20c09240b573ccf8f5c166ef4e15afc02328b1a2b000d468e277e08cc3463",
+        "launch_chffrplus.sh": "f7b45eca535131c82747798f3cacbb9c79bed98db5d9ee5c343e19fc0a76bb6a",
+        "openpilot/common/hardware/comma/agnos.json": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693",
+        "openpilot/common/hardware/comma/modem.py": "2220ed324104288308df36439368722d0e11224d983ee9974cba1838101abe92",
+        "openpilot/common/libparams_c.so": "2dfbfd66f7f61396f4368aed90d1110296fe1fa60686df5b3203f7502e3ce8d3",
+        "openpilot/common/params.py": "471aa977ce041352dc519629492c3dcf4e8843e9cba1256f664ae93b05eb0b9f",
+        "openpilot/common/params_keys.h": "a772620e9065c1e0db5c45959454fe2c2a275958abad09f2a852b77c7e0dc0d3",
+        "platform/agnos.json": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693",
+        "platform/bootstub.panda_h7.bin": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7",
+        "platform/panda_h7.bin.signed": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8",
+        "settings_profile.json": "3928d5897bbc012fc66d304ff5ced13e392773dddc8434bdfe7f46a07e7c433c"
+      },
+      "links": {
+        "openpilot/system/hardware/comma/agnos.json": "../../../common/hardware/comma/agnos.json",
+        "system/hardware/tici/agnos.json": "../../../openpilot/system/hardware/comma/agnos.json"
+      },
+      "modes": {
+        "identity.json": 420,
+        "launch_chffrplus.sh": 493,
+        "openpilot/common/hardware/comma/agnos.json": 420,
+        "openpilot/common/hardware/comma/modem.py": 493,
+        "openpilot/common/libparams_c.so": 493,
+        "openpilot/common/params.py": 420,
+        "openpilot/common/params_keys.h": 420,
+        "platform/agnos.json": 420,
+        "platform/bootstub.panda_h7.bin": 493,
+        "platform/panda_h7.bin.signed": 420,
+        "settings_profile.json": 420
+      },
+      "platform_expectation": {
+        "app_signature_sha256": "53af68001a56869973010480715d282391b3494b32dff40aa3d6fb538844cc9a",
+        "bootstub_sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7"
+      },
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+    },
+    "ody-test": {
+      "files": {
+        "identity.json": "519c52bb0aabf8c37b7ae1db484cd595aff8a847f9e7cf85f7eb7ca592a9a848",
+        "launch_chffrplus.sh": "f7b45eca535131c82747798f3cacbb9c79bed98db5d9ee5c343e19fc0a76bb6a",
+        "openpilot/common/hardware/comma/agnos.json": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693",
+        "openpilot/common/hardware/comma/modem.py": "2220ed324104288308df36439368722d0e11224d983ee9974cba1838101abe92",
+        "openpilot/common/libparams_c.so": "db1c68b80043296002932bc35c1622d4bb8c91a22c06e3f11135bf04c7a4672c",
+        "openpilot/common/params.py": "c7333c07046b075d99ff343392f25982691b66d57eab037eee55581c8b5ae8c4",
+        "openpilot/common/params_keys.h": "3dd0c28dd413b99e0128b763258af07007e715f8e7ec4a5b565884db3522a83f",
+        "platform/agnos.json": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693",
+        "platform/bootstub.panda_h7.bin": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7",
+        "platform/panda_h7.bin.signed": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8",
+        "settings_profile.json": "e28afc3f393ccb0a837889c73314283c92820e0db929b2835f77802d556c9863"
+      },
+      "links": {
+        "openpilot/system/hardware/comma/agnos.json": "../../../common/hardware/comma/agnos.json",
+        "system/hardware/tici/agnos.json": "../../../openpilot/system/hardware/comma/agnos.json"
+      },
+      "modes": {
+        "identity.json": 420,
+        "launch_chffrplus.sh": 493,
+        "openpilot/common/hardware/comma/agnos.json": 420,
+        "openpilot/common/hardware/comma/modem.py": 493,
+        "openpilot/common/libparams_c.so": 493,
+        "openpilot/common/params.py": 420,
+        "openpilot/common/params_keys.h": 420,
+        "platform/agnos.json": 420,
+        "platform/bootstub.panda_h7.bin": 493,
+        "platform/panda_h7.bin.signed": 420,
+        "settings_profile.json": 420
+      },
+      "platform_expectation": {
+        "app_signature_sha256": "53af68001a56869973010480715d282391b3494b32dff40aa3d6fb538844cc9a",
+        "bootstub_sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7"
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+    }
+  },
+  "cache": "none",
+  "cases": [
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "f2dde9fefad2dc1721923d743edfdf54eea3924228a2fe9f968b0cb126d910cc",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": false,
+      "phase": "before-intent-replace",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-test",
+      "replayed_cut_image_sha256": "f2dde9fefad2dc1721923d743edfdf54eea3924228a2fe9f968b0cb126d910cc",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "c73c6dc7d5f400d3cdb1ae4a8609108f04b209b67ea94800a9afac0423ba848c",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": false,
+      "phase": "intent-replaced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-test",
+      "replayed_cut_image_sha256": "c73c6dc7d5f400d3cdb1ae4a8609108f04b209b67ea94800a9afac0423ba848c",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "a38168cf9c3b38d959abdcedba7c5d64951434534080df45e18b444233dfa816",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "intent-synced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "a38168cf9c3b38d959abdcedba7c5d64951434534080df45e18b444233dfa816",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "3878c090fb710c1463315d523d065bfe4d64f5a65e3f408d42e8fd9f51d2525b",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "exchanged",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "3878c090fb710c1463315d523d065bfe4d64f5a65e3f408d42e8fd9f51d2525b",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-test",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "1a98f8b36d31a8acf769782b6d45a467efc4bd4e9d2fbeed4d623e5e8e9e876b",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "first-parent-synced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "1a98f8b36d31a8acf769782b6d45a467efc4bd4e9d2fbeed4d623e5e8e9e876b",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-test",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "4c4d9db6ec9a92376e8314e8ef68bf5804468c42c5a29496060903f81cd33b41",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "both-parents-synced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "4c4d9db6ec9a92376e8314e8ef68bf5804468c42c5a29496060903f81cd33b41",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-test",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "87287144b0b1dab9b296ae4f91003ac673b399250e30beb5585a10888ef230dd",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "87287144b0b1dab9b296ae4f91003ac673b399250e30beb5585a10888ef230dd",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 121
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-test",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "82bcddb73e7b02fef63ed42a44ac4d2709effa8b35ea8fbc59e3c182c6641905",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "confirmation-replaced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "82bcddb73e7b02fef63ed42a44ac4d2709effa8b35ea8fbc59e3c182c6641905",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 121
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-test",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "ea189bc7e8e70830e4f183fcc722fe8a1d8e6c30b8f23b94709fee194d5ae012",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": false,
+      "phase": "confirmed",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-test",
+      "replayed_cut_image_sha256": "ea189bc7e8e70830e4f183fcc722fe8a1d8e6c30b8f23b94709fee194d5ae012",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 121
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "71aabb1e1cfe0b02558008ae2c6c72db508893be91313862dd1b288094f3ff22",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": false,
+      "phase": "before-intent-replace",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-next",
+      "replayed_cut_image_sha256": "71aabb1e1cfe0b02558008ae2c6c72db508893be91313862dd1b288094f3ff22",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "8108acc70d89ece7fd085fccaffd02fedeed732b1ed4278dcdbb457a52e8d2b8",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": false,
+      "phase": "intent-replaced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-next",
+      "replayed_cut_image_sha256": "8108acc70d89ece7fd085fccaffd02fedeed732b1ed4278dcdbb457a52e8d2b8",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "bc90ce2c81f03575b2d02d84e298e7900b7134bf087de3786a2af4fcc16a69d4",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "intent-synced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "bc90ce2c81f03575b2d02d84e298e7900b7134bf087de3786a2af4fcc16a69d4",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "6a24b12b577ade00cff8f7f2eedf505275298c3c8a834f64223b1885f9d3aae6",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "exchanged",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "6a24b12b577ade00cff8f7f2eedf505275298c3c8a834f64223b1885f9d3aae6",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-next",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "fbd5e353bb50fb4954f03811835f518894ef56f4c445617c0b07944d0426ca6d",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "first-parent-synced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "fbd5e353bb50fb4954f03811835f518894ef56f4c445617c0b07944d0426ca6d",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-next",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "4c9ee43c4ca2f6627e63c860649bb9b17c37303540c0bc39ac5091d34ecdc6b8",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "both-parents-synced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "4c9ee43c4ca2f6627e63c860649bb9b17c37303540c0bc39ac5091d34ecdc6b8",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-next",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "962d7f96acc88d86fa06ca07fc56c4681a0d7e34e4adc9709196089b13e032d5",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "962d7f96acc88d86fa06ca07fc56c4681a0d7e34e4adc9709196089b13e032d5",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 46,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-next",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "a152653b5746f84074a4ce2e322886df1bd32c15a47a56e55e37d3088e054eec",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "confirmation-replaced",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "a152653b5746f84074a4ce2e322886df1bd32c15a47a56e55e37d3088e054eec",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 46,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-next",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "b783fe13587775080090b66f747c6f69c8ffb5b47034aa309bb7701269b20189",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": false,
+      "phase": "confirmed",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-next",
+      "replayed_cut_image_sha256": "b783fe13587775080090b66f747c6f69c8ffb5b47034aa309bb7701269b20189",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 46,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-dev",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "5bdf76e4415ac006dd5dae792389734aac9bbff1cd4a4133afa193a61a6c65ae",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-test",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "5bdf76e4415ac006dd5dae792389734aac9bbff1cd4a4133afa193a61a6c65ae",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-dev",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-next",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "9a8d7e2e468556230746e560c03e9cdd397264ee5785f951b18d92b7245a2044",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-test",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "9a8d7e2e468556230746e560c03e9cdd397264ee5785f951b18d92b7245a2044",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 46,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-dev",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "c297a309a89779b8aa52ded1bc92c3daccbd5ed684d23a87a47ea5f0215bfc28",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-next",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "c297a309a89779b8aa52ded1bc92c3daccbd5ed684d23a87a47ea5f0215bfc28",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-dev",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-test",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "38a1acc4be702b0dbe3f1a949481785fd8becd32ade816c69d1f8b1cd383dcd6",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-next",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "38a1acc4be702b0dbe3f1a949481785fd8becd32ade816c69d1f8b1cd383dcd6",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 121
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-test",
+      "cut_during_recovery": true,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "6d52c81a98e5f03ea475669832284c49af2e176fdd03ce76e7c2b986551c06ff",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "7c943813a8e1027a86cad7c99e9ca344a47480c2ab4360c8a119565425938f00",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-dev",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 121
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-next",
+      "cut_during_recovery": true,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "04e8f0495f380cca42f550ff928782725743e0d201a3f5051d0c8d1035e6c879",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "fd3567fdc0cc305a72ba67445165ecc7695138d33206e0987261706a7df4f81a",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-dev",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 46,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-test",
+      "candidate": "ody-test",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "179d08f82299a7bffc4309e46a7ace27a2b24aeb0a963908935e4271327e9b6c",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "179d08f82299a7bffc4309e46a7ace27a2b24aeb0a963908935e4271327e9b6c",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-test",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 121
+      },
+      "settings_alias_closed": true,
+      "storage_pressure": {
+        "available_bytes": 786432,
+        "baseline_native_library_bytes": 4211536,
+        "free_bytes": 2125824,
+        "reused_protected_baseline": true
+      },
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-test",
+      "cut_during_recovery": true,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "9ff13f4cfd47f524f74edcc30c21a66c28fb8d9fa655944bd024a520c4d39ad3",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "281598c13906812ea2174a690b4d113fb7b576ea0322eeecfa522bcde2ac45c9",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-dev",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 45,
+        "ody-test": 121
+      },
+      "settings_alias_closed": true,
+      "storage_pressure": {
+        "available_bytes": 786432,
+        "baseline_native_library_bytes": 4211536,
+        "free_bytes": 2125824,
+        "reused_protected_baseline": true
+      },
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-next",
+      "candidate": "ody-next",
+      "cut_during_recovery": false,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "c0b8a35ceb420c322eb4583427df6ab6260d33f92e47d297fb433a28a08b29ae",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "c0b8a35ceb420c322eb4583427df6ab6260d33f92e47d297fb433a28a08b29ae",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-next",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 46,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "storage_pressure": {
+        "available_bytes": 786432,
+        "baseline_native_library_bytes": 4211536,
+        "free_bytes": 2125824,
+        "reused_protected_baseline": true
+      },
+      "unsafe_recovery_refused": true
+    },
+    {
+      "active_after_replay": "ody-dev",
+      "candidate": "ody-next",
+      "cut_during_recovery": true,
+      "ext4_journal_replayed": true,
+      "filesystem_check_clean": true,
+      "fixed_path_reader_matched": true,
+      "initial_cut_image_sha256": "fb820c437e5f5d1665c9b87316586a8183447d127414b1491d8f5a536f8de968",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "pending_after_replay": true,
+      "phase": "receipt",
+      "platform_replay_checks": {
+        "fresh_guest_boot_observed": true,
+        "recovered_with_fresh_matching_observation": true,
+        "refused_without_journal_or_app_change": [
+          "observer_omitted",
+          "missing_observation",
+          "previous_boot_observation",
+          "stale_current_boot_observation",
+          "signature_mismatch",
+          "missing_bootstub"
+        ]
+      },
+      "prior": "ody-dev",
+      "recovered": "ody-dev",
+      "replayed_cut_image_sha256": "e7f08b5ba4d1d56eb2c7773fcb316909d0f886d5badb237c66b778e33de57909",
+      "sealed_payloads_verified": true,
+      "selection_after_replay": "ody-dev",
+      "settings_after_replay": {
+        "ody-dev": 90,
+        "ody-next": 46,
+        "ody-test": 120
+      },
+      "settings_alias_closed": true,
+      "storage_pressure": {
+        "available_bytes": 786432,
+        "baseline_native_library_bytes": 4211536,
+        "free_bytes": 2125824,
+        "reused_protected_baseline": true
+      },
+      "unsafe_recovery_refused": true
+    }
+  ],
+  "kernel_sha256": "d540850bfbf1beba3ded6b2965b9d0249b23fbcb3e90e7dc0845ac7ad86bc861",
+  "scope": "abrupt x86 QEMU guest loss, native Params and fixed-path settings, sampled sealed apps, and real ext4 journal replay with a required boot-bound synthetic platform observation"
+}

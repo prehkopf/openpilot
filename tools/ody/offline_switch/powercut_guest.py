@@ -5,14 +5,17 @@ import json
 import os
 import stat
 import time
+import uuid
 from contextlib import ExitStack
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
 import app_exchange
 from app_exchange import DirectoryHandoff, HandoffStatus
-from bench import BenchError, Bundle
+from bench import PANDA_APP, BenchError, Bundle
+from panda_firmware import InstalledPlatform, _signed_parts, verify_installed_platform
 from powercut_settings import NATIVE_LIBRARY, TIMERS, GuestSettings
 
 
@@ -20,6 +23,67 @@ BASELINE = "ody-dev"
 CUTS = ("before-intent-replace", "intent-replaced", "intent-synced", "exchanged", "first-parent-synced", "both-parents-synced",
         "receipt", "confirmation-replaced", "confirmed")
 SETTINGS_WRITTEN = {"receipt", "confirmation-replaced", "confirmed"}
+PLATFORM_REPLAY_REFUSALS = ("observer_omitted", "missing_observation", "previous_boot_observation", "stale_current_boot_observation",
+                            "signature_mismatch", "missing_bootstub")
+
+
+class GuestPlatform:
+  """Provide synthetic firmware evidence anchored to the actual guest boot identity."""
+
+  def __init__(self, state: Path, sealed: Path, manifest: dict):
+    self.boot_scope = str(uuid.UUID(Path("/proc/sys/kernel/random/boot_id").read_text().strip()))
+    self.cut_boot = state / "fixture-cut-boot-id"
+    self.expectation = manifest[BASELINE]["platform_expectation"]
+    assert all(entry["platform_expectation"] == self.expectation for entry in manifest.values())
+    _, self.signature, _ = _signed_parts((sealed / BASELINE / PANDA_APP).read_bytes())
+
+  def sample(self, **changes) -> InstalledPlatform:
+    observation = InstalledPlatform(time.monotonic(), self.boot_scope, "19.9", True, "application", self.signature,
+                                    self.expectation["bootstub_sha256"])
+    return replace(observation, **changes)
+
+  def verify(self, sample: InstalledPlatform | None) -> None:
+    verify_installed_platform(sample, now=time.monotonic(), boot_scope=self.boot_scope,
+                              expected_signature_sha256=self.expectation["app_signature_sha256"],
+                              expected_bootstub_sha256=self.expectation["bootstub_sha256"])
+
+  def fresh(self) -> None:
+    self.verify(self.sample())
+
+  def remember_cut_boot(self) -> None:
+    with self.cut_boot.open("w", encoding="ascii") as stream:
+      stream.write(self.boot_scope)
+      stream.flush()
+      os.fsync(stream.fileno())
+    app_exchange._sync_directory(self.cut_boot.parent)
+
+  def verify_replay_refusals(self, handoff: DirectoryHandoff) -> dict:
+    previous_boot = str(uuid.UUID(self.cut_boot.read_text().strip()))
+    assert previous_boot != self.boot_scope, "the test did not start a fresh guest boot"
+    journal = handoff.selector.state.read_bytes()
+    active_inode = handoff.active.stat().st_ino
+    different_signature = self.signature[:-1] + bytes((self.signature[-1] ^ 1,))
+    freshness = "fresh platform evidence from this boot is required"
+    choices = {
+      "observer_omitted": (None, "selector platform guard does not match the journal"),
+      "missing_observation": (partial(self.verify, None), freshness),
+      "previous_boot_observation": (partial(self.verify, self.sample(boot_scope=previous_boot)), freshness),
+      "stale_current_boot_observation": (partial(self.verify, self.sample(observed_at=time.monotonic() - 60)), freshness),
+      "signature_mismatch": (partial(self.verify, self.sample(app_signature=different_signature)),
+                             "the installed Panda application signature differs"),
+      "missing_bootstub": (partial(self.verify, self.sample(bootstub_sha256=None)), "the installed Panda bootstub identity is missing or differs"),
+    }
+    for check in PLATFORM_REPLAY_REFUSALS:
+      guard, expected = choices[check]
+      reopened = DirectoryHandoff(handoff.root, BASELINE, handoff.bundles, _parked, platform_guard=guard)
+      try:
+        reopened.begin_boot()
+      except BenchError as exc:
+        assert str(exc) == expected, f"unexpected refusal for {check}: {exc}"
+      else:
+        raise BenchError(f"the power-cut replay accepted {check}")
+      assert handoff.selector.state.read_bytes() == journal and handoff.active.stat().st_ino == active_inode
+    return {"fresh_guest_boot_observed": True, "refused_without_journal_or_app_change": list(PLATFORM_REPLAY_REFUSALS)}
 
 
 def _cut(phase: str, build: str) -> None:
@@ -150,7 +214,7 @@ def _recover(handoff: DirectoryHandoff, modes: dict, candidate: str, cut: str, p
   journal = handoff.selector.state.read_bytes()
   if settings is not None:
     settings.require_closed()
-  forbidden = DirectoryHandoff(handoff.root, BASELINE, handoff.bundles, lambda: None)
+  forbidden = DirectoryHandoff(handoff.root, BASELINE, handoff.bundles, lambda: None, platform_guard=handoff.platform_guard)
 
   def forbid_boot(*_args):
     raise AssertionError("boot ran without parked evidence")
@@ -215,20 +279,27 @@ def main() -> None:
   parser.add_argument("cut", choices=CUTS)
   parser.add_argument("prior", choices=(BASELINE, "ody-test", "ody-next"))
   parser.add_argument("capacity", choices=("standard", "low-space"))
+  parser.add_argument("platform", nargs="?", default="none", choices=("none", "guarded"))
   args = parser.parse_args()
   data, sealed = Path("/state"), Path("/rp75/sealed")
   manifest = json.loads((sealed / "bundles.json").read_text())
   bundles = {name: Bundle(sealed / name, entry["revision"], entry["files"], entry.get("links", {})) for name, entry in manifest.items()}
   modes = {name: entry["modes"] for name, entry in manifest.items()}
   settings = GuestSettings()
+  platform = GuestPlatform(data, sealed, manifest) if args.platform == "guarded" else None
+  guard = platform.fresh if platform is not None else None
   if args.job == "initialize":
-    handoff = DirectoryHandoff.create(data, BASELINE, bundles, _parked)
+    handoff = DirectoryHandoff.create(data, BASELINE, bundles, _parked, platform_guard=guard)
     settings.initialize(sealed)
     _boot(handoff, modes, BASELINE, settings=settings)
     print("RP75_INITIALIZED", flush=True)
     return
   handoff_path, = data.glob("rp75-handoff-*")
-  handoff = DirectoryHandoff(handoff_path, BASELINE, bundles, _parked)
+  handoff = DirectoryHandoff(handoff_path, BASELINE, bundles, _parked, platform_guard=guard)
+  if platform is not None:
+    platform_checks = platform.verify_replay_refusals(handoff) if args.job != "cut" else None
+    if args.job in ("cut", "cut-recovery"):
+      platform.remember_cut_boot()
   if args.job == "cut":
     if args.prior != BASELINE:
       _boot(handoff, modes, args.prior, choose=True, settings=settings)
@@ -239,6 +310,8 @@ def main() -> None:
   else:
     result = _recover(handoff, modes, args.candidate, args.cut, args.prior, recovery_cut=args.job == "verify-recovery",
                       settings=settings, pressure=args.capacity == "low-space")
+    if platform is not None:
+      result["platform_replay_checks"] = {**platform_checks, "recovered_with_fresh_matching_observation": True}
     result["kernel"] = os.uname().release
     print("RP75_RECOVERED " + json.dumps(result), flush=True)
 

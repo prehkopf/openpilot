@@ -405,6 +405,18 @@ The guarded journal records its admission policy. A fresh controller that reopen
 
 The repeat matched across all three exact pins. The fixture refused 24 early changes and one after staging. Both candidate trials refused confirmation after a signature change and refused recovery after reopening without the guard or with a mismatched observation. Each restored the reserved Kennesaw copy once fresh evidence matched. The actual Panda endpoints were replaced by inert fixtures. All 124 focused tests passed. Report SHA-256 `4eedab5321d02bb9e94a6f3cc66d8ccba078cb83d6987d039b2f77dbb28b5a0e`. [Panda startup and admission QA](panda-admission-qa.json)
 
+#### Platform admission after guest power loss
+
+`--platform-guarded` runs the ext4 power-cut matrix with the guarded journal. The test persists the departing QEMU guest's Linux boot ID on its disposable disk. After replay, a fresh guest must reject that previous boot's observation even with a fresh timestamp. It also probes an omitted observer, missing or stale evidence, a different full signature and a missing bootstub digest. Each probe must preserve the replayed journal and active directory. A matching observation from the new boot then allows the recorded selection or protected Kennesaw recovery.
+
+```bash
+unshare --net -- python -B tools/ody/offline_switch/powercut_bench.py /path/to/three-worktree-parent /path/to/extracted-qemu-tools /path/to/local-x86-kernel --jobs 4 --platform-guarded
+```
+
+The boot identities, ext4 cuts and recovery are real guest observations. The platform data comes from a fixture backed by the signed bench bundles. The device gate still requires a trusted observer for the actual AGNOS and Panda state. [Device rehearsal criteria](rehearsal.md#evidence-before-activation)
+
+All 28 guarded cases passed ext4 replay and clean filesystem checks. Six refusals per case preserved the journal and active directory. All 22 pending cases restored Kennesaw, including the four low-space cases and the cases with a second cut during recovery. At low space the guest reused the reserved Kennesaw inode and verified its native settings with 786,432 bytes available. All 28 cases in the standard control also passed. The outcomes in both matrices matched the earlier run when comparing app, journal, settings and filesystem results. The kernel, sampled payloads and tool packages independently verified, and all 124 focused tests passed. Report SHA-256 `0bedc51d39892fe6f697f4d8f5b9f904b5023f610ff099c1e3454cf4643cc7a2`. [Guarded power-cut QA](platform-powercut-qa.json)
+
 ## Runtime artifacts
 
 ```bash
