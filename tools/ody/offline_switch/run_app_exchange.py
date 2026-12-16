@@ -10,18 +10,20 @@ import subprocess
 import sys
 import time
 from contextlib import ExitStack
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from app_exchange import DirectoryHandoff, HandoffStatus
+from app_exchange import DirectoryHandoff, HandoffStatus, _require_unmounted_scratch
 from bench import AGNOS_MANIFEST, PANDA_APP, PANDA_BOOTSTUB, BenchError, BootAttempt, Bundle
-from bench_lifecycle import RUNTIME_MANIFEST, run_models
+from bench_lifecycle import RUNTIME_MANIFEST, StoreIdentity, run_models
+from managed_updater_bench import LEASE_HELD, OVERLAY_LEFT_MOUNTED, exercise_active
 from panda_firmware import verify_h7
 from portable_source_bench import _files_bytes, _git, prepare_checkout, stage_runtime, tracked_links
 from run_source_bench import BASELINE, PLATFORM_FILES, REVISIONS
 from runtime_inventory import inventory
 from sealed_storage import read_only_sealed, share_sealed_files, verify_private_copy
-from settings_native import run_settings
+from settings_native import run_settings, scratch_store
 from source_inventory import InventoryError, verify_checkout
 from updater_bench import ORIGIN, _require_bench
 
@@ -118,9 +120,44 @@ def _parked_fixture() -> HandoffStatus:
   return HandoffStatus(parked=True, runtime_stopped=True, observed_at=time.monotonic())
 
 
-def run(root: Path, *, portable: bool = False, shared_sealed: bool = False) -> dict:
+def _check_managed_resume(controller: DirectoryHandoff, attempt: BootAttempt, settings_identity: StoreIdentity) -> dict:
+  active, build = controller.active, attempt.build
+  store = scratch_store(active, build)
+  journal = controller.selector.state.read_bytes()
+  blocked = {}
+
+  def check_interlock(event: bytes) -> None:
+    label, reason = {LEASE_HELD: ("updater_lease", "busy lock: updater.lock"),
+                     OVERLAY_LEFT_MOUNTED: ("lingering_overlay", "a mount remains in the handoff tree")}[event]
+    probe = "ody-test" if build == BASELINE else BASELINE
+    try:
+      controller.choose(probe)
+    except BenchError as exc:
+      if str(exc) != reason:
+        raise
+    else:
+      raise BenchError(f"exchange accepted a new selection with {label} present")
+    if controller.selector.state.read_bytes() != journal:
+      raise BenchError("refused exchange changed the confirmed selection")
+    blocked[label] = True
+
+  updater = exercise_active(active, build, attempt.revision, check_interlock)
+  _require_unmounted_scratch(controller.root)
+  if store.identity() != settings_identity:
+    raise BenchError("updater reopened a different settings directory")
+  for key, expected in {"UpdaterTargetBranch": build.encode(), "UpdaterState": b"idle", "UpdateFailedCount": b"1"}.items():
+    if (store.visible / key).read_bytes() != expected:
+      raise BenchError(f"stock updater did not publish {key} in the active settings store")
+  replace(controller.bundles[build], root=active).verify()
+  return {"managed_updater": updater, "refused_exchanges": blocked, "settings_directory_preserved": True,
+          "active_bundle_verified_after_unmount": True}
+
+
+def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, managed_updater: bool = False) -> dict:
   if sys.platform != "linux" or Path("/AGNOS").exists() or platform.machine() != "x86_64":
     raise BenchError("the app exchange is for an off-device Linux x86 bench")
+  if managed_updater:
+    shared_sealed = True
   if shared_sealed:
     portable = True
   if portable:
@@ -143,7 +180,7 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False) -> d
     initialized_settings = set()
 
     def checked_boot(expected: str, controller: DirectoryHandoff, *, choose: bool) -> dict:
-      def check(attempt: BootAttempt, lease: int) -> tuple[dict, list[str]]:
+      def check(attempt: BootAttempt, lease: int) -> tuple[dict, list[str], StoreIdentity]:
         if (attempt.build, attempt.revision) != (expected, REVISIONS[expected]):
           raise BenchError(f"wrong active application: expected {expected}, got {attempt.build} {attempt.revision}")
         if portable:
@@ -155,11 +192,14 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False) -> d
         models = run_models(controller.active, attempt, lease, bundles[expected].files[RUNTIME_MANIFEST], session / "cache" / expected,
                             settings_identity=directory_identity)
         settings["model_smoke_settings_directory_verified"] = True
-        return settings, models
+        return settings, models, directory_identity
 
-      attempt, (settings, model_smoke) = controller.check_boot(check, build=expected if choose else None)
+      attempt, (settings, model_smoke, identity) = controller.check_boot(check, build=expected if choose else None)
       initialized_settings.add(expected)
-      return {"build": attempt.build, "revision": attempt.revision, "settings": settings, "model_smoke": model_smoke}
+      result = {"build": attempt.build, "revision": attempt.revision, "settings": settings, "model_smoke": model_smoke}
+      if managed_updater:
+        result["post_confirmation"] = _check_managed_resume(controller, attempt, identity)
+      return result
 
     selected = []
     for build in (BASELINE, "ody-test", BASELINE, "ody-next", BASELINE, "ody-test", "ody-next", "ody-test", BASELINE):
@@ -213,6 +253,8 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False) -> d
       largest = max(entry["allocated_bytes"] for entry in report["portable_bundles"].values())
       report["shared_sealed_storage"] = {**storage, "sealed_plus_three_copies_bytes": storage["allocated_bytes_after"] + 3 * largest,
                                          "sealed_mount_read_only": True, "active_and_reserved_copies_verified_unshared": True}
+    if managed_updater:
+      report["scope"] += " with the exact stock updater controlled after each confirmed handoff"
     return report
 
 
@@ -221,9 +263,10 @@ def main() -> None:
   parser.add_argument("root", type=Path, help="directory containing the three verified and built x86 worktrees")
   parser.add_argument("--portable", action="store_true", help="include exact local Git, LFS and tracked symlinks in the validated exchange")
   parser.add_argument("--shared-sealed", action="store_true", help="share duplicate bytes inside the read-only portable sealed set")
+  parser.add_argument("--managed-updater", action="store_true", help="verify stock updater interlocks after each confirmed shared-set handoff")
   args = parser.parse_args()
   try:
-    report = run(args.root, portable=args.portable, shared_sealed=args.shared_sealed)
+    report = run(args.root, portable=args.portable, shared_sealed=args.shared_sealed, managed_updater=args.managed_updater)
   except (BenchError, InventoryError, OSError, subprocess.SubprocessError) as exc:
     parser.exit(1, f"App exchange bench failed: {exc}\n")
   print(json.dumps(report, indent=2, sort_keys=True))

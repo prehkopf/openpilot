@@ -55,6 +55,8 @@ The isolated updater bench ran each exact service with native Params and a real 
 
 The pinned manager process controls also passed an isolated lifecycle run with the exact updater child. An explicit exclusion prevented startup during the handoff and cleared a failed child handle. Removing the exclusion after releasing the updater lock started a fresh child. A simulated onroad transition stopped and reaped it, followed by explicit unmount. The fixture supplies the exclusion on each scheduler call. An approved supervisor must own that decision in the full runtime because the stock manager reads `BLOCK` once at startup. [Manager scheduling bench](README.md#manager-scheduling-and-updater-recovery)
 
+The portable PC matrix also probes the real directory exchange during the updater lifecycle. The updater starts after the selected app and its native settings have passed their checks. While the updater holds the shared lock, a new selection must leave the confirmed journal untouched. Repeat that check after the updater exits with an overlay still mounted. Allow another exchange only after checking mount state and the selected app again. The test uses one managed entry on a simulated onroad transition. Device launcher ownership and control across the actual service namespaces still gate the rehearsal. [Managed updater during a portable switch](README.md#stock-updater-after-each-portable-handoff)
+
 | Observed launcher state | Parked rehearsal gate |
 | --- | --- |
 | Launcher or updater is active, or an updater overlay remains mounted | Defer until the exclusive owner can verify process exit and unmount. |

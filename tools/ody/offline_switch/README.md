@@ -103,6 +103,29 @@ The audit creates its own temporary gzip tar archive and unpacks it at a fresh p
 
 The transport audit unpacked a 2,043,997,933-byte archive into 2,574,434,304 allocated bytes and retained 4,043 shared inode groups. Kennesaw, Ideal and Etowah each retained their exact Git identity, seven initialized submodules and 295 hydrated LFS files. Report SHA-256 `5b628f9fa2975cdc34978bfcd1940b03ea87cbeb64b5820ba622eccef513ffd9`. [Sealed transport QA](sealed-transport-qa.json)
 
+### Stock updater after each portable handoff
+
+```bash
+unshare --net --mount --propagation private -- env GIT_ALLOW_PROTOCOL= GIT_OPTIONAL_LOCKS=0 python -B tools/ody/offline_switch/run_app_exchange.py /path/to/three-worktree-parent --managed-updater
+```
+
+After the selected PC app passes its models and settings receipt, the bench enables the exact stock updater entry through the pinned manager process controls. The worker uses the confirmed active directory, the same native settings store and the same updater lock as the directory exchange. The exchange tries a different build while the updater holds the lock. After a simulated onroad transition reaps the updater, the exchange tries again while the overlay is still mounted. Both probes require the same confirmed journal. After unmount, the runner checks updater state in native Params and hashes the active bundle again. [Linux advisory locks](https://man7.org/linux/man-pages/man2/flock.2.html) · [OverlayFS lower filesystems](https://docs.kernel.org/filesystems/overlayfs.html#changes-to-underlying-filesystems)
+
+```mermaid
+sequenceDiagram
+  participant E as Directory exchange
+  participant M as Pinned manager controls
+  participant U as Pinned updater
+  E->>M: Verify active app and its settings
+  M->>U: Start the selected updater
+  E->>E: Refuse a switch while the updater holds its lock
+  U->>U: Check with Git transports disabled
+  M->>U: Simulate onroad and reap the child
+  E->>E: Refuse a switch while the overlay still exists
+  M->>M: Unmount the scratch overlay
+  E->>E: Reverify the active bundle before allowing another switch
+```
+
 ## Exact-source Panda comparison
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.
