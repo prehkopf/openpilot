@@ -131,6 +131,8 @@ for n, btn in enumerate(groups, 1):
     for m, item in enumerate(entries, 1):
       sub = opened(item)
       frames(sub, f"{name}_{m}_{slug(item._label.text)}")
+      if isinstance(sub, software.SoftwareLayoutMici):
+        software_page = sub
 
 # the branch switcher: fork list, then one fork's branches
 if software_page is None:
