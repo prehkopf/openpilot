@@ -104,6 +104,12 @@ def _nudged(r):
   return r.pressed and ((r.torque > 0 and r.direction == "left") or (r.torque < 0 and r.direction == "right"))
 
 
+def dwells(rows):
+  # seconds each row stands for: the time to the next row of the same route, at most GAP; the last row of a route counts DT
+  nexts = [*rows[1:], None][:len(rows)]
+  return [DT if nxt is None or nxt.route != r.route else min(nxt.t - r.t, GAP) for r, nxt in zip(rows, nexts, strict=True)]
+
+
 def summarize(rows, make_controller=make_relc):
   blocks = would_blocks(rows, make_controller)
   first_t = {}
@@ -111,28 +117,30 @@ def summarize(rows, make_controller=make_relc):
     first_t.setdefault(r.route, r.t)
 
   episodes = []
-  cur = []  # (row, would_left, would_right)
+  cur = []  # (row, would_left, would_right, seconds the row stands for)
 
   def close(nxt):
     if not cur:
       return
     first, last = cur[0][0], cur[-1][0]
-    would = [_side(r, wl, wr) for r, wl, wr in cur]
+    would = [_side(r, wl, wr) for r, wl, wr, _ in cur]
     episodes.append({
       "route": first.route, "start_min": (first.t - first_t[first.route]) / 60, "mph": first.mph, "direction": first.direction,
-      "duration_s": len(cur) * DT,
+      "duration_s": sum(d for *_, d in cur),
       "completed": nxt is not None and nxt.route == last.route and nxt.t - last.t <= GAP and nxt.state == STARTING,
-      "logged_block": any(_side(r, r.left_block, r.right_block) for r, _, _ in cur),
-      "would_block": any(would), "would_block_s": sum(would) * DT, "would_block_at_end": would[-1],
-      "nudged": any(_nudged(r) for r, _, _ in cur), "nudged_into_block": any(w and _nudged(r) for (r, _, _), w in zip(cur, would, strict=True)),
+      "logged_block": any(_side(r, r.left_block, r.right_block) for r, _, _, _ in cur),
+      "would_block": any(would), "would_block_s": sum(d for w, (*_, d) in zip(would, cur, strict=True) if w),
+      "would_block_at_end": would[-1],
+      "nudged": any(_nudged(r) for r, _, _, _ in cur),
+      "nudged_into_block": any(w and _nudged(r) for (r, _, _, _), w in zip(cur, would, strict=True)),
     })
     cur.clear()
 
-  for r, (wl, wr) in zip(rows, blocks, strict=True):
+  for r, (wl, wr), dwell in zip(rows, blocks, dwells(rows), strict=True):
     if cur and (r.route != cur[-1][0].route or r.t - cur[-1][0].t > GAP):
       close(None)
     if r.state == PRE:
-      cur.append((r, wl, wr))
+      cur.append((r, wl, wr, dwell))
     else:
       close(r)
   close(None)

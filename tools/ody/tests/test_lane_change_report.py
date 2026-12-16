@@ -79,6 +79,22 @@ class TestEpisodes(unittest.TestCase):
     # an episode running to the end of the data is closed and not complete
     self.assertEqual(summarize(run(3))["attempts"], 1)
 
+  def test_durations_come_from_timestamps(self):
+    # one dropped frame (0.15 missing, a 0.1 s step, still inside GAP): the row before the hole stands for 0.1 s, not DT
+    blocked = {"stds": (0.1, 0.9)}
+    rows = [mk(0.0, **blocked), mk(0.05, **blocked), mk(0.1, **blocked), mk(0.2), mk(0.25)]
+    e = summarize(rows)["episodes"][0]
+    self.assertAlmostEqual(e["duration_s"], 0.3)  # 0.05 + 0.05 + 0.1 + 0.05 + the last row's DT, not 5 * DT
+    self.assertAlmostEqual(e["would_block_s"], 0.2)  # 3 blocked frames over 0.2 s, not 3 * DT
+    # the last row counts the time to the next row of the route (here a laneChangeStarting row 0.1 s later), at most GAP
+    e = summarize(run(2) + [mk(0.15, state=STARTING)])["episodes"][0]
+    self.assertAlmostEqual(e["duration_s"], 0.15 - 0.0)
+    e = summarize([mk(0.0), mk(0.05, state=OFF)] + [mk(0.15, route="r2")])["episodes"]
+    self.assertAlmostEqual(e[0]["duration_s"], DT)
+    self.assertAlmostEqual(e[1]["duration_s"], DT)  # the last row of a route counts DT
+    e = summarize(run(2) + [mk(5.0, state=OFF)])["episodes"][0]
+    self.assertAlmostEqual(e["duration_s"], DT + lcr.GAP)  # a step above GAP counts GAP
+
   def test_start_min_is_per_route(self):
     rows = run(2, t0=100.0, state=OFF) + run(2, t0=160.0, route="r1") + run(2, t0=500.0, state=OFF, route="r2") + run(2, t0=530.0, route="r2")
     e = summarize(rows)["episodes"]
