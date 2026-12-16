@@ -39,7 +39,10 @@ def _number(value):
 
 
 def _good_banner(banner):
-  return isinstance(banner, dict) and _number(banner.get('distanceAlongGeometry')) and isinstance(banner.get('primary'), dict)
+  if not isinstance(banner, dict) or not _number(banner.get('distanceAlongGeometry')) or not isinstance(banner.get('primary'), dict):
+    return False
+  secondary = banner.get('secondary')  # set_banner reads secondary['text']
+  return secondary is None or (isinstance(secondary, dict) and isinstance(secondary.get('text'), str))
 
 
 def _good_step(step):

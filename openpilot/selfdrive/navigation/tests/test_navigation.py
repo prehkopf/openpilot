@@ -17,7 +17,7 @@ import requests
 import openpilot.cereal.messaging as messaging
 from openpilot.common.prefix import OpenpilotPrefix
 from openpilot.selfdrive.navigation.mapsd import MapsD
-from openpilot.selfdrive.navigation.navd import REROUTE_COUNTER_MIN, ROUTE_RESEND_PERIOD, RouteEngine, route_steps, set_banner
+from openpilot.selfdrive.navigation.navd import REROUTE_COUNTER_MIN, ROUTE_RESEND_PERIOD, RouteEngine, _good_banner, route_steps, set_banner
 from openpilot.selfdrive.navigation.pmtiles import PMTiles, decode_directory, tile_id
 from openpilot.selfdrive.navigation.renderer import MAJOR, MEDIUM, MINOR, SIZE, STREET, TRACK, MapRenderer, draw_segments, mercator, project, stroke_widths
 from openpilot.selfdrive.navigation.route import RouteTracker
@@ -355,6 +355,11 @@ class TestRouteEngine(unittest.TestCase):
     no_banners = [steps[0], {k: v for k, v in steps[1].items() if k != 'bannerInstructions'}]
     bad_banner = [{**steps[0], 'bannerInstructions': [{'primary': {'text': canary}}]}, steps[1]]
     bad_coordinates = [{**steps[0], 'geometry': {'coordinates': [[0, 0], [canary, 0]]}}, steps[1]]
+    banner = steps[0]['bannerInstructions'][0]
+    # set_banner reads secondary['text'] once a second: a secondary without a str text must not get into the route
+    secondary_no_text = [{**steps[0], 'bannerInstructions': [{**banner, 'secondary': {'type': canary}}]}, steps[1]]
+    secondary_int_text = [{**steps[0], 'bannerInstructions': [{**banner, 'secondary': {'text': 5}}]}, steps[1]]
+    secondary_list = [{**steps[0], 'bannerInstructions': [{**banner, 'secondary': [canary]}]}, steps[1]]
     cases = {
       'no routes key': {'code': 'NoRoute', 'message': canary},
       'empty routes': {'routes': [], 'message': canary},
@@ -366,6 +371,9 @@ class TestRouteEngine(unittest.TestCase):
       'no bannerInstructions': {'routes': [{'legs': [{'steps': no_banners}]}]},
       'bad banner': {'routes': [{'legs': [{'steps': bad_banner}]}]},
       'bad coordinates': {'routes': [{'legs': [{'steps': bad_coordinates}]}]},
+      'secondary without text': {'routes': [{'legs': [{'steps': secondary_no_text}]}]},
+      'secondary text not a str': {'routes': [{'legs': [{'steps': secondary_int_text}]}]},
+      'secondary not a dict': {'routes': [{'legs': [{'steps': secondary_list}]}]},
       'routes not a list': {'routes': canary},
       'body not a dict': [canary],
       'body is null': None,
@@ -393,6 +401,19 @@ class TestRouteEngine(unittest.TestCase):
         for line in logged:
           for secret in ('test-token', canary, 'http', '0.003'):
             self.assertNotIn(secret, line)
+
+  def test_good_banner_secondary(self):
+    primary = {'text': 'Turn right'}
+    base = {'distanceAlongGeometry': 100, 'primary': primary}
+    for secondary in ({'text': 'onto Main St'}, {'text': ''}, None):
+      self.assertTrue(_good_banner({**base, 'secondary': secondary}))
+    self.assertTrue(_good_banner(base))  # absent
+    for secondary in ({}, {'text': None}, {'text': 5}, {'text': ['x']}, [], 'onto Main St', 7):
+      self.assertFalse(_good_banner({**base, 'secondary': secondary}), secondary)
+    # an accepted banner can always be shown
+    instruction = messaging.new_message('navInstruction').navInstruction
+    set_banner(instruction, [{**base, 'secondary': {'text': 'onto Main St'}}], 10)
+    self.assertEqual(instruction.maneuverSecondaryText, 'onto Main St')
 
   def test_malformed_response_is_retried_after_the_hold(self):
     self.load_route()
