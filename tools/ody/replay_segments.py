@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Replay card + controlsd + plannerd from this checkout on recorded Odyssey segments and check the outputs.
-# Exit code 1 on a crash, invalid messages, wrong fingerprint/safety config, empty sendcan, or no controlsd/plannerd output.
+# Replay card + controlsd + plannerd + selfdrived from this checkout on recorded Odyssey segments and check the outputs.
+# Exit code 1 on a crash, invalid messages, wrong fingerprint/safety config, empty sendcan, or no controlsd/plannerd/selfdrived output.
 # usage: replay_segments.py [--fingerprint F] [--safety-model M] [--safety-param N] <segment dir or rlog.zst> [...]
 #        replay_segments.py --pick-newest-long DIR   (prints the newest segment under DIR that ran openpilot long, exit 1 if none)
 #   e.g. replay_segments.py ~/rlogs/00000008--83edc4fea4--10
@@ -10,9 +10,9 @@ import sys
 from openpilot.tools.lib.logreader import LogReader
 from openpilot.selfdrive.test.process_replay.process_replay import replay_process_with_name, check_most_messages_valid
 from replay_checks import (DEFAULT_FINGERPRINT, DEFAULT_SAFETY_MODEL, DEFAULT_SAFETY_PARAM, MATCH_TOL_NS,
-                           ProcResult, compare_series, newest_first, segment_failures)
+                           ProcResult, compare_series, compare_states, fmt_states, newest_first, segment_failures)
 
-PROCS = ("card", "controlsd", "plannerd")
+PROCS = ("card", "controlsd", "plannerd", "selfdrived")
 
 
 def rlog_path(arg):
@@ -49,6 +49,10 @@ def fmt(r):
 
 def series(msgs, which, getter):
   return [(int(m.logMonoTime), float(getter(getattr(m, which)))) for m in msgs if m.which() == which]
+
+
+def state_series(msgs):
+  return [(int(m.logMonoTime), (bool(m.selfdriveState.enabled), str(m.selfdriveState.state))) for m in msgs if m.which() == "selfdriveState"]
 
 
 def replay_segment(seg, args):
@@ -96,10 +100,14 @@ def replay_segment(seg, args):
       rep = series(out, "carControl", lambda c: c.actuators.accel)
       rec = series(lr, "carControl", lambda c: c.actuators.accel)
       print(f"    accel vs recorded: {fmt(compare_series(rep, rec, tol))}")
-    else:
+    elif proc == "plannerd":
       rep = series(out, "longitudinalPlan", lambda p: p.aTarget)
       rec = series(lr, "longitudinalPlan", lambda p: p.aTarget)
       print(f"    aTarget vs recorded: {fmt(compare_series(rep, rec, tol))}")
+    else:
+      rep = state_series(out)
+      rec = state_series(lr)
+      print(f"    selfdriveState enabled/state vs recorded: {fmt_states(compare_states(rep, rec, tol))}")
   return segment_failures(results, fingerprint, safety, sendcan_with_msgs, args.fingerprint, (args.safety_model, args.safety_param))
 
 

@@ -8,7 +8,13 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 ROOT=$PWD
-FULL=0; TARGET=""; RLOGS="${RLOGS:-/mnt/c/Users/$(ls /mnt/c/Users 2>/dev/null | grep -v -E '^(Public|Default|All Users|Default User|desktop.ini)$' | head -1)/Documents/openpilot/rlogs}"
+default_rlogs() {  # first <users dir>/*/Documents/openpilot/rlogs that exists (users dir defaults to /mnt/c/Users); prints nothing if none
+  local d
+  for d in "${1:-/mnt/c/Users}"/*/Documents/openpilot/rlogs; do
+    [ -d "$d" ] && { echo "$d"; return; }
+  done
+}
+FULL=0; TARGET=""; RLOGS="${RLOGS:-$(default_rlogs)}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --full) FULL=1 ;;
@@ -77,9 +83,14 @@ step honda_safety env PYTHONPATH="$ROOT/opendbc_repo:$ROOT" python -m pytest -q 
 #    tests for the tools in tools/ody
 step ody_tests python -m pytest -q -p no:cacheprovider tools/ody/tests
 
-# 5. card + controlsd + plannerd from this build on a recorded Odyssey drive (newest pulled segment with openpilot long)
+# 5. card + controlsd + plannerd + selfdrived from this build on a recorded Odyssey drive (newest pulled segment with openpilot long)
+#    With a target branch (a real push) a missing segment fails the run; without one it only warns.
 SEG=$(python tools/ody/replay_segments.py --pick-newest-long "$RLOGS" 2>/dev/null | tail -1)
-if [ -n "$SEG" ]; then step replay python tools/ody/replay_segments.py "$SEG"; else warn "no segment with openpilot long under $RLOGS, skipped own-drive replay"; fi
+if [ -n "$SEG" ]; then step replay python tools/ody/replay_segments.py "$SEG"
+elif [ -n "$TARGET" ]; then
+  printf "  FAIL  %-22s no segment with openpilot long under '%s' (pass --rlogs DIR), so the own-drive replay did not run for a push to %s\n" replay "$RLOGS" "$TARGET"
+  FAILS+=("replay")
+else warn "no segment with openpilot long under '$RLOGS', skipped own-drive replay"; fi
 
 # 6. submodule pins: does our tinygrad contain the pin comma's current master expects? (informational)
 python "$CHECKS/pin_check.py" > "$LOG/pins.log" 2>&1; sed 's/^/        /' "$LOG/pins.log"
