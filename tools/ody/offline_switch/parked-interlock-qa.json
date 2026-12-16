@@ -1,0 +1,74 @@
+{
+  "faults_refused_for_selection_and_boot": {
+    "active_actuation": {
+      "carControl": "actuation_active"
+    },
+    "active_mads": {
+      "selfdriveStateSP": "mads_enabled_or_active"
+    },
+    "device_started": {
+      "deviceState": "started"
+    },
+    "future_source": {
+      "carState": "future_source"
+    },
+    "invalid_car": {
+      "carState": "invalid_or_unknown"
+    },
+    "moving_car": {
+      "carState": "parked_speed_conflict"
+    },
+    "old_source": {
+      "carState": "expired_source"
+    },
+    "panda_allows_control": {
+      "pandaStates": "ignition_line_off_ignition_can_off_controls_allowed"
+    },
+    "released_brake": {
+      "carState": "park_still_brake_unset"
+    },
+    "replay_source": {
+      "carState": "nonincreasing_source"
+    },
+    "silent_car": {
+      "carState": "expired_receipt"
+    }
+  },
+  "fixture_car_speed_limit_mps": 0.05,
+  "fixture_stream_age_limits_ms": {
+    "carControl": 250,
+    "carState": 250,
+    "deviceState": 1250,
+    "managerState": 1250,
+    "pandaStates": 400,
+    "selfdriveState": 250,
+    "selfdriveStateSP": 250
+  },
+  "missing_initial_evidence_refused": true,
+  "pending_trial_recovery": {
+    "ody-next": {
+      "fresh_park_restored_reserved_kennesaw": true,
+      "stale_park_refused_confirmation_and_recovery": true
+    },
+    "ody-test": {
+      "fresh_park_restored_reserved_kennesaw": true,
+      "stale_park_refused_confirmation_and_recovery": true
+    }
+  },
+  "revisions": {
+    "ody-dev": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+    "ody-next": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+    "ody-test": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+  },
+  "scope": "private Kennesaw messaging IPC with synthetic service publishers and off-device directory exchange",
+  "source_clocks": {
+    "carControl": "monotonic",
+    "carState": "monotonic",
+    "deviceState": "monotonic",
+    "managerState": "monotonic",
+    "pandaStates": "boottime",
+    "selfdriveState": "monotonic",
+    "selfdriveStateSP": "monotonic"
+  },
+  "staging_lapse_latched_after_fresh_packets_resumed": true
+}

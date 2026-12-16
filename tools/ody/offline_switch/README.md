@@ -376,6 +376,18 @@ For the handoff test, the writable app comes from the verified portable package 
 
 All 18 standalone preparations completed in both runs. Six matched the expected identity from the persisted or cached local record. A conflicting or unregistered cache took precedence over the persisted fixture identity. Missing authentication material yielded an unregistered state. Only the three missing-local-identity cases entered the simulated network retry path. In the directory handoff, Ideal's missing identity and Etowah's conflicting cache kept both trials unconfirmed. Both restored and prepared the reserved Kennesaw copy. All nine pinned source hashes matched, and all 107 focused tests passed. Report SHA-256 `003894a0a39aecf154be0e03af4b18959407f0a7eb1f5179bdb3a457782aacc0`. [Manager preparation and recovery QA](manager-prepare-qa.json)
 
+### Parked evidence at transition boundaries
+
+The parked interlock bench uses Kennesaw's native messaging stack in a private IPC prefix with synthetic publishers. It checks both message age and local receipt age, uses the fixture's BOOTTIME clock for Panda and MONOTONIC for the Python publishers, and rejects old, repeated, future and invalid frames. The fixture requires offroad status, Park, standstill with consistent speed, the parking brake, and fresh corroborating signals showing ignition off and controls inactive.
+
+```bash
+unshare --net --mount --propagation private -- env PYTHONPATH=/path/to/ody-dev:/path/to/ody-dev/msgq_repo:/path/to/ody-dev/opendbc_repo python -B tools/ody/offline_switch/parked_interlock_bench.py /path/to/three-worktree-parent
+```
+
+During the staged exchange test, a missing car stream closes the gate. The captured fault stays latched until that attempt ends, even when valid packets return before the exchange. A separate checked recovery can proceed with fresh evidence. The fixture's rates, age limits and speed tolerance apply to the bench. The device still needs a reviewed, trustworthy continuous parked source and independent runtime ownership. [Parked rehearsal evidence](rehearsal.md#evidence-before-activation)
+
+Two isolated runs matched. The gate refused initial missing evidence and all 11 IPC faults for selection and boot. It refused confirmation and recovery for both pending candidates while the car stream was silent. Fresh evidence restored the reserved Kennesaw copy in both cases. The staged lapse preserved the active Kennesaw directory even after fresh packets returned. All 124 focused tests passed. Report SHA-256 `77a69bb38ae200a614b2da2ce46a807a4294c3e5947c7ac52b1d0e453a297ba4`. [Parked signal QA](parked-interlock-qa.json)
+
 ### Read-only parked system snapshot
 
 The separately approved survey can stream a system snapshot into the existing Kennesaw session. The collector compares Git and settings identities locally, summarizes scope by namespace, and reports free space and inodes. The companion telemetry collector measures existing topic freshness. [Parked survey command and coverage](rehearsal.md#survey-tool-and-recorded-evidence)
