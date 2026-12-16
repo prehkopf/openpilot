@@ -40,7 +40,7 @@ From an isolated Linux or WSL checkout, with pytest available, run the test suit
 unshare --net -- env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q -p no:cacheprovider tools/ody/offline_switch
 ```
 
-All 36 automated cases passed on PATGAMING WSL with networking disabled. They cover synthetic selector trials, interruptions, baseline fallback, stale acknowledgements, precise source pins, LFS corruption and ELF validation. A separate source handoff bench used all three actual hydrated source trees and the matching firmware artifacts, including all six directed transitions and an unacknowledged trial on each candidate. Both failed trials returned to Kennesaw. The report hash is `a18fc67e5d344d47dcceab533dbaea49981227367bfd14baff0f908ea72abaac`.
+All 51 automated cases passed on PATGAMING WSL with networking disabled. They cover synthetic selector trials, real directory exchanges interrupted by child-process exits, loss of parked evidence, competing writers, baseline fallback, stale acknowledgements, precise source pins, LFS corruption and ELF validation. A separate source handoff bench used all three actual hydrated source trees and the matching firmware artifacts, including all six directed transitions and an unacknowledged trial on each candidate. Both failed trials returned to Kennesaw. The report hash is `a18fc67e5d344d47dcceab533dbaea49981227367bfd14baff0f908ea72abaac`.
 
 ```bash
 unshare --net -- python -B tools/ody/offline_switch/run_source_bench.py /path/to/three-worktree-parent
@@ -67,6 +67,26 @@ All three release sources built with the native x86 WSL `scons --minimal` path u
 | `ody-next` | `34e3df2bc122791235b8005ec839ef5c254f53c9e162f25b22ee52995e3a05ce` | `8492b237d59357c23d4bdd0ca6392f3cb940b50655a52525f4fd317a1e4e28a6` |
 
 Pass `--models` to `run_source_bench.py` to require this smoke check from each selected build before the bench acknowledges its handoff. The isolated run passed all nine handoffs and both baseline fallbacks with the repeated model checks. Its report hash is `5b31167932f680c0a1c4f28e02722b24b92d3e0d162d62a70539ffa9b0786896`. The check uses an isolated Params prefix. Actual application launch on AGNOS remains a separate gate.
+
+## Atomic application directory exchange
+
+```bash
+unshare --net -- python -B tools/ody/offline_switch/run_app_exchange.py /path/to/three-worktree-parent
+```
+
+The Linux bench copies each verified release file list and audited runtime outputs into a private scratch directory, then runs the existing x86 model smoke from the one active application path. It retains the original verified copies outside the exchanged directories. A journal records the trial before staging. The exchange keeps the active name present, and Linux directory sync covers both parents. [Linux rename and exchange](https://man7.org/linux/man-pages/man2/rename.2.html) · [Linux file and directory sync](https://man7.org/linux/man-pages/man2/fsync.2.html)
+
+With networking disabled, all nine selections covered the six directed switches. The model smoke ran from the exchanged active path and passed for driving and monitoring before each acknowledgement. Both unconfirmed candidate trials returned to the protected Kennesaw copy and repeated both checks successfully. The report SHA-256 is `8bf44dd72f3d24df9ba5908668f932586bf2e1b9b7232590db237d31bbc99934`.
+
+The three sealed x86 payloads total 3,814,738,072 bytes. Holding the largest active and staged copies alongside them plans for about 6.37 GB of file data, plus filesystem overhead, model caches and any interrupted staging directories. The manifest hashes cover sorted tuples of relative path, file mode, byte size and file SHA-256 encoded as compact JSON. Measure ARM bundles and actual free space separately before device work.
+
+| Build | Files | Bytes | Sealed manifest SHA-256 |
+| --- | ---: | ---: | --- |
+| `ody-dev` | 4,357 | 1,278,990,020 | `046dadbfcfccf0e421ec72fa3e5c827ac33629433de8e9a7fbb74679bd6d6730` |
+| `ody-test` | 4,343 | 1,278,583,651 | `038f415cc18e27fac3ec33992f89a32faa05f0b07691e4926d894531600f4c08` |
+| `ody-next` | 4,326 | 1,257,164,401 | `d4d659aff1da39065f29192f878ce21062e984301b21a1325523fbe7bce62162` |
+
+The injected process exits cover both sides of the exchange. The next eligible operation restores the sealed baseline for an unconfirmed trial. Stale or missing parked evidence, a held updater lock, finalized staging, and a lost journal freeze handoffs. The gate and updater lock in this runner are bench fixtures. This tests process-crash recovery on WSL ext4. Storage-level power-loss recovery, production updater coordination, actual parked evidence and ARM app startup remain rehearsal gates.
 
 ## Runtime artifacts
 

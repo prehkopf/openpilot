@@ -41,10 +41,13 @@ def _source_bundle(checkout: Path, output: Path, revision: str) -> tuple[Bundle,
   return Bundle(output, revision, hashes), report
 
 
-def _verify_models(checkout: Path, prefix: str) -> list[str]:
+def _verify_models(checkout: Path, prefix: str, cache: Path | None = None) -> list[str]:
   imports = (checkout, *(checkout / name for name in ("opendbc_repo", "msgq_repo", "tinygrad_repo", "rednose_repo", "teleoprtc_repo")))
+  environment = dict(os.environ, OPENPILOT_PREFIX=prefix, PYTHONPATH=os.pathsep.join(map(str, imports)))
+  if cache is not None:
+    environment["XDG_CACHE_HOME"] = str(cache)
   result = subprocess.run([sys.executable, "-B", "tools/ody/checks/model_e2e.py"], cwd=checkout, text=True, capture_output=True, timeout=180,
-                          env=dict(os.environ, OPENPILOT_PREFIX=prefix, PYTHONPATH=os.pathsep.join(map(str, imports))))
+                          env=environment)
   if result.returncode:
     raise BenchError(f"{checkout}: model smoke test failed ({result.returncode})\n{result.stdout}\n{result.stderr}")
   return result.stdout.strip().splitlines()
