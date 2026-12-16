@@ -122,6 +122,18 @@ The read-only inventory verifies the source pin, hashes the selected launch, mod
 
 Architecture and static metadata are only part of the ARM gate. Check the target system's loader and dependencies, the exact Python imports and Qualcomm model artifacts on the approved platform. The AGNOS 19.9 system image from the checked-in manifest returned HTTP 200. The execution policy blocked the bench download command before it ran, so the root filesystem was unavailable for inspection.
 
+## AArch64 CPU and Msgq bench
+
+The bench extracted 22 Ubuntu Noble packages into an isolated toolchain after checking their SHA-256 hashes against the local APT index. The tested tools were GCC 13.3.0, QEMU user mode 8.2.2 and the Noble AArch64 glibc 2.39 runtime. The runner built the native Msgq implementation and its checked-in C++ tests from each exact, recursively verified checkout. It ran the executable under QEMU's Cortex-A57 CPU with networking disabled and a private shared-memory mount.
+
+```bash
+unshare --net -- python -B tools/ody/offline_switch/arm_cpu_bench.py /path/to/three-worktree-parent /path/to/extracted-toolchain-root
+```
+
+Kennesaw, Ideal and Etowah all pin Msgq `e7396e76dadbb49e374d4b664ff6bbb43a39bcb0` and passed 14 of 14 cases each. Their AArch64 executables matched byte for byte at SHA-256 `9796b611e66c0fd8b1e435eac97cbd192d73b73a413300997d06742c40408890`. The test loaded `/lib/ld-linux-aarch64.so.1` from the isolated Ubuntu runtime. ELF metadata recorded requirements up to `GLIBC_2.34` and `GLIBCXX_3.4.32` with no embedded library search path. A fresh repeat produced the same report SHA-256 `53da872a11457118d46420ebb95e438c188b18e3d44e3237af8c6a8dcc591d33`. [AArch64 QA report](arm-msgq-qa.json) · [Toolchain package manifest](arm-toolchain-packages.json)
+
+This verifies the native Msgq C++ transport on an emulated AArch64 CPU and Ubuntu userland. Full native bundles still need the AGNOS 19.9 loader and runtime, the CPython 3.12 Msgq and VisionIPC extensions, native Params, and Qualcomm camera and inference startup. Etowah has its own tinygrad pin and big-model assets, so its Qualcomm startup needs an independent check.
+
 ## Remaining work before a parked rehearsal
 
 1. Produce full ARM application bundles from the verified source trees. Hash native dependencies and models against an independently recorded build manifest. Include a known-good Kennesaw fallback.

@@ -1,0 +1,112 @@
+[
+  {
+    "package": "binutils-aarch64-linux-gnu",
+    "sha256": "f545dc75df4b24ddc9bcd41e650d08fb6dd26bfbc08604cde3be2e7a04c3b8ef",
+    "version": "2.42-4ubuntu2.11"
+  },
+  {
+    "package": "cpp-13-aarch64-linux-gnu",
+    "sha256": "9b9ad9e6c16bf1953f4ceca32f7dfbeaa648db8fa8fcfffe3eb0ace86c9fa6ad",
+    "version": "13.3.0-6ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "g++-13-aarch64-linux-gnu",
+    "sha256": "8e687d184de26a28aeb70782887f2b0f0a86cc1ce26fe36801bf3a52828a8c69",
+    "version": "13.3.0-6ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "gcc-13-aarch64-linux-gnu-base",
+    "sha256": "eca34c45e892de3088936b406a1e23d04ad80e5fc93632a186449a4619dedb5d",
+    "version": "13.3.0-6ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "gcc-13-aarch64-linux-gnu",
+    "sha256": "afc0bbc0b4e9bd214934d380b9d2028ecf2888fd976ad7c06bbe9b1f4be08de3",
+    "version": "13.3.0-6ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "gcc-13-cross-base",
+    "sha256": "b6d0c339abfa43e42bcbe883724084ae864cc1706802e3e8977bd980e1756a29",
+    "version": "13.3.0-6ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libasan8-arm64-cross",
+    "sha256": "e29b04547c2cca13ca279a95a4e044f8420600c93dc2f0b99ec0d810f0d4373c",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libatomic1-arm64-cross",
+    "sha256": "89e2cff62d42ebc72d9eac5aa4a6232b0196b04caf2f9333598edf26ba79e073",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libc6-arm64-cross",
+    "sha256": "76547cb8a4d7f057e23dcade45a17fc0f3d5c2fa0d3ff125bca56f7c4ecd7a07",
+    "version": "2.39-0ubuntu8cross1"
+  },
+  {
+    "package": "libc6-dev-arm64-cross",
+    "sha256": "04c6956de42669a53e620ad04a32475ea0bd4325808c227bf5ba52498f0d3f90",
+    "version": "2.39-0ubuntu8cross1"
+  },
+  {
+    "package": "libgcc-13-dev-arm64-cross",
+    "sha256": "e580b964106811c952a0fe39401b36518ca4e651a0306b8d8a9e48cfeb5abc2c",
+    "version": "13.3.0-6ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libgcc-s1-arm64-cross",
+    "sha256": "4ea5a1370818a754b0a1a8af4b80be0e90bf30c7d5e3e569bd91c6da2aa0df6e",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libgomp1-arm64-cross",
+    "sha256": "cadc300e0f5cfa63004fd6705e7783a8e2bb7ae39caae9169f5416db8a7944d3",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libhwasan0-arm64-cross",
+    "sha256": "f4bcd5df7658a55092385eabf995c48e676e571be44793715f7f248894f5fb9a",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libitm1-arm64-cross",
+    "sha256": "f8efefd0b07e479f65445aae5cc08d95a838e1c8042a185fe9d60a0717dd1d2b",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "liblsan0-arm64-cross",
+    "sha256": "94a7be9bd1e84a91afc481893f053fd4f129f178d5893e38c221be118086df76",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libstdc++-13-dev-arm64-cross",
+    "sha256": "757f5d2bbbef6f07872d03158597a37b61f9ddefe2933aea49fa0180225e3982",
+    "version": "13.3.0-6ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libstdc++6-arm64-cross",
+    "sha256": "72943f10fb2fa2e03f1b6af8a0ddd5982b73e3aae6bb576ca41ca408a4db3ff1",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libtsan2-arm64-cross",
+    "sha256": "c5e6c70af80c054f757d5e39f1827ff78a94a85f7b384223fa912f8f979415d8",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "libubsan1-arm64-cross",
+    "sha256": "1033d439d4d739d5183c384d8637e120e3ffdc3c9c6774e4e580a3808415428c",
+    "version": "14.2.0-4ubuntu2~24.04.2cross1"
+  },
+  {
+    "package": "linux-libc-dev-arm64-cross",
+    "sha256": "6a5a00b8ba8de66862e05493def87a5cbbb23b949601e45a5e3cbde56505cb6b",
+    "version": "6.8.0-25.25cross1"
+  },
+  {
+    "package": "qemu-user-static",
+    "sha256": "e94a0792dcb65442162635e5c59edde797de30e883e3b6f41927cb9fcdd1dcb2",
+    "version": "1:8.2.2+ds-0ubuntu1.20"
+  }
+]
