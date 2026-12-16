@@ -11,7 +11,7 @@ A change goes onto the comma only after every layer below passes. Then it gets a
 | 3. A/B replay | `replay_ab.sh [base]` | Replays comma's Honda test routes on a sunnypilot base and on this build. Every difference must trace to a deliberate change |
 | 4. Own-route replay | `replay_segments.py <segment>` | card, controlsd and plannerd from this build run cleanly on my own Odyssey drives |
 | 5. Van model + sims | `fit_plant.py`, opendbc `odyssey_load_sim.py` | Closed-loop check of gas changes against a van model fitted from real drives |
-| 6. Freshness | `freshness.sh` | How far behind comma, sunnypilot, MVL and brikowski this build is |
+| 6. Freshness | `freshness.sh` | How far behind comma, sunnypilot, MVL and brikowski this build is, and what became of the upstream PRs the README waits on |
 | 7. Drive report | `drive_report/` | What actually happened on the road |
 
 ## 0. Pre-push checklist
@@ -131,6 +131,14 @@ tools/ody/freshness.sh
 
 This shows how many upstream commits aren't in this build yet, and lists any MVL branches the fork is missing. The fork mirrors all MVL branches so the built-in branch switcher can reach them.
 
+It ends by running `watch_upstream.py`, which reads each PR listed in `upstream_watch.json` (repo, PR number, one-line reason; the PRs the README's Roadmap 'Watching upstream', 'Later' and 'Decided against' wait on) through GitHub's unauthenticated REST API. No token or sign-in. One line per PR:
+
+- `OK`: still open, so we are still waiting. Prints the last update date.
+- `CHANGED`: merged or closed (with the date). Re-read the README entry that waits on it and decide.
+- `WARN`: network error, timeout, HTTP 403 or rate limit (60 unauthenticated reads per hour), a bad answer, or a bad entry in the list.
+
+It is informational like `pin_check.py` and always exits 0. Run it alone with `python3 tools/ody/watch_upstream.py`. When the README starts waiting on another PR, add it to `upstream_watch.json`; its tests are `tests/test_watch_upstream.py` (fake `urlopen`, no network).
+
 ## 7. Drive report
 
 ```bash
@@ -157,7 +165,7 @@ What to look at after a drive:
 
 ## Updating from upstream
 
-1. Run `freshness.sh` to see what's new.
+1. Run `freshness.sh` to see what's new, including any watched upstream PR that was merged or closed (`CHANGED` lines).
 2. Merge, in this order: sunnypilot sync, then MVL dev, then comma master, then brikowski's Odyssey commits.
 3. Run layers 1 through 4.
 4. Push code only: `GIT_LFS_SKIP_PUSH=1 git push origin <branch>`. In my clone this is the `git push-code` alias. Models come from sunnypilot's Hugging Face store, so they never need to go to GitHub. If `opendbc_repo` has new commits, push them to `prehkopf/opendbc` first (`git -C opendbc_repo push origin HEAD:<branch>`). `pins_pushed` fails otherwise.
