@@ -40,7 +40,7 @@ From an isolated Linux or WSL checkout, with pytest available, run the test suit
 unshare --net -- env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q -p no:cacheprovider tools/ody/offline_switch
 ```
 
-All 26 automated cases passed on PATGAMING WSL with networking disabled. They cover synthetic selector trials, interruptions, baseline fallback, stale acknowledgements, precise source pins and LFS corruption. A separate source handoff bench used all three actual hydrated source trees and the matching firmware artifacts, including all six directed transitions and an unacknowledged trial on each candidate. Both failed trials returned to Kennesaw. The report hash is `a18fc67e5d344d47dcceab533dbaea49981227367bfd14baff0f908ea72abaac`.
+All 36 automated cases passed on PATGAMING WSL with networking disabled. They cover synthetic selector trials, interruptions, baseline fallback, stale acknowledgements, precise source pins, LFS corruption and ELF validation. A separate source handoff bench used all three actual hydrated source trees and the matching firmware artifacts, including all six directed transitions and an unacknowledged trial on each candidate. Both failed trials returned to Kennesaw. The report hash is `a18fc67e5d344d47dcceab533dbaea49981227367bfd14baff0f908ea72abaac`.
 
 ```bash
 unshare --net -- python -B tools/ody/offline_switch/run_source_bench.py /path/to/three-worktree-parent
@@ -68,10 +68,20 @@ All three release sources built with the native x86 WSL `scons --minimal` path u
 
 Pass `--models` to `run_source_bench.py` to require this smoke check from each selected build before the bench acknowledges its handoff. The isolated run passed all nine handoffs and both baseline fallbacks with the repeated model checks. Its report hash is `5b31167932f680c0a1c4f28e02722b24b92d3e0d162d62a70539ffa9b0786896`. The check uses an isolated Params prefix. Actual application launch on AGNOS remains a separate gate.
 
+## Runtime artifacts
+
+```bash
+unshare --net -- python -B tools/ody/offline_switch/runtime_inventory.py /path/to/ody-dev ody-dev --architecture x86_64
+```
+
+The read-only inventory verifies the source pin, hashes the selected launch, model and platform files, and inspects native binaries with `readelf`. Its report records the interpreter, required libraries, search paths and symbol versions without loading the binaries. It checked 29 artifacts, including 17 ELF executables or libraries, on each exact x86 build. The reports found host-specific FFmpeg and generated locationd search paths. The same check with `--architecture aarch64` rejected the x86 `libparams_c.so` as intended. The official stock 0.11.2 `camerad` blob `1cb6f8210a7aa2b411dba21c9b1514f499229e0f` was a positive AArch64 metadata control with `/lib/ld-linux-aarch64.so.1`. It belongs to a different source build.
+
+Architecture and static metadata are only part of the ARM gate. Check the target system's loader and dependencies, the exact Python imports and Qualcomm model artifacts on the approved platform. The AGNOS 19.9 system image from the checked-in manifest returned HTTP 200. The execution policy blocked the bench download command before it ran, so the root filesystem was unavailable for inspection.
+
 ## Remaining work before a parked rehearsal
 
 1. Produce full ARM application bundles from the verified source trees. Hash native dependencies and models against an independently recorded build manifest. Include a known-good Kennesaw fallback.
 2. Verify the intended device's Panda firmware against the exact signed artifacts and measure storage including logs, maps and rollback headroom. Verify per-build settings and failed boot recovery with real launch artifacts.
 3. Verify actual startup and rollback in the approved parked environment and record a second clean boot back on Kennesaw. The Christmas software hold and separately named device approval apply. The existing RP-71 map approval has its own scope.
 
-The LEGIONLAPTOP artifact check stopped on SSH host-key verification. This leaves its exact native artifacts unverified. See the [source assessment and release gates](https://github.com/prehkopf/openpilot/blob/7ac1d7878f80a82801ea8eb256b5777f1dbcf09c/docs/rehkopfpilot/release-process.md#parked-offline-build-switching).
+The LEGIONLAPTOP artifact check stopped on SSH host-key verification. This leaves its exact native artifacts unverified. See the [parked rehearsal gates](rehearsal.md) and [source assessment](https://github.com/prehkopf/openpilot/blob/7ac1d7878f80a82801ea8eb256b5777f1dbcf09c/docs/rehkopfpilot/release-process.md#parked-offline-build-switching).
