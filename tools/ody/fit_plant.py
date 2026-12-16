@@ -8,12 +8,13 @@
 import os
 import sys
 import numpy as np
-from openpilot.tools.lib.logreader import LogReader
 
 G = 9.81
 
 
 def load(paths):
+  # imported here so fit() and this module can be imported (and tested) without the log reader
+  from openpilot.tools.lib.logreader import LogReader
   rows = []  # t, gas, aEgo, v, pitch, longActive, gasPressed, brakePressed
   for p in paths:
     fn = os.path.join(p, "rlog.zst") if os.path.isdir(p) else p
