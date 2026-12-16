@@ -12,11 +12,13 @@ from unittest.mock import patch
 import app_exchange
 from app_exchange import DirectoryHandoff, HandoffStatus
 from bench import BenchError, Bundle
+from powercut_settings import TIMERS, GuestSettings
 
 
 BASELINE = "ody-dev"
 CUTS = ("before-intent-replace", "intent-replaced", "intent-synced", "exchanged", "first-parent-synced", "both-parents-synced",
         "receipt", "confirmation-replaced", "confirmed")
+SETTINGS_WRITTEN = {"receipt", "confirmation-replaced", "confirmed"}
 
 
 def _cut(phase: str, build: str) -> None:
@@ -40,14 +42,17 @@ def _active_build(handoff: DirectoryHandoff, modes: dict) -> str:
   raise BenchError("active app did not match a sealed file and mode inventory")
 
 
-def _boot(handoff: DirectoryHandoff, modes: dict, expected: str, *, choose: bool = False) -> None:
+def _boot(handoff: DirectoryHandoff, modes: dict, expected: str, *, choose: bool = False,
+          settings: GuestSettings | None = None, timer: int | None = None) -> None:
   def verify(attempt, _lease):
     assert attempt.build == expected and attempt.revision == handoff.bundles[expected].revision
     assert _active_build(handoff, modes) == expected
+    if settings is not None:
+      settings.probe(handoff.active, expected, expected=TIMERS[expected] if timer is None else timer)
   handoff.check_boot(verify, build=expected if choose else None)
 
 
-def _inject(handoff: DirectoryHandoff, modes: dict, expected: str, cut: str, *, choose: bool) -> None:
+def _inject(handoff: DirectoryHandoff, modes: dict, expected: str, cut: str, settings: GuestSettings, *, choose: bool) -> None:
   syncing_exchange = False
   exchange_syncs = 0
   before_intent = False
@@ -96,6 +101,8 @@ def _inject(handoff: DirectoryHandoff, modes: dict, expected: str, cut: str, *, 
   def verify(attempt, _lease):
     nonlocal after_receipt
     assert attempt.build == expected and _active_build(handoff, modes) == expected
+    trial_timer = None if expected == BASELINE else TIMERS[expected] + 1
+    settings.probe(handoff.active, expected, expected=TIMERS[expected], write=trial_timer)
     if cut == "receipt":
       _cut(cut, expected)
     after_receipt = True
@@ -111,10 +118,13 @@ def _inject(handoff: DirectoryHandoff, modes: dict, expected: str, cut: str, *, 
   raise BenchError(f"fault checkpoint was not reached: {cut}")
 
 
-def _recover(handoff: DirectoryHandoff, modes: dict, candidate: str, cut: str, prior: str, *, recovery_cut: bool) -> dict:
+def _recover(handoff: DirectoryHandoff, modes: dict, candidate: str, cut: str, prior: str, *, recovery_cut: bool,
+             settings: GuestSettings | None = None) -> dict:
   before = handoff.selector._read()
   active_before = _active_build(handoff, modes)
   journal = handoff.selector.state.read_bytes()
+  if settings is not None:
+    settings.require_closed()
   forbidden = DirectoryHandoff(handoff.root, BASELINE, handoff.bundles, lambda: None)
 
   def forbid_boot(*_args):
@@ -127,6 +137,8 @@ def _recover(handoff: DirectoryHandoff, modes: dict, candidate: str, cut: str, p
   else:
     raise AssertionError("missing parked evidence was accepted")
   assert handoff.selector.state.read_bytes() == journal and _active_build(handoff, modes) == active_before
+  if settings is not None:
+    settings.require_closed()
 
   if recovery_cut:
     assert before.build == BASELINE and before.attempt and active_before == BASELINE
@@ -146,13 +158,21 @@ def _recover(handoff: DirectoryHandoff, modes: dict, candidate: str, cut: str, p
     else:
       assert active_before == candidate
   expected = BASELINE if before.attempt else candidate
-  _boot(handoff, modes, expected)
+  timers = TIMERS.copy()
+  if candidate != BASELINE and cut in SETTINGS_WRITTEN:
+    timers[candidate] += 1
+  if settings is not None:
+    settings.snapshot(timers)
+  _boot(handoff, modes, expected, settings=settings, timer=timers[expected])
   after = handoff.selector._read()
   assert after.attempt is None and after.build == expected and _active_build(handoff, modes) == expected
   for bundle in handoff.bundles.values():
     bundle.verify()
-  return {"active_after_replay": active_before, "selection_after_replay": before.build, "pending_after_replay": bool(before.attempt), "recovered": expected,
-          "sealed_payloads_verified": True, "unsafe_recovery_refused": True}
+  result = {"active_after_replay": active_before, "selection_after_replay": before.build, "pending_after_replay": bool(before.attempt),
+            "recovered": expected, "sealed_payloads_verified": True, "unsafe_recovery_refused": True}
+  if settings is not None:
+    result.update(settings_after_replay=settings.snapshot(timers), fixed_path_reader_matched=True, settings_alias_closed=True)
+  return result
 
 
 def main() -> None:
@@ -166,22 +186,24 @@ def main() -> None:
   manifest = json.loads((sealed / "bundles.json").read_text())
   bundles = {name: Bundle(sealed / name, entry["revision"], entry["files"]) for name, entry in manifest.items()}
   modes = {name: entry["modes"] for name, entry in manifest.items()}
+  settings = GuestSettings()
   if args.job == "initialize":
     handoff = DirectoryHandoff.create(data, BASELINE, bundles, _parked)
-    _boot(handoff, modes, BASELINE)
+    settings.initialize(sealed)
+    _boot(handoff, modes, BASELINE, settings=settings)
     print("RP75_INITIALIZED", flush=True)
     return
   handoff_path, = data.glob("rp75-handoff-*")
   handoff = DirectoryHandoff(handoff_path, BASELINE, bundles, _parked)
   if args.job == "cut":
     if args.prior != BASELINE:
-      _boot(handoff, modes, args.prior, choose=True)
-    _inject(handoff, modes, args.candidate, args.cut, choose=True)
+      _boot(handoff, modes, args.prior, choose=True, settings=settings)
+    _inject(handoff, modes, args.candidate, args.cut, settings, choose=True)
   elif args.job == "cut-recovery":
     assert handoff.selector._read().attempt is not None
-    _inject(handoff, modes, BASELINE, "receipt", choose=False)
+    _inject(handoff, modes, BASELINE, "receipt", settings, choose=False)
   else:
-    result = _recover(handoff, modes, args.candidate, args.cut, args.prior, recovery_cut=args.job == "verify-recovery")
+    result = _recover(handoff, modes, args.candidate, args.cut, args.prior, recovery_cut=args.job == "verify-recovery", settings=settings)
     result["kernel"] = os.uname().release
     print("RP75_RECOVERED " + json.dumps(result), flush=True)
 

@@ -21,6 +21,7 @@ from tempfile import TemporaryDirectory
 from bench import PANDA_APP, PANDA_BOOTSTUB, BenchError
 from panda_firmware import verify_h7
 from powercut_guest import BASELINE, CUTS
+from powercut_settings import MODEM, NATIVE_LIBRARY, PARAMS_WRAPPER
 from run_source_bench import PLATFORM_FILES, REVISIONS
 from source_inventory import InventoryError, verify_checkout
 
@@ -43,13 +44,18 @@ $b mount -t ext4 -o commit=60 /dev/sda /state
 if $b dmesg | $b grep -q 'EXT4-fs.*recovery complete'; then
   echo RP75_EXT4_REPLAY
 fi
-/opt/python/bin/python3.12 -I -B -c 'import sys; sys.path.insert(0, "/rp75"); from powercut_guest import main; main()' "$job" "$candidate" "$cut" "$prior"
+runner='import sys; sys.path.insert(0, "/rp75"); from powercut_guest import main; main()'
+if ! /opt/python/bin/python3.12 -I -B -c "$runner" "$job" "$candidate" "$cut" "$prior"; then
+  echo RP75_GUEST_FAILED
+  $b poweroff -f
+  exit 1
+fi
 $b umount /state
 echo RP75_GUEST_CLEAN
 $b poweroff -f
 """
 ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C"}
-PAYLOADS = ("settings_profile.json", "openpilot/common/params_keys.h", "launch_chffrplus.sh")
+PAYLOADS = ("settings_profile.json", "openpilot/common/params_keys.h", "launch_chffrplus.sh", NATIVE_LIBRARY, PARAMS_WRAPPER, MODEM)
 
 
 def _sha(file: Path) -> str:
@@ -57,7 +63,7 @@ def _sha(file: Path) -> str:
     return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def _stage_python(root: Path) -> None:
+def _stage_python(root: Path, native_libraries: tuple[Path, ...]) -> None:
   distribution = Path(sys.base_prefix).resolve()
   binary = Path(sys.executable).resolve()
   interpreter = root / "opt/python/bin/python3.12"
@@ -71,10 +77,10 @@ def _stage_python(root: Path) -> None:
     shutil.copy2(lib, root / "opt/python/lib" / lib.name, follow_symlinks=False)
   required_extensions = ("_ctypes", "_hashlib", "_uuid", "fcntl", "_struct", "_datetime", "_json", "select", "math", "_socket")
   dependencies = set()
-  for native in (binary, *[file for ext in required_extensions for file in (library / "lib-dynload").glob(f"{ext}.*.so")]):
+  for native in (binary, *native_libraries, *[file for ext in required_extensions for file in (library / "lib-dynload").glob(f"{ext}.*.so")]):
     result = subprocess.check_output(["ldd", str(native)], env=ENV, text=True)
     if "not found" in result:
-      raise BenchError(f"unresolved host Python library: {native.name}")
+      raise BenchError(f"unresolved guest library dependency: {native.name}")
     dependencies.update(re.findall(r"(?:=>\s+|^\s*)(/\S+)\s+\(0x", result, re.M))
   for name in sorted(dependencies):
     source = Path(name).resolve()
@@ -113,14 +119,15 @@ def _initramfs(scratch: Path, tools: Path, checkouts: Path) -> tuple[Path, dict]
   root.mkdir()
   for name in ("bin", "dev", "proc", "state", "tmp"):
     (root / name).mkdir()
+  (root / "data/params").mkdir(parents=True)
   shutil.copy2(tools / "usr/bin/busybox", root / "bin/busybox")
   (root / "init").write_text(INIT)
   (root / "init").chmod(0o755)
-  _stage_python(root)
+  _stage_python(root, tuple(checkouts / name / NATIVE_LIBRARY for name in REVISIONS))
   bench = root / "rp75"
   sealed = bench / "sealed"
   sealed.mkdir(parents=True)
-  for name in ("bench.py", "app_exchange.py", "powercut_guest.py"):
+  for name in ("bench.py", "app_exchange.py", "powercut_guest.py", "powercut_settings.py"):
     shutil.copy2(Path(__file__).with_name(name), bench / name)
 
   bundles = {}
@@ -172,6 +179,8 @@ def _guest(tools: Path, kernel: Path, initramfs: Path, disk: Path, job: str, can
         for raw in lines:
           line = raw.decode(errors="replace").strip()
           messages.append(line)
+          if line == "RP75_GUEST_FAILED":
+            raise BenchError(f"guest {job} failed for {prior} to {candidate} at {cut}\n" + "\n".join(messages[-25:]))
           if line.startswith("RP75_CUT "):
             observed = json.loads(line.removeprefix("RP75_CUT "))
             expected = ({"phase": cut, "build": candidate} if job == "cut" else {"phase": "receipt", "build": BASELINE})
@@ -188,8 +197,8 @@ def _guest(tools: Path, kernel: Path, initramfs: Path, disk: Path, job: str, can
             if job not in ("verify", "verify-recovery") or len(reports) != 1 or "RP75_EXT4_REPLAY" not in messages:
               raise BenchError("guest did not report journal recovery and verification\n" + "\n".join(messages[-18:]))
             result = json.loads(reports[0])
-            if result.keys() != {"active_after_replay", "selection_after_replay", "pending_after_replay", "recovered",
-                                  "sealed_payloads_verified", "unsafe_recovery_refused", "kernel"}:
+            if result.keys() != {"active_after_replay", "selection_after_replay", "pending_after_replay", "recovered", "settings_after_replay",
+                                 "fixed_path_reader_matched", "settings_alias_closed", "sealed_payloads_verified", "unsafe_recovery_refused", "kernel"}:
               raise BenchError("unexpected guest recovery report fields")
             return {**result, "ext4_journal_replayed": True}
     raise BenchError("guest did not reach the requested checkpoint\n" + "\n".join(messages[-18:]))
@@ -243,7 +252,7 @@ def run(checkouts: Path, tools: Path, kernel: Path, jobs: int = 1) -> dict:
 
     with ThreadPoolExecutor(max_workers=jobs) as executor:
       results = list(executor.map(run_case, cases))
-  return {"scope": "abrupt x86 QEMU guest loss with small sealed payloads from the exact pins and real ext4 journal replay",
+  return {"scope": "abrupt x86 QEMU guest loss, native Params and fixed-path settings, sampled sealed apps, and real ext4 journal replay",
           "cache": "none", "kernel_sha256": _sha(kernel), "bundles": bundles, "cases": results}
 
 
