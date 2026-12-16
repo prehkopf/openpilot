@@ -31,6 +31,10 @@ flowchart TD
 
 The PC bench has verified artifact integrity, journaling, stale acknowledgements and fallback after process exits on either side of an atomic directory exchange. Its gate and updater lock are supplied by the test runner. The intended device's AGNOS and Panda state, actual parked signals, normal updater lifecycle and Qualcomm model startup need their own evidence. [Offline bench results](README.md)
 
+### App and settings pairing
+
+The PC readiness receipt checks that the model process resolves the same per-build settings directory reported by the native settings probe. A real child-process fixture rejects a retargeted settings symlink with identical contents and demonstrates return to the original Kennesaw settings directory. Production evidence still needs the same app and settings selection through a fresh launch and recovery, including fixed-path consumers such as the modem and bundled map helper. Observe those consumers from their actual process context. Derive a fresh filesystem identity after boot and use it only for that attempt. [Settings isolation bench](README.md#settings-isolation)
+
 ### Updater ownership during a handoff
 
 All three pinned updaters hold the overlay lock across their normal loop, including the `idle` state. The launcher checks for a finalized overlay and can move the app directory without that lock. An overlay mount can also keep referencing a prior app directory after a pathname exchange. Parked evidence, updater exclusion, launcher exclusion and mount state are distinct checks.

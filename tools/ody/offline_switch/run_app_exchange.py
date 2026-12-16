@@ -85,8 +85,10 @@ def run(root: Path) -> dict:
         if (attempt.build, attempt.revision) != (expected, REVISIONS[expected]):
           raise BenchError(f"wrong active application: expected {expected}, got {attempt.build} {attempt.revision}")
         phase = "resume" if expected in initialized_settings else "initialize"
-        settings = run_settings(controller.active, expected, attempt.revision, lease, phase=phase)
-        models = run_models(controller.active, attempt, lease, bundles[expected].files[RUNTIME_MANIFEST], session / "cache" / expected)
+        settings, directory_identity = run_settings(controller.active, expected, attempt.revision, lease, phase=phase)
+        models = run_models(controller.active, attempt, lease, bundles[expected].files[RUNTIME_MANIFEST], session / "cache" / expected,
+                            settings_identity=directory_identity)
+        settings["model_smoke_settings_directory_verified"] = True
         return settings, models
 
       attempt, (settings, model_smoke) = controller.check_boot(check, build=expected if choose else None)
@@ -100,7 +102,8 @@ def run(root: Path) -> dict:
     interrupted = {}
 
     def interrupt_trial(attempt: BootAttempt, lease: int) -> None:
-      interrupted[attempt.build] = run_settings(handoff.active, attempt.build, attempt.revision, lease, phase="unconfirmed")
+      settings, _ = run_settings(handoff.active, attempt.build, attempt.revision, lease, phase="unconfirmed")
+      interrupted[attempt.build] = settings
       raise UnconfirmedTrial
 
     recovered = {}

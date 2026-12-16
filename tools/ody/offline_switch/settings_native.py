@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Literal
 
 from bench import BenchError
+from bench_lifecycle import RUNTIME_MANIFEST, SettingsStore, StoreIdentity
 from settings_preflight import DEC, MARKER, PERSONALITY, TIMER
 
 
@@ -30,46 +31,49 @@ def _require(condition: bool, message: str) -> None:
     raise BenchError(message)
 
 
-def _scratch_store(active: Path, build: str) -> Path:
+def _scratch_store(active: Path, build: str) -> SettingsStore:
   session = active.parent.parent
   _require(sys.platform == "linux" and platform.machine() == "x86_64" and not Path("/AGNOS").exists(),
            "native settings check requires an off-device Linux x86 bench")
   _require(active.name == "active" and active.parent.name.startswith("rp75-handoff-")
            and session.name.startswith("rp75-real-app-") and session.stat().st_mode & 0o077 == 0,
            "native settings check requires a private app-exchange scratch directory")
-  store = session / "settings" / build
-  _require(build in FIXTURES and store.resolve() == store, "invalid synthetic settings store")
+  store = SettingsStore.for_build(active, build)
+  _require(build in FIXTURES and store.root.resolve() == store.root, "invalid synthetic settings store")
   return store
 
 
-def run_settings(active: Path, build: str, revision: str, lease: int, *, phase: Phase) -> dict:
+def run_settings(active: Path, build: str, revision: str, lease: int, *, phase: Phase) -> tuple[dict, StoreIdentity]:
   store = _scratch_store(active, build)
   imports = (active, active / "opendbc_repo", active / "msgq_repo")
-  env = dict(os.environ, PARAMS_ROOT=str(store), OPENPILOT_PREFIX="d", PYTHONPATH=os.pathsep.join(map(str, imports)))
+  env = dict(os.environ, **store.environment(), PYTHONPATH=os.pathsep.join(map(str, imports)))
   result = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), build, revision, phase],
                           cwd=active, env=env, capture_output=True, check=False, pass_fds=(lease,), timeout=30)
   if result.returncode:
     raise BenchError(f"native settings check failed for {build} ({result.returncode})\n{result.stderr.decode(errors='replace')[-4096:]}")
   report = json.loads(result.stdout)
+  settings_identity = store.identity()
+  _require(isinstance(report, dict) and report.pop("settings_directory", None) == list(settings_identity),
+           "native settings report does not match the selected settings directory")
   _require(report == {"build": build, "revision": revision, "phase": phase, "native_settings_verified": True},
            "native settings report does not match the active profile and phase")
-  return report
+  return report, settings_identity
 
 
 def _child(build: str, revision: str, phase: Phase) -> dict:
   _require(phase in ("initialize", "resume", "unconfirmed"), "unknown native settings phase")
   active = Path.cwd()
   store = _scratch_store(active, build)
-  _require(os.environ.get("PARAMS_ROOT") == str(store) and os.environ.get("OPENPILOT_PREFIX") == "d", "settings environment is outside scratch")
-  manifest = json.loads((active / "rp75-runtime.json").read_bytes())
+  _require(all(os.environ.get(name) == value for name, value in store.environment().items()), "settings environment is outside scratch")
+  manifest = json.loads((active / RUNTIME_MANIFEST).read_bytes())
   _require((manifest["build"], manifest["revision"]) == (build, revision), "settings child opened the wrong active app")
   initialize = phase == "initialize"
-  _require(initialize == (not store.exists()), "settings store was missing or initialized in the wrong phase")
+  _require(initialize == (not store.root.exists()), "settings store was missing or initialized in the wrong phase")
 
   from openpilot.common import params as params_module, settings_profile
   from openpilot.common.swaglog import cloudlog, ipchandler
 
-  # The default Params prefix is also used for logging IPC. Keep this child off that socket.
+  # Keep the settings child independent of the logging daemon.
   cloudlog.removeHandler(ipchandler)
   ipchandler.close()
   from openpilot.sunnypilot.system.params_migration import run_migration
@@ -77,9 +81,9 @@ def _child(build: str, revision: str, phase: Phase) -> dict:
   for module in (params_module, settings_profile):
     _require(Path(module.__file__).resolve().is_relative_to(active), "settings module was loaded outside the active app")
   params = params_module.Params()
-  visible = store / "d"
-  _require(Path(params.get_param_path()) == visible and visible.resolve().parent == store,
-           "native Params did not open this build's scratch store")
+  visible = Path(params.get_param_path())
+  _require(visible == store.visible, "native Params did not open this build's scratch store")
+  settings_identity = store.identity()
   version, default_timer, preferences = FIXTURES[build]
   available = {key.decode() for key in params.all_keys()}
   _require(available & BRANCH_KEYS == preferences.keys() & BRANCH_KEYS, "native library exposed the wrong branch-specific settings")
@@ -118,7 +122,8 @@ def _child(build: str, revision: str, phase: Phase) -> dict:
     params.put(TIMER, expected[TIMER], block=True)
   _require(all(params.get(key) == value for key, value in expected.items()), "startup did not preserve the intended synthetic settings")
   _require((visible / TIMER).read_bytes() == str(expected[TIMER]).encode(), "fixed-name timer file disagrees with native Params")
-  return {"build": build, "revision": revision, "phase": phase, "native_settings_verified": True}
+  _require(store.identity() == settings_identity, "selected settings directory changed during the native check")
+  return {"build": build, "revision": revision, "phase": phase, "native_settings_verified": True, "settings_directory": settings_identity}
 
 
 if __name__ == "__main__":
