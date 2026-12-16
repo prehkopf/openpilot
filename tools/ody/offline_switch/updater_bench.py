@@ -73,6 +73,10 @@ def _bench_environment(root: Path, checkout: Path) -> dict[str, str]:
 def _verify_build(root: Path, checkout: Path, build: str, revision: str) -> dict:
   verify_checkout(checkout, revision)
   _stage_checkout(root, checkout, build, revision)
+  return _verify_updater(root, checkout, build, revision)
+
+
+def _verify_updater(root: Path, checkout: Path, build: str, revision: str) -> dict:
   app, stage, lock = (root / name for name in ("active", "staging", "updater.lock"))
   merged = stage / "merged"
   env = _bench_environment(root, checkout)

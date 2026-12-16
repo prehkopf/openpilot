@@ -1,0 +1,440 @@
+{
+  "builds": {
+    "ody-dev": {
+      "allocated_bytes": 2007797760,
+      "git_diff_clean": true,
+      "initialized_submodules": 7,
+      "inventory": {
+        "lfs_bytes": 945829543,
+        "lfs_files": 295,
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+        "submodules": {
+          "msgq_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+            "submodules": {}
+          },
+          "opendbc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "46fce3bb38e166dd6e2ff04877e0da089670350b",
+            "submodules": {}
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "03cac2d30e111e0689c0429cb8c1fe6cb5a905af",
+            "submodules": {}
+          },
+          "panda": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "9b969b15bf3e822567eb266cfae679353e167088",
+            "submodules": {}
+          },
+          "rednose_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "28d4a7f69e80e1c3e0d24ca0733d7daeaeade3d0",
+            "submodules": {}
+          },
+          "teleoprtc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "1aa8fc433bef1519a95c0700c96258c3be6dfb34",
+            "submodules": {}
+          },
+          "tinygrad_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "92b742f711c7d216fd3ed7a46a30a959e3c43bd4",
+            "submodules": {}
+          }
+        }
+      },
+      "shallow_without_external_objects": true,
+      "storage": {
+        "attribute_overrides": [
+          "openpilot/selfdrive/modeld/models/big_driving_warp_1344x760_tinygrad.pkl",
+          "openpilot/selfdrive/modeld/models/big_driving_warp_1928x1208_tinygrad.pkl"
+        ],
+        "children": {
+          "msgq_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 516096,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/msgq.git"
+          },
+          "opendbc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 1703936,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/prehkopf/opendbc"
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 319488,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/neural-network-data.git"
+          },
+          "panda": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 569344,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnyhaibin/panda.git"
+          },
+          "rednose_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 749568,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/rednose.git"
+          },
+          "teleoprtc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 278528,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/teleoprtc"
+          },
+          "tinygrad_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 11927552,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/tinygrad.git"
+          }
+        },
+        "git_allocated_bytes_excluding_lfs_objects": 7860224,
+        "lfs_cache_allocated_bytes": 948416512,
+        "lfs_manifest_sha256": "05c3a351dc7689d8ddb5deebcfc922ca85574ddbca87657f7132f57887e9f91f",
+        "origin": "https://github.com/prehkopf/openpilot.git"
+      },
+      "updater": {
+        "held_lock_refused": true,
+        "offline_check": {
+          "build": "ody-dev",
+          "failures": 1,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "offline-check",
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "state": "idle"
+        },
+        "overlay_cleanly_unmounted": true,
+        "overlay_survived_process_exit": true,
+        "ready_after_release": {
+          "build": "ody-dev",
+          "failures": 0,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "ready",
+          "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+          "state": "idle"
+        },
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+        "updater_sha256": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+      }
+    },
+    "ody-next": {
+      "allocated_bytes": 1966784512,
+      "git_diff_clean": true,
+      "initialized_submodules": 7,
+      "inventory": {
+        "lfs_bytes": 926033247,
+        "lfs_files": 295,
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+        "submodules": {
+          "msgq_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+            "submodules": {}
+          },
+          "opendbc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "6c9f3cdae26b73d537f5f092dcea104d5c2cf5c5",
+            "submodules": {}
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "03cac2d30e111e0689c0429cb8c1fe6cb5a905af",
+            "submodules": {}
+          },
+          "panda": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "9b969b15bf3e822567eb266cfae679353e167088",
+            "submodules": {}
+          },
+          "rednose_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "28d4a7f69e80e1c3e0d24ca0733d7daeaeade3d0",
+            "submodules": {}
+          },
+          "teleoprtc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "1aa8fc433bef1519a95c0700c96258c3be6dfb34",
+            "submodules": {}
+          },
+          "tinygrad_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "69fd4d34d4430036378aba2b43f9d339cdd6ea73",
+            "submodules": {}
+          }
+        }
+      },
+      "shallow_without_external_objects": true,
+      "storage": {
+        "attribute_overrides": [],
+        "children": {
+          "msgq_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 516096,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/msgq.git"
+          },
+          "opendbc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 1654784,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/prehkopf/opendbc"
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 319488,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/neural-network-data.git"
+          },
+          "panda": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 569344,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnyhaibin/panda.git"
+          },
+          "rednose_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 749568,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/rednose.git"
+          },
+          "teleoprtc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 278528,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/teleoprtc"
+          },
+          "tinygrad_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 11915264,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/tinygrad.git"
+          }
+        },
+        "git_allocated_bytes_excluding_lfs_objects": 7442432,
+        "lfs_cache_allocated_bytes": 928612352,
+        "lfs_manifest_sha256": "41d342f483e054893fba3ff44b28e1e40dd157356b2e45c7e836031e606380d3",
+        "origin": "https://github.com/prehkopf/openpilot.git"
+      },
+      "updater": {
+        "held_lock_refused": true,
+        "offline_check": {
+          "build": "ody-next",
+          "failures": 1,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "offline-check",
+          "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+          "state": "idle"
+        },
+        "overlay_cleanly_unmounted": true,
+        "overlay_survived_process_exit": true,
+        "ready_after_release": {
+          "build": "ody-next",
+          "failures": 0,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "ready",
+          "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+          "state": "idle"
+        },
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+        "updater_sha256": "7404199d0d21728602fc93c13fd42b9516a31858413c5935e4ef2d0a6658bc47"
+      }
+    },
+    "ody-test": {
+      "allocated_bytes": 2007355392,
+      "git_diff_clean": true,
+      "initialized_submodules": 7,
+      "inventory": {
+        "lfs_bytes": 945829543,
+        "lfs_files": 295,
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+        "submodules": {
+          "msgq_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+            "submodules": {}
+          },
+          "opendbc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "0005f6b5cadd4d673159a581d66273ddcdea24e5",
+            "submodules": {}
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "03cac2d30e111e0689c0429cb8c1fe6cb5a905af",
+            "submodules": {}
+          },
+          "panda": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "9b969b15bf3e822567eb266cfae679353e167088",
+            "submodules": {}
+          },
+          "rednose_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "28d4a7f69e80e1c3e0d24ca0733d7daeaeade3d0",
+            "submodules": {}
+          },
+          "teleoprtc_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "1aa8fc433bef1519a95c0700c96258c3be6dfb34",
+            "submodules": {}
+          },
+          "tinygrad_repo": {
+            "lfs_bytes": 0,
+            "lfs_files": 0,
+            "revision": "92b742f711c7d216fd3ed7a46a30a959e3c43bd4",
+            "submodules": {}
+          }
+        }
+      },
+      "shallow_without_external_objects": true,
+      "storage": {
+        "attribute_overrides": [
+          "openpilot/selfdrive/modeld/models/big_driving_warp_1344x760_tinygrad.pkl",
+          "openpilot/selfdrive/modeld/models/big_driving_warp_1928x1208_tinygrad.pkl"
+        ],
+        "children": {
+          "msgq_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 516096,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/msgq.git"
+          },
+          "opendbc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 1654784,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/prehkopf/opendbc"
+          },
+          "openpilot/sunnypilot/neural_network_data": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 319488,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/neural-network-data.git"
+          },
+          "panda": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 569344,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnyhaibin/panda.git"
+          },
+          "rednose_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 749568,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/rednose.git"
+          },
+          "teleoprtc_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 278528,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/commaai/teleoprtc"
+          },
+          "tinygrad_repo": {
+            "attribute_overrides": [],
+            "children": {},
+            "git_allocated_bytes_excluding_lfs_objects": 11931648,
+            "lfs_cache_allocated_bytes": 0,
+            "lfs_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "origin": "https://github.com/sunnypilot/tinygrad.git"
+          }
+        },
+        "git_allocated_bytes_excluding_lfs_objects": 7835648,
+        "lfs_cache_allocated_bytes": 948416512,
+        "lfs_manifest_sha256": "05c3a351dc7689d8ddb5deebcfc922ca85574ddbca87657f7132f57887e9f91f",
+        "origin": "https://github.com/prehkopf/openpilot.git"
+      },
+      "updater": {
+        "held_lock_refused": true,
+        "offline_check": {
+          "build": "ody-test",
+          "failures": 1,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "offline-check",
+          "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+          "state": "idle"
+        },
+        "overlay_cleanly_unmounted": true,
+        "overlay_survived_process_exit": true,
+        "ready_after_release": {
+          "build": "ody-test",
+          "failures": 0,
+          "origin": "https://github.com/prehkopf/openpilot.git",
+          "phase": "ready",
+          "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+          "state": "idle"
+        },
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+        "updater_sha256": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+      }
+    }
+  },
+  "scope": "relocated exact Git/LFS source snapshots with isolated native updater startup"
+}

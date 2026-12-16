@@ -19,6 +19,26 @@ The regular sunnypilot LFS endpoint returned 404 for two `ody-next` objects. The
 | `1344x760_tinygrad.pkl` | `958626f1644c12b5af85a2323acfbc193c9c2511` | `17e31388ad4412fb9045ced9280fc471a9933be2a25689156652a613d753954c` |
 | `1928x1208_tinygrad.pkl` | `eca75d5ca642bd22ff309271a68d916c4a863718` | `e761b629b569c7b08a8f0ca696bcf5143c055526e148395bdc189c6ba1a52fe1` |
 
+## Portable Git identity and LFS cache
+
+The native model smoke bundles follow the release file inventory, which omits Git metadata. The stock updater reads branch, commit, origin and submodule state from Git. The portable source bench imports one exact revision per app and submodule into fresh shallow Git repositories and seeds local LFS objects from the verified source worktrees. A private network namespace limits the import to the local file transport. The runner closes all Git transports before relocating the metadata and reconstructing the files. It checks the objects with `git fsck`, verifies the initialized recursive pins and hydrated LFS bytes, then runs the same Git diff command as the stock updater. [Git shallow fetch flags](https://git-scm.com/docs/git-fetch)
+
+```bash
+unshare --net --mount --propagation private -- python -B tools/ody/offline_switch/portable_source_bench.py /path/to/three-worktree-parent
+```
+
+```mermaid
+flowchart LR
+  source["Verified local Git pins"] --> objects["Shallow Git objects and verified LFS cache"]
+  objects --> restored["Relocated, hydrated source checkout"]
+  restored --> verify["Recursive pin, Git diff and LFS checks"]
+  verify --> updater["Pinned PC updater with isolated OverlayFS"]
+```
+
+All three relocated checkouts retained their published branch and origin, initialized all seven exact submodules, and rehydrated 295 LFS files each. The stock updater's Git diff was clean on all three. The same native updater fixture then mounted each recovered checkout, reported its exact commit and origin, and returned to idle after the blocked Git check. This runs the pinned native updater from the verified PC build against the relocated checkout. The direct updater regression retained its earlier checksum.
+
+Kennesaw and Ideal each needed two checkout-local LFS attribute entries under `.git/info/attributes` for the large driving warps. Etowah needed none. The three source checkouts, including Git metadata and private LFS caches, used 5,981,937,664 allocated bytes on PC ext4. Git metadata outside the LFS stores used 71,225,344 bytes and the three independent caches used 2,825,445,376 bytes. A checksum inventory found 302 distinct LFS objects across the three pins, or 1,751,519,232 bytes of file blocks if stored once on the same filesystem, before directory overhead. That is a shared-cache estimate. The final ARM runtime still needs its prebuilt artifacts and measured allocation with the chosen layout. Report SHA-256 `1edd72bcb8aab55120044f40ab675f54ad514ab7031ea30430d69c64b0dc1bf8`. [Portable source and updater QA](portable-source-qa.json)
+
 ## Exact-source Panda comparison
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.
