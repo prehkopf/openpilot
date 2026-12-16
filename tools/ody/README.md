@@ -9,7 +9,7 @@ A change goes onto the comma only after every layer below passes. Then it gets a
 | 1. opendbc suite | `opendbc_test.sh [ref]` | Panda safety C tests, MISRA, lint, and every car test, including `test_odyssey_port.py` |
 | 2. Full build | `build_pc.sh [branch]` | The whole tree compiles. Prints the Honda tuning it builds (delay, ki) |
 | 3. A/B replay | `replay_ab.sh [base]` | Replays comma's Honda test routes on a sunnypilot base and on this build. Every difference must trace to a deliberate change |
-| 4. Own-route replay | `replay_segments.py <segment>` | card, controlsd and plannerd from this build run cleanly on my own Odyssey drives |
+| 4. Own-route replay | `replay_segments.py <segment>` | card, controlsd, plannerd and selfdrived from this build run cleanly on my own Odyssey drives |
 | 5. Van model + sims | `fit_plant.py`, opendbc `odyssey_load_sim.py` | Closed-loop check of gas changes against a van model fitted from real drives |
 | 6. Freshness | `freshness.sh` | How far behind comma, sunnypilot, MVL and brikowski this build is, and what became of the upstream PRs the README waits on |
 | 7. Drive report | `drive_report/` | What actually happened on the road |
@@ -31,7 +31,7 @@ What it checks, and why:
 - **label_fit:** unit tests for that measuring logic (`checks/label_fit.py`, pure Python).
 - **honda_car / honda_safety:** opendbc's Honda car tests (including `test_odyssey_port.py`) and panda safety tests.
 - **honda_car_parallel:** the same car tests split across workers. The Odyssey `get_params` sets class-level `CarControllerParams` values, so a test can pass serially only because an earlier test built Odyssey params in the same process. A downhill test did exactly that from Atlanta through Buckhead.
-- **replay:** card + controlsd + plannerd from this build on the newest recorded Odyssey segment with openpilot long (`--rlogs DIR`, default `Documents\openpilot\rlogs`). Fails on a crash, invalid messages, wrong fingerprint, missing safety config, empty sendcan or no controlsd/plannerd output.
+- **replay:** card + controlsd + plannerd + selfdrived from this build on the newest recorded Odyssey segment with openpilot long (`--rlogs DIR`, default: the first `/mnt/c/Users/*/Documents/openpilot/rlogs` that exists). Fails on a crash, invalid messages, wrong fingerprint, missing safety config, empty sendcan or no controlsd/plannerd/selfdrived output. When a target branch is known (`--target`, or the branch's upstream: a real push) and no segment with openpilot long is found, the run fails ("no segment with openpilot long under ..."); with no target it only warns and skips the replay. Tests: `tests/test_replay_checks.py`.
 - **ody_tests:** tests for these tools (`tests/`), e.g. that `opendbc_test.sh` fails when opendbc's suite fails, and that `tracking.py` lines up carState, carControl, carOutput and controlsState by time.
 - **pins (informational):** whether our tinygrad contains the pin comma master expects, and how msgq/rednose/panda compare.
 - **pins_pushed:** fetches every submodule pin (`git rev-parse HEAD:<path>`) with `--depth=1` from its `.gitmodules` URL into a throwaway repo (`checks/pins_pushed.py`). Fails when the remote doesn't have it ("push prehkopf/opendbc first"): a device update runs `git submodule update` against those URLs, so one unpushed opendbc commit breaks every update. Warns when a remote can't be reached, when the opendbc pin isn't on prehkopf/opendbc's branch named like `--target`, or when `.gitmodules`' `branch=` differs from `--target`.
@@ -93,18 +93,18 @@ This builds the base in `~/spbase`, records its outputs on comma's Honda test ro
 python tools/ody/replay_segments.py ~/rlogs/00000008--83edc4fea4--10
 ```
 
-This runs card, controlsd and plannerd from this build on a recorded segment and exits 1 on any of:
+This runs card, controlsd, plannerd and selfdrived (engagement state machine, MADS, alerts, steering-wheel bookmark counter) from this build on a recorded segment and exits 1 on any of:
 
 - a crash in any process
 - `check_most_messages_valid` is false
 - the wrong fingerprint (`--fingerprint`, default `HONDA_ODYSSEY_5G_MMR`)
 - the safety config is missing (`--safety-model` / `--safety-param`, default `hondaBosch` 259)
 - no sendcan frame carries messages
-- no `carControl` from controlsd, or no `longitudinalPlan` from plannerd
+- no `carControl` from controlsd, no `longitudinalPlan` from plannerd, or no `selfdriveState` from selfdrived
 
-`vEgo`, controlsd accel and plannerd `aTarget` are compared with the recording by `logMonoTime`. They are reported (matched count, max and mean difference), not enforced.
+`vEgo`, controlsd accel and plannerd `aTarget` are compared with the recording by `logMonoTime`. They are reported (matched count, max and mean difference), not enforced. For selfdrived the report line `selfdriveState enabled/state vs recorded: same X/Y matched (replayed Z)` counts the replayed `selfdriveState` frames whose `enabled` and `state` equal the recording's frame within `MATCH_TOL_NS["selfdrived"]` (5 ms, as controlsd). It is informational too: the replay feeds selfdrived the recorded inputs, but a mismatch is expected wherever MADS or an alert reacts differently from the road run, so only a crash, invalid messages or no output fail.
 
-`python tools/ody/replay_segments.py --pick-newest-long DIR` prints the newest segment under DIR whose `carParams` has openpilot longitudinal control; prepush uses it.
+`python tools/ody/replay_segments.py --pick-newest-long DIR` prints the newest segment under DIR whose `carParams` has openpilot longitudinal control; prepush uses it. prepush's default rlogs folder is the first `/mnt/c/Users/*/Documents/openpilot/rlogs` that exists (`default_rlogs`); if no segment is found, a push (target branch known) fails and a run without a target only warns.
 
 **Known quirk:** the replay harness drops a random number of card frames each run (3 to 725 seen, on any branch). This no longer skips the comparison, because values are matched by time, not by index.
 
@@ -202,6 +202,6 @@ Add one line each time Q/A finds something new. Turn it into a prepush check whe
 - **When upstream changes direction, cherry-pick instead of merging.** comma 0.11.3 makes Auto-speed permanent and sunnypilot removed DEC, so the October 16 sync is not merged whole. Before a pick, read its `params_keys.h` and cereal changes. Covered by `release_audit` (params) and `cereal_audit` (cereal).
 - **Settings pages only exist once the UI builds them.** Unit tests didn't catch a crash on first render (a `ui_state` attribute that the UI main loop sets at startup). Covered by `settings_ui`. To review a layout, open the PNGs it writes; scrolled screenshots cut cards in half.
 - **Settings card labels fit about 9 characters per line next to the icon.** Longer first lines run into the icon; longer second lines get cut to "...". Check the `settings_ui` renders after renaming anything. Covered by `settings_ui` (a line counts as next to the icon when its vertical middle is at the icon's height).
-- **The `replay` step runs plannerd, but only checks that it works.** It checks for a crash, valid messages, output, and the `aTarget` comparison. Judging *behaviour* of a planner change (like Dahlonega's green-light launch), such as where the launch fires and what is in front, still needs `drive_report/launch_eval.py` over recorded drives.
+- **The `replay` step runs plannerd (and selfdrived), but only checks that it works.** It checks for a crash, valid messages, output, and the `aTarget` comparison. Judging *behaviour* of a planner change (like Dahlonega's green-light launch), such as where the launch fires and what is in front, still needs `drive_report/launch_eval.py` over recorded drives.
 - **Push opendbc before openpilot.** Prepush tests the local opendbc_repo, but the device fetches the pin from GitHub; an unpushed pin makes every device update fail. Covered by pins_pushed.
 - **Check upstream fixes against your own drives before porting.** Dahlonega dropped two of three candidates that way (stops were already gentle; Brake Hold never turned on). `drive_report/stop_launch_report.py` does that check.
