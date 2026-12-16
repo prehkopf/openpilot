@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 import time
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -155,10 +155,10 @@ def _check_managed_resume(controller: DirectoryHandoff, attempt: BootAttempt, se
 
 
 def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, managed_updater: bool = False,
-        destination_faults: bool = False) -> dict:
+        destination_faults: bool = False, guarded_handoff: bool = False) -> dict:
   if sys.platform != "linux" or Path("/AGNOS").exists() or platform.machine() != "x86_64":
     raise BenchError("the app exchange is for an off-device Linux x86 bench")
-  if destination_faults:
+  if destination_faults or guarded_handoff:
     managed_updater = True
   if managed_updater:
     shared_sealed = True
@@ -173,19 +173,27 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, mana
     sealed = session / "sealed" if shared_sealed else session
     sealed.mkdir(exist_ok=True)
     bundles = {name: stage(root / name, name, sealed / name) for name in REVISIONS}
+    if guarded_handoff:
+      from guarded_runtime_bench import guarded_runtime
+      from manager_prepare_bench import mark_prebuilt
+
+      bundles = {build: mark_prebuilt(bundle) for build, bundle in bundles.items()}
     storage = None
     if shared_sealed:
       storage = share_sealed_files(sealed, bundles.values())
       mount.enter_context(read_only_sealed(sealed))
       print(f"Read-only sealed set available at {sealed}", file=sys.stderr, flush=True)
-    handoff = DirectoryHandoff.create(session, BASELINE, bundles, _parked_fixture)
+    fixture = mount.enter_context(guarded_runtime(root, bundles[BASELINE])) if guarded_handoff else None
+    status = fixture.monitor.status if fixture is not None else _parked_fixture
+    platform_guard = fixture.platform_guard if fixture is not None else None
+    handoff = DirectoryHandoff.create(session, BASELINE, bundles, status, platform_guard=platform_guard)
     if shared_sealed:
       verify_private_copy(handoff.rollback, bundles[BASELINE])
     initialized_settings = set()
     destination_checks = {}
 
     def checked_boot(expected: str, controller: DirectoryHandoff, *, choose: bool) -> dict:
-      def check(attempt: BootAttempt, lease: int) -> tuple[dict, list[str], StoreIdentity]:
+      def check(attempt: BootAttempt, lease: int) -> tuple[dict, list[str], StoreIdentity, dict | None]:
         if (attempt.build, attempt.revision) != (expected, REVISIONS[expected]):
           raise BenchError(f"wrong active application: expected {expected}, got {attempt.build} {attempt.revision}")
         if portable:
@@ -194,18 +202,24 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, mana
           verify_private_copy(controller.active, bundles[expected])
         phase = "resume" if expected in initialized_settings else "initialize"
         settings, directory_identity = run_settings(controller.active, expected, attempt.revision, lease, phase=phase)
+        manager = fixture.prepare_manager(controller.active, attempt, lease, directory_identity) if fixture is not None else None
         models = run_models(controller.active, attempt, lease, bundles[expected].files[RUNTIME_MANIFEST], session / "cache" / expected,
                             settings_identity=directory_identity)
         settings["model_smoke_settings_directory_verified"] = True
-        return settings, models, directory_identity
+        return settings, models, directory_identity, manager
 
-      attempt, (settings, model_smoke, identity) = controller.check_boot(check, build=expected if choose else None)
+      with fixture.monitor.watch() if fixture is not None else nullcontext():
+        attempt, (settings, model_smoke, identity, manager) = controller.check_boot(check, build=expected if choose else None)
       initialized_settings.add(expected)
       result = {"build": attempt.build, "revision": attempt.revision, "settings": settings, "model_smoke": model_smoke}
+      if manager is not None:
+        result["manager_prepare"] = manager
       if destination_faults and expected not in destination_checks:
         destination_checks[expected] = verify_destination_faults(controller, attempt)
       if managed_updater:
         result["post_confirmation"] = _check_managed_resume(controller, attempt, identity)
+      if fixture is not None:
+        print(f"Guarded runtime verified for {attempt.build}, recovery={not choose}", file=sys.stderr, flush=True)
       return result
 
     selected = []
@@ -214,6 +228,7 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, mana
 
     interrupted = {}
     reserved_inodes = {}
+    trial_faults = {}
 
     def interrupt_trial(attempt: BootAttempt, lease: int) -> None:
       settings, _ = run_settings(handoff.active, attempt.build, attempt.revision, lease, phase="unconfirmed")
@@ -224,6 +239,10 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, mana
       if shared_sealed:
         verify_private_copy(handoff.active, bundles[attempt.build])
         verify_private_copy(handoff.rollback, bundles[BASELINE])
+      if fixture is not None:
+        trial_faults[attempt.build] = fixture.apply_fault(attempt.build)
+        return
+      if shared_sealed:
         if (bundles[attempt.build].root / AGNOS_MANIFEST).stat().st_nlink < 2:
           raise BenchError("fault injection requires a shared sealed platform file")
         with (handoff.active / AGNOS_MANIFEST).open("ab") as stream:
@@ -233,17 +252,38 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, mana
     recovered = {}
     for candidate in ("ody-test", "ody-next"):
       try:
-        handoff.check_boot(interrupt_trial, build=candidate)
+        with fixture.monitor.watch() if fixture is not None else nullcontext():
+          handoff.check_boot(interrupt_trial, build=candidate)
       except UnconfirmedTrial:
         if candidate not in interrupted:
           raise BenchError(f"unexpected active build in unconfirmed trial for {candidate}") from None
-      handoff = DirectoryHandoff(handoff.root, BASELINE, bundles, _parked_fixture)
+      except BenchError as exc:
+        if fixture is None or str(exc) != trial_faults.get(candidate):
+          raise
+      else:
+        raise BenchError(f"the interrupted trial confirmed for {candidate}")
+      handoff = DirectoryHandoff(handoff.root, BASELINE, bundles, status, platform_guard=platform_guard)
+      if fixture is not None:
+        pending = handoff.selector.state.read_bytes()
+        active_inode = handoff.active.stat().st_ino
+        try:
+          handoff.begin_boot()
+        except BenchError as exc:
+          if str(exc) != trial_faults[candidate]:
+            raise
+        else:
+          raise BenchError(f"recovery admitted the still-active fixture fault for {candidate}")
+        if handoff.selector.state.read_bytes() != pending or handoff.active.stat().st_ino != active_inode:
+          raise BenchError("refused guarded recovery changed the active app or pending journal")
+        fixture.restore_evidence()
       recovered[candidate] = {"unconfirmed_settings_write": interrupted[candidate], **checked_boot(BASELINE, handoff, choose=False)}
       if portable:
         if handoff.active.stat().st_ino != reserved_inodes[candidate]:
           raise BenchError("portable fallback did not restore the reserved baseline directory")
         recovered[candidate]["restored_reserved_directory"] = True
-      if shared_sealed:
+      if fixture is not None:
+        recovered[candidate]["confirmation_and_recovery_refused"] = trial_faults[candidate]
+      elif shared_sealed:
         recovered[candidate]["active_corruption_left_sealed_set_intact"] = True
 
     for bundle in bundles.values():
@@ -264,6 +304,8 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, mana
       report["scope"] += " with the exact stock updater controlled after each confirmed handoff"
     if destination_faults:
       report["updater_destination_faults"] = destination_checks
+    if guarded_handoff:
+      report["scope"] += " with synthetic parked and platform evidence and exact manager prepare on the selected Params store"
     return report
 
 
@@ -274,10 +316,11 @@ def main() -> None:
   parser.add_argument("--shared-sealed", action="store_true", help="share duplicate bytes inside the read-only portable sealed set")
   parser.add_argument("--managed-updater", action="store_true", help="verify stock updater interlocks after each confirmed shared-set handoff")
   parser.add_argument("--destination-faults", action="store_true", help="exercise persisted updater destination faults before managed startup")
+  parser.add_argument("--guarded-handoff", action="store_true", help="run the full portable matrix with parked, platform and manager checks")
   args = parser.parse_args()
   try:
     report = run(args.root, portable=args.portable, shared_sealed=args.shared_sealed, managed_updater=args.managed_updater,
-                 destination_faults=args.destination_faults)
+                 destination_faults=args.destination_faults, guarded_handoff=args.guarded_handoff)
   except (BenchError, InventoryError, OSError, subprocess.SubprocessError) as exc:
     parser.exit(1, f"App exchange bench failed: {exc}\n")
   print(json.dumps(report, indent=2, sort_keys=True))

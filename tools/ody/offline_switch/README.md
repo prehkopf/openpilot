@@ -429,6 +429,31 @@ The boot identities, ext4 cuts and recovery are real guest observations. The pla
 
 All 28 guarded cases passed ext4 replay and clean filesystem checks. Six refusals per case preserved the journal and active directory. All 22 pending cases restored Kennesaw, including the four low-space cases and the cases with a second cut during recovery. At low space the guest reused the reserved Kennesaw inode and verified its native settings with 786,432 bytes available. All 28 cases in the standard control also passed. The outcomes in both matrices matched the earlier run when comparing app, journal, settings and filesystem results. The kernel, sampled payloads and tool packages independently verified, and all 124 focused tests passed. Report SHA-256 `0bedc51d39892fe6f697f4d8f5b9f904b5023f610ff099c1e3454cf4643cc7a2`. [Guarded power-cut QA](platform-powercut-qa.json)
 
+### Guarded portable handoff matrix
+
+The guarded PC run combines the complete portable build set, protected recovery copy, synthetic parked and platform observers, and the selected app's exact manager preparation. The manager, settings check, model process and resumed updater use the same build-specific native Params directory. The separate parked observer keeps polling throughout preparation and model execution, and the guarded journal requires platform evidence after reopening.
+
+```bash
+unshare --net --mount --propagation private -- env PYTHONPATH=/path/to/ody-dev:/path/to/ody-dev/msgq_repo:/path/to/ody-dev/opendbc_repo GIT_ALLOW_PROTOCOL= GIT_OPTIONAL_LOCKS=0 python -B tools/ody/offline_switch/run_app_exchange.py /path/to/three-worktree-parent --guarded-handoff
+```
+
+```mermaid
+flowchart LR
+  sealed["Verified portable build and protected Kennesaw reserve"] --> gate["Fresh parked and platform evidence"]
+  gate --> prep["Exchange app and bind its native Params"]
+  prep --> ready["Prepare exact manager and run both models"]
+  ready --> confirm{"Evidence still matches?"}
+  confirm -->|Yes| updater["Confirm journal and resume managed updater"]
+  confirm -->|No| pending["Keep trial pending until fresh evidence"]
+  pending --> sealed
+```
+
+Ideal's fault withdraws the car stream after the candidate's settings write. Etowah's fault changes the observed Panda signature. The same faulty evidence must refuse confirmation and reopening recovery. After the fixture restores matching evidence, check the pre-staged Kennesaw directory through the normal prepare, model and updater path. [Device gates](rehearsal.md#evidence-before-activation)
+
+With networking disabled, nine selections covered all six switch directions, and both faulted trials restored the reserved Kennesaw directory. Each of the 11 successful handoffs completed exact manager `PREPAREONLY`, both native x86 model checks and stock updater resume against one build-specific native Params directory. The run refused all 22 transition probes while the updater held its lease or its overlay remained. The settings, models and updater receipts matched the earlier managed run apart from model timings. Both faults refused confirmation and then refused recovery after reopening with the fault still active. The recovery refusals preserved the pending journal and active app.
+
+The sealed set plus three writable copies gives a PC planning estimate of 9,371,594,752 allocated bytes before settings and scratch. All 124 focused tests passed. The separate 18-case manager preparation run and its two identity-fault recoveries reproduced SHA-256 `003894a0a39aecf154be0e03af4b18959407f0a7eb1f5179bdb3a457782aacc0`. The bench supplied Park, installed platform identity, local registration and runtime ownership. The device still needs the parked survey, complete ARM bundles and AGNOS 19.9/Qualcomm startup, installed Panda identity, service ownership and measured headroom. Report SHA-256 `46cb815b70383ac0b8b66ac8de3a5a93ff3ec9d5cb17622bcc6f8ac7b53ce938`. [Guarded portable handoff QA](guarded-runtime-qa.json)
+
 ## Runtime artifacts
 
 ```bash
