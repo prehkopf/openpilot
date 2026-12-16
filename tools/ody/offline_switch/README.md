@@ -23,6 +23,8 @@ The regular sunnypilot LFS endpoint returned 404 for two `ody-next` objects. The
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.
 
+The bench extracted the two package archives into its own directory. The archive hashes matched the Ubuntu package index. GCC `15:13.2.rel1-2` was `519a5d0e5292a4b4861f69ae96e8918149bfd1646072ca53451ccfb8c5a91948`. Binutils `2.42-1ubuntu1+23` was `2aab2d6a7e4c21ce33462f8b52b972e2a8e4597e79b5add5502e2d1f3e543472`.
+
 | Artifact | Bytes | Common SHA-256 |
 | --- | ---: | --- |
 | `panda_h7.bin.signed` | 105,512 | `77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8` |
@@ -45,6 +47,26 @@ unshare --net -- python -B tools/ody/offline_switch/run_source_bench.py /path/to
 ```
 
 The handoff acknowledgement comes from a repeat source inventory. It does not start the app or manager. The synthetic and source benches leave the production updater, AGNOS startup, hardware model inference and physical power-loss recovery for later gates. The three WSL source worktrees used about 2,950 MiB plus 246 MiB of shared Git objects. These numbers exclude an on-device ARM app build, maps, logs and reserved recovery space.
+
+## Settings isolation
+
+```bash
+unshare --net -- python -B tools/ody/offline_switch/settings_preflight.py /path/to/three-worktree-parent
+```
+
+This runs the exact checked-in Python settings profiles with in-memory stores and models startup cleanup using the checked-in key definitions and manager source. In a shared-store sequence, Ideal drops Kennesaw's gentle set-speed override, Etowah drops Ideal's pass-hint override, and Kennesaw's return reapplies its v2 profile and resets the example timer to 60 minutes. Fresh Kennesaw and Ideal stores use 60 minutes and fresh Etowah uses 1,800. Six activations with separate stores preserved their synthetic overrides and kept unavailable keys out. A device implementation needs per-build settings isolation and a parked power-off check before approval.
+
+## Native PC models
+
+All three release sources built with the native x86 WSL `scons --minimal` path under a disabled network namespace. The existing model smoke check independently exited 0 in each build, reporting 553 finite driver-monitoring values and 21 driving outputs with finite numeric values on synthetic images. The compiled models are specific to this PC build environment. The hashes record artifact identity for the smoke checks.
+
+| Ref | Driving model SHA-256 | Monitoring model SHA-256 |
+| --- | --- | --- |
+| `ody-dev` | `3d11d087770083e04c8a0746bf9834771ce5ef8c4dfbf0c342cd61a0b35e7a25` | `d4f7cc08cc392d185c52fac859e5126a45b38d39ab2b9b1a11fda000ef7ec9e5` |
+| `ody-test` | `237f4c19185b6a8f2a322d7af3979e87f9ba1d4b29677c84d21c12b6c2acb743` | `10f5ea686ae217251b4e4e939bd508fc09216a5d78fb1f5b61f037ac56afe739` |
+| `ody-next` | `34e3df2bc122791235b8005ec839ef5c254f53c9e162f25b22ee52995e3a05ce` | `8492b237d59357c23d4bdd0ca6392f3cb940b50655a52525f4fd317a1e4e28a6` |
+
+Pass `--models` to `run_source_bench.py` to require this smoke check from each selected build before the bench acknowledges its handoff. The isolated run passed all nine handoffs and both baseline fallbacks with the repeated model checks. Its report hash is `5b31167932f680c0a1c4f28e02722b24b92d3e0d162d62a70539ffa9b0786896`. The check uses an isolated Params prefix. Actual application launch on AGNOS remains a separate gate.
 
 ## Remaining work before a parked rehearsal
 

@@ -3,7 +3,11 @@
 import argparse
 import hashlib
 import json
+import os
+import platform
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -37,7 +41,19 @@ def _source_bundle(checkout: Path, output: Path, revision: str) -> tuple[Bundle,
   return Bundle(output, revision, hashes), report
 
 
-def run(root: Path) -> dict:
+def _verify_models(checkout: Path, prefix: str) -> list[str]:
+  imports = (checkout, *(checkout / name for name in ("opendbc_repo", "msgq_repo", "tinygrad_repo", "rednose_repo", "teleoprtc_repo")))
+  result = subprocess.run([sys.executable, "-B", "tools/ody/checks/model_e2e.py"], cwd=checkout, text=True, capture_output=True, timeout=180,
+                          env=dict(os.environ, OPENPILOT_PREFIX=prefix, PYTHONPATH=os.pathsep.join(map(str, imports))))
+  if result.returncode:
+    raise BenchError(f"{checkout}: model smoke test failed ({result.returncode})\n{result.stdout}\n{result.stderr}")
+  return result.stdout.strip().splitlines()
+
+
+def run(root: Path, models: bool = False) -> dict:
+  if Path("/AGNOS").exists() or platform.machine() not in ("x86_64", "AMD64"):
+    raise BenchError("the source bench requires an x86 PC")
+  root = root.resolve()
   with TemporaryDirectory(prefix="rp75-source-bench-") as scratch:
     session = Path(scratch)
     state = session / "state"
@@ -46,16 +62,22 @@ def run(root: Path) -> dict:
     for name, revision in REVISIONS.items():
       bundles[name], inventories[name] = _source_bundle(root / name, session / name, revision)
 
+    def check_handoff(build: str, revision: str) -> dict:
+      verify_checkout(root / build, revision)
+      result = {"build": build, "revision": revision}
+      if models:
+        result["model_smoke"] = _verify_models(root / build, f"{session.name}-{build}")
+      return result
+
     def activate(name: str) -> dict:
       selector = BenchSelector(state, BASELINE, bundles)
       selector.choose(name)
       attempt = selector.begin_boot()
       if (attempt.build, attempt.revision) != (name, REVISIONS[name]):
         raise BenchError(f"wrong source handoff for {name}: {attempt.build} {attempt.revision}")
-      # Source preflight is the acknowledgement boundary in this bench. No manager is started.
-      verify_checkout(root / attempt.build, attempt.revision)
+      observed = check_handoff(attempt.build, attempt.revision)
       selector.confirm_boot(attempt)
-      return {"build": attempt.build, "revision": attempt.revision}
+      return observed
 
     handoffs = [activate(name) for name in (BASELINE, "ody-test", BASELINE, "ody-next", BASELINE, "ody-test", "ody-next", "ody-test", BASELINE)]
     fallbacks = {}
@@ -69,12 +91,12 @@ def run(root: Path) -> dict:
       recovered = reopened.begin_boot()
       if (recovered.build, recovered.revision) != (BASELINE, REVISIONS[BASELINE]):
         raise BenchError(f"unconfirmed {failed} did not return to the baseline")
-      verify_checkout(root / recovered.build, recovered.revision)
+      check_handoff(recovered.build, recovered.revision)
       reopened.confirm_boot(recovered)
       fallbacks[failed] = recovered.revision
 
     return {
-      "scope": "offline source preflight with bench firmware artifacts",
+      "scope": "offline source preflight with bench firmware artifacts" + (" and x86 model smoke" if models else ""),
       "inventories": inventories,
       "platform_sha256": {name: bundles[BASELINE].files[name] for name in PLATFORM_FILES},
       "handoffs": handoffs,
@@ -85,10 +107,11 @@ def run(root: Path) -> dict:
 def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("root", type=Path, help="directory containing the three exact hydrated worktrees")
+  parser.add_argument("--models", action="store_true", help="run each selected checkout's existing x86 model smoke before acknowledgement")
   args = parser.parse_args()
   try:
-    report = run(args.root)
-  except (InventoryError, BenchError, OSError) as exc:
+    report = run(args.root, models=args.models)
+  except (InventoryError, BenchError, OSError, subprocess.TimeoutExpired) as exc:
     parser.exit(1, f"Source selection bench failed: {exc}\n")
   print(json.dumps(report, indent=2, sort_keys=True))
 
