@@ -49,6 +49,8 @@ The isolated stock launcher bench reproduced the two moves on all three exact pi
 
 The isolated updater bench ran each exact service with native Params and a real scratch overlay. The service rejected a held lock, started after release, verified the selected branch, commit and origin, and reported its disabled Git transport check without finalizing an update. The overlay outlived process exit in all three cases. Require a clean unmount and verify the resulting mount state from the owning namespace before any exchange. [Stock updater QA](README.md#stock-updater-startup-and-clean-unmount)
 
+The pinned manager process controls also passed an isolated lifecycle run with the exact updater child. An explicit exclusion prevented startup during the handoff and cleared a failed child handle. Removing the exclusion after releasing the updater lock started a fresh child. A simulated onroad transition stopped and reaped it, followed by explicit unmount. The fixture supplies the exclusion on each scheduler call. An approved supervisor must own that decision in the full runtime because the stock manager reads `BLOCK` once at startup. [Manager scheduling bench](README.md#manager-scheduling-and-updater-recovery)
+
 | Observed launcher state | Parked rehearsal gate |
 | --- | --- |
 | Launcher or updater is active, or an updater overlay remains mounted | Defer until the exclusive owner can verify process exit and unmount. |

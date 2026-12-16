@@ -183,6 +183,16 @@ Each stock updater refused startup while the lock was held. A fresh process star
 
 This evidence covers an owner starting the updater process in isolated Linux. The parked rehearsal still requires a supported manager-driven start, the real staging and Params paths, and a clean unmount in the actual runtime context.
 
+### Manager scheduling and updater recovery
+
+The managed updater bench runs each pin's exact `PythonProcess`, `ensure_running`, offroad predicate and updater. The fixture enables only the updater entry for the PC run and supplies the schedule. It uses the same isolated native settings and OverlayFS adapter as the direct updater bench. The full manager loop remains a device integration gate.
+
+```bash
+unshare --net --mount --propagation private -- python -B tools/ody/offline_switch/managed_updater_bench.py /path/to/three-worktree-parent
+```
+
+For each of the three pins, the exact process controls deferred the updater while excluded, and the offroad predicate kept it stopped in the simulated onroad state. A deliberate premature start produced a dead process handle that persisted after lock release. Applying the exclusion cleared the handle. With the lock released, the manager started a new updater child and verified the selected branch, commit and origin. The child reported the disabled-transport check and returned to idle. The simulated onroad transition stopped and reaped the child, followed by an explicit clean unmount of its surviving overlay. Nine source hashes independently matched the published Git objects. The repeat matched SHA-256 `39e71971bb5b25ade30a6f5dd5314ad50de60e564fa62567fda192dd9b3a3107`, and the direct updater report also matched its previous checksum. [Managed updater QA](managed-updater-qa.json)
+
 ## Runtime artifacts
 
 ```bash

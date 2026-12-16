@@ -1,0 +1,92 @@
+{
+  "builds": {
+    "ody-dev": {
+      "deferral_cleared_dead_handle": true,
+      "manager_reaped_updater": true,
+      "offline_check": {
+        "build": "ody-dev",
+        "failures": 1,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "offline-check",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+        "state": "idle"
+      },
+      "onroad_and_explicit_deferral_prevent_start": true,
+      "overlay_outlived_updater_and_was_unmounted": true,
+      "premature_start_left_dead_handle": true,
+      "ready_after_release": {
+        "build": "ody-dev",
+        "failures": 0,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "ready",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+        "state": "idle"
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "source_sha256": {
+        "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+        "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+        "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+      }
+    },
+    "ody-next": {
+      "deferral_cleared_dead_handle": true,
+      "manager_reaped_updater": true,
+      "offline_check": {
+        "build": "ody-next",
+        "failures": 1,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "offline-check",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+        "state": "idle"
+      },
+      "onroad_and_explicit_deferral_prevent_start": true,
+      "overlay_outlived_updater_and_was_unmounted": true,
+      "premature_start_left_dead_handle": true,
+      "ready_after_release": {
+        "build": "ody-next",
+        "failures": 0,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "ready",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+        "state": "idle"
+      },
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "source_sha256": {
+        "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+        "openpilot/system/manager/process_config.py": "9c5f490da4b0cf270da01d88c7fae19ec4be34ca51aff620e1f0e0f017197f00",
+        "openpilot/system/updated/updated.py": "7404199d0d21728602fc93c13fd42b9516a31858413c5935e4ef2d0a6658bc47"
+      }
+    },
+    "ody-test": {
+      "deferral_cleared_dead_handle": true,
+      "manager_reaped_updater": true,
+      "offline_check": {
+        "build": "ody-test",
+        "failures": 1,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "offline-check",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+        "state": "idle"
+      },
+      "onroad_and_explicit_deferral_prevent_start": true,
+      "overlay_outlived_updater_and_was_unmounted": true,
+      "premature_start_left_dead_handle": true,
+      "ready_after_release": {
+        "build": "ody-test",
+        "failures": 0,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "ready",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+        "state": "idle"
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "source_sha256": {
+        "openpilot/system/manager/process.py": "9bdd44f5dd67fb85b12548431c123a17ac45b3593e71d724d998ad0d10a4a57e",
+        "openpilot/system/manager/process_config.py": "c1dbd5ae39e03cf83fafe88890d528e3cbc3c3f36c6f9db03375badb7d82d77c",
+        "openpilot/system/updated/updated.py": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+      }
+    }
+  },
+  "scope": "single stock offroad manager entry and stock updater with isolated Linux storage and networking"
+}

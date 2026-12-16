@@ -53,13 +53,21 @@ def _stage_checkout(root: Path, checkout: Path, build: str, revision: str) -> No
   _require(_git(app, "rev-parse", "HEAD") == revision and _git(app, "branch", "--show-current") == build, "scratch checkout identity changed")
 
 
-def _read_report(reader: int, logs) -> dict:
+def _read_report(reader: int, logs=None) -> dict:
   if select.select([reader], [], [], 45)[0]:
     data = os.read(reader, 4096)
     if data:
       return json.loads(data)
-  logs.seek(0)
-  raise BenchError(f"updater did not produce a receipt\n{logs.read(8192).decode(errors='replace')}")
+  if logs is not None:
+    logs.seek(0)
+    raise BenchError(f"updater did not produce a receipt\n{logs.read(8192).decode(errors='replace')}")
+  raise BenchError("updater did not produce a receipt")
+
+
+def _bench_environment(root: Path, checkout: Path) -> dict[str, str]:
+  return dict(ENV, PYTHONPATH=os.pathsep.join(str(checkout / name) for name in (".", "opendbc_repo", "msgq_repo")),
+              UPDATER_LOCK_FILE=str(root / "updater.lock"), UPDATER_STAGING_ROOT=str(root / "staging"), PARAMS_ROOT=str(root / "settings"),
+              OPENPILOT_PREFIX=root.name)
 
 
 def _verify_build(root: Path, checkout: Path, build: str, revision: str) -> dict:
@@ -67,9 +75,7 @@ def _verify_build(root: Path, checkout: Path, build: str, revision: str) -> dict
   _stage_checkout(root, checkout, build, revision)
   app, stage, lock = (root / name for name in ("active", "staging", "updater.lock"))
   merged = stage / "merged"
-  env = dict(ENV, PYTHONPATH=os.pathsep.join(str(checkout / name) for name in (".", "opendbc_repo", "msgq_repo")),
-             UPDATER_LOCK_FILE=str(lock), UPDATER_STAGING_ROOT=str(stage), PARAMS_ROOT=str(root / "settings"),
-             OPENPILOT_PREFIX=root.name)
+  env = _bench_environment(root, checkout)
   argv = [sys.executable, "-B", str(Path(__file__).resolve()), "--child", str(root), str(checkout), build, revision]
 
   with _hold_lock(lock):
@@ -119,7 +125,7 @@ def _verify_build(root: Path, checkout: Path, build: str, revision: str) -> dict
           "overlay_survived_process_exit": overlay_survived_exit, "overlay_cleanly_unmounted": True}
 
 
-def _child(root: Path, checkout: Path, build: str, revision: str, writer: int) -> None:
+def _configure_updater(root: Path, checkout: Path, build: str, revision: str, writer: int):
   _require_bench()
   _require(root.resolve() == root and root.name.startswith("rp75-updater-") and root.stat().st_mode & 0o077 == 0, "expected private updater scratch")
   app, stage, lock = (root / name for name in ("active", "staging", "updater.lock"))
@@ -167,7 +173,11 @@ def _child(root: Path, checkout: Path, build: str, revision: str, writer: int) -
 
   updated.run = scratch_run
   updated.WaitTimeHelper.sleep = observe_then_wait
-  updated.main()
+  return updated
+
+
+def _child(root: Path, checkout: Path, build: str, revision: str, writer: int) -> None:
+  _configure_updater(root, checkout, build, revision, writer).main()
 
 
 def main() -> None:
