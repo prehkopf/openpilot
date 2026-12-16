@@ -1,0 +1,28 @@
+{
+  "archive_bytes": 2043997933,
+  "archive_sha256": "2df13a857966def4e9f1eb4918574fc8136df3e070142ee9ea5fbd359f9c9a9b",
+  "exact_file_digests_symlinks_modes_and_alias_groups": true,
+  "restored_allocated_bytes": 2574434304,
+  "restored_checkouts": {
+    "ody-dev": {
+      "initialized_submodules": 7,
+      "lfs_files": 295,
+      "origin": "https://github.com/prehkopf/openpilot.git",
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+    },
+    "ody-next": {
+      "initialized_submodules": 7,
+      "lfs_files": 295,
+      "origin": "https://github.com/prehkopf/openpilot.git",
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+    },
+    "ody-test": {
+      "initialized_submodules": 7,
+      "lfs_files": 295,
+      "origin": "https://github.com/prehkopf/openpilot.git",
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+    }
+  },
+  "scope": "transport of a verified PC sealed set through a scratch gzip tar archive",
+  "shared_inode_groups": 4043
+}

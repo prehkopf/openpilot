@@ -1,0 +1,243 @@
+{
+  "portable_bundles": {
+    "ody-dev": {
+      "allocated_bytes": 2265763840,
+      "runtime_manifest_sha256": "808511cfcd3709e2e5ae6209da42fa096b0372552c6350c3c57faf2744475eaa",
+      "symlinks": {
+        "docs/assets/comma-logo.png": "../../openpilot/selfdrive/assets/icons_mici/settings/comma_icon.png",
+        "docs/concepts/safety.md": "../SAFETY.md",
+        "openpilot/sunnypilot/selfdrive/car/car_list.json": "../../../../opendbc_repo/opendbc/sunnypilot/car/car_list.json",
+        "openpilot/system/hardware/comma/agnos.json": "../../../common/hardware/comma/agnos.json",
+        "openpilot/system/hardware/tici/agnos.json": "../comma/agnos.json",
+        "selfdrive/hardware/tici/agnos.json": "../../../openpilot/common/hardware/comma/agnos.json",
+        "system/hardware/tici/agnos.json": "../../../openpilot/system/hardware/comma/agnos.json"
+      }
+    },
+    "ody-next": {
+      "allocated_bytes": 2223579136,
+      "runtime_manifest_sha256": "41652be03810770f9e3850917f29e1354b0bbb309a0656c5e80444aff5109172",
+      "symlinks": {
+        "docs/assets/comma-logo.png": "../../openpilot/selfdrive/assets/icons_mici/settings/comma_icon.png",
+        "docs/concepts/safety.md": "../SAFETY.md",
+        "openpilot/sunnypilot/selfdrive/car/car_list.json": "../../../../opendbc_repo/opendbc/sunnypilot/car/car_list.json",
+        "openpilot/system/hardware/comma/agnos.json": "../../../common/hardware/comma/agnos.json",
+        "openpilot/system/hardware/tici/agnos.json": "../comma/agnos.json",
+        "selfdrive/hardware/tici/agnos.json": "../../../openpilot/common/hardware/comma/agnos.json",
+        "system/hardware/tici/agnos.json": "../../../openpilot/system/hardware/comma/agnos.json"
+      }
+    },
+    "ody-test": {
+      "allocated_bytes": 2265247744,
+      "runtime_manifest_sha256": "1f4a96648c92d27abe3c0ea72101c0261d95a3a858a192b62a4e2f70f7e9783a",
+      "symlinks": {
+        "docs/assets/comma-logo.png": "../../openpilot/selfdrive/assets/icons_mici/settings/comma_icon.png",
+        "docs/concepts/safety.md": "../SAFETY.md",
+        "openpilot/sunnypilot/selfdrive/car/car_list.json": "../../../../opendbc_repo/opendbc/sunnypilot/car/car_list.json",
+        "openpilot/system/hardware/comma/agnos.json": "../../../common/hardware/comma/agnos.json",
+        "openpilot/system/hardware/tici/agnos.json": "../comma/agnos.json",
+        "selfdrive/hardware/tici/agnos.json": "../../../openpilot/common/hardware/comma/agnos.json",
+        "system/hardware/tici/agnos.json": "../../../openpilot/system/hardware/comma/agnos.json"
+      }
+    }
+  },
+  "regular_files_per_bundle": {
+    "ody-dev": 4899,
+    "ody-next": 4867,
+    "ody-test": 4885
+  },
+  "scope": "native x86 model smoke from exchanged scratch application directories including portable Git, LFS and exact tracked symlinks with a shared read-only sealed set and independent writable copies",
+  "selected": [
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 353 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "initialize",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    },
+    {
+      "build": "ody-test",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 422 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "settings": {
+        "build": "ody-test",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "initialize",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    },
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 473 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    },
+    {
+      "build": "ody-next",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 481 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "settings": {
+        "build": "ody-next",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "initialize",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+      }
+    },
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 420 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    },
+    {
+      "build": "ody-test",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 443 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "settings": {
+        "build": "ody-test",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    },
+    {
+      "build": "ody-next",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 383 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "settings": {
+        "build": "ody-next",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+      }
+    },
+    {
+      "build": "ody-test",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 427 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "settings": {
+        "build": "ody-test",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    },
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 541 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    }
+  ],
+  "shared_sealed_storage": {
+    "active_and_reserved_copies_verified_unshared": true,
+    "allocated_bytes_after": 2574331904,
+    "allocated_bytes_before": 6754590720,
+    "deduplicated_regular_files": 9108,
+    "saved_bytes": 4180258816,
+    "sealed_mount_read_only": true,
+    "sealed_plus_three_copies_bytes": 9371623424
+  },
+  "unconfirmed_trial_fallbacks": {
+    "ody-next": {
+      "active_corruption_left_sealed_set_intact": true,
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 444 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "restored_reserved_directory": true,
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      },
+      "unconfirmed_settings_write": {
+        "build": "ody-next",
+        "native_settings_verified": true,
+        "phase": "unconfirmed",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+      }
+    },
+    "ody-test": {
+      "active_corruption_left_sealed_set_intact": true,
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 444 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "restored_reserved_directory": true,
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "model_smoke_settings_directory_verified": true,
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      },
+      "unconfirmed_settings_write": {
+        "build": "ody-test",
+        "native_settings_verified": true,
+        "phase": "unconfirmed",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    }
+  }
+}

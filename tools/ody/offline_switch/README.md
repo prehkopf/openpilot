@@ -91,6 +91,8 @@ The PC storage variant hardlinks matching verified regular files within one disp
 
 The bench corrupts a file in the writable candidate after its isolated settings write, then withholds readiness. The fallback must restore the independent Kennesaw reserve, and all sealed digests must still match. Storage measurements count each sealed inode once. The capacity estimate includes independent active, reserve and staging copies. A real comma still needs measurements for its ARM package and free storage.
 
+All nine selections and both deliberately corrupted candidate trials passed the expected recovery checks. The sealed set dropped from 6,754,590,720 to 2,574,331,904 allocated bytes. The PC planning figure with three writable copies was 9,371,623,424 bytes. The observed staging footprint was 9,372,815,360 bytes. Report SHA-256 `bdb438401fc1f853590514ce0e6c34b8fb94407f78ea504ab402dc7308cf3e0b`. [Shared sealed exchange QA](shared-sealed-qa.json)
+
 While the exchange runs, its stderr gives the path of the read-only source set. In another isolated bench process, use that path to test packaging and extraction.
 
 ```bash
@@ -98,6 +100,8 @@ unshare --net --mount --propagation private -- env GIT_ALLOW_PROTOCOL= GIT_OPTIO
 ```
 
 The audit creates its own temporary gzip tar archive and unpacks it at a fresh path. It verifies the same file hashes, symlink targets, modes and inode groups, then checks each restored Git branch, origin, initialized submodule and hydrated LFS file. The archive is a PC fixture and its bytes are transient. [Python tar link and extraction rules](https://docs.python.org/3.12/library/tarfile.html#tarfile.TarFile)
+
+The transport audit unpacked a 2,043,997,933-byte archive into 2,574,434,304 allocated bytes and retained 4,043 shared inode groups. Kennesaw, Ideal and Etowah each retained their exact Git identity, seven initialized submodules and 295 hydrated LFS files. Report SHA-256 `5b628f9fa2975cdc34978bfcd1940b03ea87cbeb64b5820ba622eccef513ffd9`. [Sealed transport QA](sealed-transport-qa.json)
 
 ## Exact-source Panda comparison
 
