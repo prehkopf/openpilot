@@ -171,6 +171,18 @@ All three stock launchers consumed a finalized fixture despite the default updat
 
 This proves the stock launcher and proposed ownership checks in an app-only fixture. Production still needs one supervisor to own every relevant launcher and updater entry point, apply the same checks to their actual paths and mounts, and verify the selected manager and normal updater resume. [Rehearsal decision criteria](rehearsal.md#updater-ownership-during-a-handoff)
 
+### Stock updater startup and clean unmount
+
+The updater bench runs the exact `updated.py` from each verified native checkout with native Params. Each process uses a sparse scratch worktree with the exact published branch, commit and fork origin. A private mount namespace contains the real OverlayFS mount. The harness confines privileged mount operations to validated scratch paths and provisions a new empty staging root. A private network namespace and an empty Git protocol allowlist keep the check offline. [Git protocol allowlist](https://git-scm.com/docs/git#Documentation/git.txt-codeGITALLOWPROTOCOLcode)
+
+```bash
+unshare --net --mount --propagation private -- python -B tools/ody/offline_switch/updater_bench.py /path/to/three-worktree-parent
+```
+
+Each stock updater refused startup while the lock was held. A fresh process started after release, mounted the expected app, reported its exact revision and origin, and retained the lock while idle. A fixture-issued check was turned away by Git's disabled transport and returned to idle with one recorded failure. All three kept the active Git selection and left no finalized update. The overlay remained mounted after the updater exited, and the bench verified a clean unmount and lock release. The three updater source hashes independently matched the published Git objects. Report SHA-256 `281290cb2d77d6686c38d0e515d9491e70c25646eca04e04e0f6e24d1599be53`. [Updater QA report](updater-qa.json)
+
+This evidence covers an owner starting the updater process in isolated Linux. The parked rehearsal still requires a supported manager-driven start, the real staging and Params paths, and a clean unmount in the actual runtime context.
+
 ## Runtime artifacts
 
 ```bash

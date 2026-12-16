@@ -1,0 +1,74 @@
+{
+  "builds": {
+    "ody-dev": {
+      "held_lock_refused": true,
+      "offline_check": {
+        "build": "ody-dev",
+        "failures": 1,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "offline-check",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+        "state": "idle"
+      },
+      "overlay_cleanly_unmounted": true,
+      "overlay_survived_process_exit": true,
+      "ready_after_release": {
+        "build": "ody-dev",
+        "failures": 0,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "ready",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+        "state": "idle"
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "updater_sha256": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+    },
+    "ody-next": {
+      "held_lock_refused": true,
+      "offline_check": {
+        "build": "ody-next",
+        "failures": 1,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "offline-check",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+        "state": "idle"
+      },
+      "overlay_cleanly_unmounted": true,
+      "overlay_survived_process_exit": true,
+      "ready_after_release": {
+        "build": "ody-next",
+        "failures": 0,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "ready",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+        "state": "idle"
+      },
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "updater_sha256": "7404199d0d21728602fc93c13fd42b9516a31858413c5935e4ef2d0a6658bc47"
+    },
+    "ody-test": {
+      "held_lock_refused": true,
+      "offline_check": {
+        "build": "ody-test",
+        "failures": 1,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "offline-check",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+        "state": "idle"
+      },
+      "overlay_cleanly_unmounted": true,
+      "overlay_survived_process_exit": true,
+      "ready_after_release": {
+        "build": "ody-test",
+        "failures": 0,
+        "origin": "https://github.com/prehkopf/openpilot.git",
+        "phase": "ready",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+        "state": "idle"
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "updater_sha256": "074ee1bb41c57de4c04a66bfdbd40c2fb1487b415123b1d6bd252c7038eb628c"
+    }
+  },
+  "scope": "exact stock updater with native Params, disposable OverlayFS, and disabled Git transports"
+}

@@ -47,6 +47,8 @@ The exact pins read the manager's `BLOCK` list once, at manager startup. The upd
 
 The isolated stock launcher bench reproduced the two moves on all three exact pins under the default updater lock. Killing the launcher after its first move left `/data/openpilot` absent in the fixture. An owned bench launch rejected both occupied leases and unresolved fixed staging. It proceeded only after the staging paths were clear and the selected app was present. [Stock launcher QA](README.md#exact-stock-launcher-and-update-staging)
 
+The isolated updater bench ran each exact service with native Params and a real scratch overlay. The service rejected a held lock, started after release, verified the selected branch, commit and origin, and reported its disabled Git transport check without finalizing an update. The overlay outlived process exit in all three cases. Require a clean unmount and verify the resulting mount state from the owning namespace before any exchange. [Stock updater QA](README.md#stock-updater-startup-and-clean-unmount)
+
 | Observed launcher state | Parked rehearsal gate |
 | --- | --- |
 | Launcher or updater is active, or an updater overlay remains mounted | Defer until the exclusive owner can verify process exit and unmount. |

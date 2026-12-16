@@ -1,0 +1,194 @@
+"""Verify that each pinned stock updater starts after an isolated handoff."""
+
+import argparse
+import hashlib
+import json
+import os
+import select
+import signal
+import socket
+import subprocess
+import sys
+from functools import partial
+from pathlib import Path
+from tempfile import TemporaryDirectory, TemporaryFile
+
+from app_exchange import _hold_lock
+from bench import BenchError
+from run_source_bench import REVISIONS
+from source_inventory import InventoryError, verify_checkout
+
+
+UPDATED = Path("openpilot/system/updated/updated.py")
+ORIGIN = "https://github.com/prehkopf/openpilot.git"
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+       "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1", "GIT_LFS_SKIP_SMUDGE": "1", "GIT_ALLOW_PROTOCOL": ""}
+
+
+def _require(condition: bool, message: str) -> None:
+  if not condition:
+    raise BenchError(message)
+
+
+def _require_bench() -> None:
+  _require(sys.platform == "linux" and os.geteuid() == 0 and not Path("/AGNOS").exists(), "this bench requires off-device Linux mount privileges")
+  _require({name for _, name in socket.if_nameindex()} <= {"lo"}, "run in an isolated network namespace")
+  _require(Path("/proc/self/ns/mnt").readlink() != Path("/proc/1/ns/mnt").readlink(), "run in a private mount namespace")
+
+
+def _git(cwd: Path, *args: str, local_clone: bool = False) -> str:
+  env = dict(ENV, GIT_ALLOW_PROTOCOL="file") if local_clone else ENV
+  try:
+    return subprocess.check_output(["git", *args], cwd=cwd, env=env, stderr=subprocess.STDOUT, text=True, timeout=45).strip()
+  except subprocess.CalledProcessError as exc:
+    raise BenchError(f"scratch git {args[0]} failed: {exc.output.strip()}") from exc
+
+
+def _stage_checkout(root: Path, checkout: Path, build: str, revision: str) -> None:
+  app = root / "active"
+  _git(root, "clone", "--quiet", "--shared", "--no-checkout", str(checkout), str(app), local_clone=True)
+  _git(app, "sparse-checkout", "set", "--no-cone", "/CHANGELOG.md", "/openpilot/sunnypilot/common/version.h")
+  _git(app, "checkout", "--quiet", "--no-track", "-B", build, revision)
+  _git(app, "remote", "set-url", "origin", ORIGIN)
+  _require(_git(app, "rev-parse", "HEAD") == revision and _git(app, "branch", "--show-current") == build, "scratch checkout identity changed")
+
+
+def _read_report(reader: int, logs) -> dict:
+  if select.select([reader], [], [], 45)[0]:
+    data = os.read(reader, 4096)
+    if data:
+      return json.loads(data)
+  logs.seek(0)
+  raise BenchError(f"updater did not produce a receipt\n{logs.read(8192).decode(errors='replace')}")
+
+
+def _verify_build(root: Path, checkout: Path, build: str, revision: str) -> dict:
+  verify_checkout(checkout, revision)
+  _stage_checkout(root, checkout, build, revision)
+  app, stage, lock = (root / name for name in ("active", "staging", "updater.lock"))
+  merged = stage / "merged"
+  env = dict(ENV, PYTHONPATH=os.pathsep.join(str(checkout / name) for name in (".", "opendbc_repo", "msgq_repo")),
+             UPDATER_LOCK_FILE=str(lock), UPDATER_STAGING_ROOT=str(stage), PARAMS_ROOT=str(root / "settings"),
+             OPENPILOT_PREFIX=root.name)
+  argv = [sys.executable, "-B", str(Path(__file__).resolve()), "--child", str(root), str(checkout), build, revision]
+
+  with _hold_lock(lock):
+    blocked = subprocess.run([*argv, "-1"], env=env, cwd=root, capture_output=True, text=True, timeout=30, check=False)
+    _require(blocked.returncode != 0 and "couldn't get overlay lock" in blocked.stderr and not stage.exists(),
+             f"real updater did not reject a held lock\n{blocked.stderr[-4096:]}")
+
+  reader, writer = os.pipe()
+  with os.fdopen(reader, "rb", buffering=0), os.fdopen(writer, "wb", buffering=0) as sender, TemporaryFile() as logs:
+    child = subprocess.Popen([*argv, str(writer)], env=env, cwd=root, stdin=subprocess.DEVNULL, stdout=logs, stderr=subprocess.STDOUT,
+                             pass_fds=(writer,))
+    sender.close()
+    try:
+      ready = _read_report(reader, logs)
+      _require(ready == {"phase": "ready", "build": build, "revision": revision, "origin": ORIGIN, "state": "idle", "failures": 0},
+               f"unexpected updater startup receipt: {ready}")
+      _require(merged.is_mount(), "stock updater did not mount the selected app")
+      try:
+        with _hold_lock(lock):
+          raise BenchError("updater did not keep its lock while idle")
+      except BenchError as exc:
+        if "busy lock" not in str(exc):
+          raise
+
+      child.send_signal(signal.SIGUSR1)
+      offline = _read_report(reader, logs)
+      _require(offline == {**ready, "phase": "offline-check", "failures": 1}, f"unexpected offline updater receipt: {offline}")
+      _require(not os.path.lexists(stage / "finalized/.overlay_consistent"), "offline updater finalized an app")
+      _require(_git(app, "rev-parse", "HEAD") == revision and _git(app, "remote", "get-url", "origin") == ORIGIN,
+               "offline updater changed the active selection")
+    finally:
+      if child.poll() is None:
+        child.terminate()
+        try:
+          child.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+          child.kill()
+          child.wait()
+      overlay_survived_exit = merged.is_mount()
+      if overlay_survived_exit:
+        subprocess.run(["umount", str(merged)], env=ENV, check=True, timeout=15)
+  _require(overlay_survived_exit and not merged.is_mount(), "expected a stopped updater to need explicit overlay unmount")
+  with _hold_lock(lock):
+    _require(not (stage / "finalized/.overlay_consistent").exists(), "stopped updater left a finalized marker")
+  return {"revision": revision, "updater_sha256": hashlib.sha256((checkout / UPDATED).read_bytes()).hexdigest(),
+          "held_lock_refused": True, "ready_after_release": ready, "offline_check": offline,
+          "overlay_survived_process_exit": overlay_survived_exit, "overlay_cleanly_unmounted": True}
+
+
+def _child(root: Path, checkout: Path, build: str, revision: str, writer: int) -> None:
+  _require_bench()
+  _require(root.resolve() == root and root.name.startswith("rp75-updater-") and root.stat().st_mode & 0o077 == 0, "expected private updater scratch")
+  app, stage, lock = (root / name for name in ("active", "staging", "updater.lock"))
+  _require(os.environ.get("PARAMS_ROOT") == str(root / "settings") and os.environ.get("OPENPILOT_PREFIX") == root.name
+           and os.environ.get("UPDATER_STAGING_ROOT") == str(stage) and os.environ.get("UPDATER_LOCK_FILE") == str(lock)
+           and os.environ.get("GIT_ALLOW_PROTOCOL") == "", "updater environment escaped scratch")
+
+  from openpilot.system.updated import updated
+
+  _require(Path(updated.__file__).resolve() == checkout / UPDATED and not updated.AGNOS, "the wrong updater module was imported")
+  _require(updated.STAGING_ROOT == str(stage) and updated.LOCK_FILE == str(lock), "the updater opened paths outside scratch")
+  updated.BASEDIR = str(app)
+  updated.OVERLAY_INIT = app / ".overlay_init"
+  updated.get_build_metadata = partial(updated.get_build_metadata, str(app))
+  stock_run = updated.run
+  stock_sleep = updated.WaitTimeHelper.sleep
+  merged = stage / "merged"
+  overlay = f"lowerdir={app},upperdir={stage / 'upper'},workdir={stage / 'metadata'}"
+
+  def scratch_run(command: list[str], cwd: str | None = None) -> str:
+    if command[0] != "sudo":
+      return stock_run(command, cwd)
+    if command == ["sudo", "rm", "-rf", str(stage)] and not os.path.lexists(stage):
+      # A fresh fixture already has the expected empty state.
+      return ""
+    if command in (["sudo", "mount", "-t", "overlay", "-o", overlay, "none", str(merged)],
+                   ["sudo", "chmod", "755", str(stage / "metadata/work")]):
+      return stock_run(command[1:], cwd)
+    raise BenchError("unexpected privileged action from the exact stock updater")
+
+  def observe_then_wait(helper, timeout):
+    params = updated.Params()
+    source = updated.Updater()
+    failures = params.get("UpdateFailedCount")
+    description = params.get("UpdaterCurrentDescription")
+    _require(merged.is_mount() and isinstance(description, str) and build in description and revision[:7] in description
+             and not params.get_bool("UpdateAvailable"), "updater did not report the verified active app")
+    if failures == 1:
+      _require("transport 'https' not allowed" in (params.get("LastUpdateException") or ""), "the offline transport gate was not reported")
+    receipt = {"phase": "ready" if failures == 0 else "offline-check", "build": source.get_branch(str(merged)),
+               "revision": source.get_commit_hash(str(merged)), "origin": _git(merged, "remote", "get-url", "origin"),
+               "state": params.get("UpdaterState"), "failures": failures}
+    os.write(writer, json.dumps(receipt).encode())
+    stock_sleep(helper, timeout)
+
+  updated.run = scratch_run
+  updated.WaitTimeHelper.sleep = observe_then_wait
+  updated.main()
+
+
+def main() -> None:
+  if sys.argv[1:2] == ["--child"]:
+    root, checkout, build, revision, writer = sys.argv[2:]
+    _child(Path(root), Path(checkout), build, revision, int(writer))
+    return
+  parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument("checkouts", type=Path, help="parent of the three verified native x86 worktrees")
+  args = parser.parse_args()
+  try:
+    _require_bench()
+    results = {}
+    for build, revision in REVISIONS.items():
+      with TemporaryDirectory(prefix="rp75-updater-") as scratch:
+        results[build] = _verify_build(Path(scratch), args.checkouts.resolve() / build, build, revision)
+    print(json.dumps({"scope": "exact stock updater with native Params, disposable OverlayFS, and disabled Git transports", "builds": results},
+                     indent=2, sort_keys=True))
+  except (BenchError, InventoryError, OSError, subprocess.SubprocessError) as exc:
+    parser.exit(1, f"RP-75 stock updater bench failed: {exc}\n")
+
+
+if __name__ == "__main__":
+  main()
