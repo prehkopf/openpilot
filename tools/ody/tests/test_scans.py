@@ -95,6 +95,103 @@ def test_unknown_service_in_submaster_flagged(tmp_path):
   assert "unknown names used: 1" in p.stdout, p.stdout + p.stderr
 
 
+def test_unknown_service_in_plus_list_flagged(tmp_path):
+  p = _svc_bad(tmp_path, "SubMaster(['carState'] + ['noSuchPlus'])\n", "bad.py:1 noSuchPlus")
+  assert "unknown names used: 1" in p.stdout, p.stdout + p.stderr
+
+
+def test_unknown_service_in_plus_chain_with_variable_flagged(tmp_path):
+  _svc_bad(tmp_path, "PubMaster(['can'] + ['carState'] + self.ext + ('noSuchChain',))\n", "bad.py:1 noSuchChain")
+
+
+def test_unknown_service_in_multiline_plus_list_flagged(tmp_path):
+  text = "self.sm = messaging.SubMaster(['can',\n  'carState'] + ['logMessage', 'noSuchMulti'],\n  poll='carState')\n"
+  _svc_bad(tmp_path, text, "bad.py:1 noSuchMulti")
+
+
+def test_unknown_service_in_conditional_part_flagged(tmp_path):
+  _svc_bad(tmp_path, "PubMaster(['can'] + (['noSuchCond'] if FLAG else []))\n", "bad.py:1 noSuchCond")
+
+
+def test_unknown_service_in_variable_list_flagged(tmp_path):
+  _svc_bad(tmp_path, "def f():\n  pub_socks = ['can'] + ['noSuchVar']\n  return PubMaster(pub_socks)\n", "bad.py:3 noSuchVar")
+
+
+def test_unknown_service_in_module_level_variable_flagged(tmp_path):
+  _svc_bad(tmp_path, "SERVICES = ('carState', 'noSuchModuleVar')\n\n\ndef f():\n  return SubMaster(SERVICES)\n", "bad.py:5 noSuchModuleVar")
+
+
+def test_unresolvable_service_lists_skipped(tmp_path):
+  make_tree(tmp_path)
+  text = "\n".join([
+    "def f(ext, other):",
+    "  a = ['noSuchA']",
+    "  a = ['can']",  # assigned twice: ambiguous, skipped
+    "  b = ['noSuchB']",
+    "  b += ['can']",  # augmented: ambiguous, skipped
+    "  return SubMaster(ext), SubMaster(a), SubMaster(b), SubMaster(['can'] + ext), PubMaster(other.services), SubMaster(make())",
+    "",
+  ])
+  write(tmp_path, "openpilot/selfdrive/ok.py", text)
+  p = run("svcscan.py", tmp_path)
+  assert p.returncode == 0, p.stdout + p.stderr
+  assert "unknown names used: 0" in p.stdout, p.stdout + p.stderr
+
+
+def test_known_services_in_new_forms_pass(tmp_path):
+  make_tree(tmp_path)
+  text = "\n".join([
+    "def f(pm, sm):",
+    "  s = ['can'] + ['carState']",
+    "  m = messaging.new_message('carState')",
+    "  pm.send('logMessage', m)",
+    "  return SubMaster(s), sm['can'], self.sm['carState'], x.sm['can']",
+    "",
+  ])
+  write(tmp_path, "openpilot/selfdrive/ok.py", text)
+  p = run("svcscan.py", tmp_path)
+  assert p.returncode == 0, p.stdout + p.stderr
+  assert "unknown names used: 0" in p.stdout, p.stdout + p.stderr
+
+
+def test_unknown_service_in_new_message_flagged(tmp_path):
+  _svc_bad(tmp_path, "msg = messaging.new_message('noSuchNewMessage', 3)\n", "bad.py:1 noSuchNewMessage")
+
+
+def test_unknown_service_in_pm_send_flagged(tmp_path):
+  _svc_bad(tmp_path, "def f(pm):\n  pm.send('noSuchSend', msg)\n", "bad.py:2 noSuchSend")
+
+
+def test_unknown_service_in_self_pm_send_flagged(tmp_path):
+  _svc_bad(tmp_path, "class A:\n  def f(self):\n    self.pm.send('noSuchSelfSend', msg)\n", "bad.py:3 noSuchSelfSend")
+
+
+def test_send_on_other_receiver_ignored(tmp_path):
+  make_tree(tmp_path)
+  write(tmp_path, "openpilot/selfdrive/ok.py", "def f(sock):\n  sock.send('not a service')\n")
+  p = run("svcscan.py", tmp_path)
+  assert p.returncode == 0, p.stdout + p.stderr
+
+
+def test_unknown_service_in_sm_subscript_flagged(tmp_path):
+  _svc_bad(tmp_path, "def f(sm):\n  return sm['noSuchSubscript']\n", "bad.py:2 noSuchSubscript")
+
+
+def test_unknown_service_in_self_sm_subscript_flagged(tmp_path):
+  _svc_bad(tmp_path, "class A:\n  def f(self):\n    return self.sm['noSuchSelfSm']['x']\n", "bad.py:3 noSuchSelfSm")
+
+
+def test_unknown_service_in_other_object_sm_subscript_flagged(tmp_path):
+  _svc_bad(tmp_path, "def f(x):\n  return x.sm['noSuchOtherSm']\n", "bad.py:2 noSuchOtherSm")
+
+
+def test_subscripts_on_other_names_ignored(tmp_path):
+  make_tree(tmp_path)
+  write(tmp_path, "openpilot/selfdrive/ok.py", "def f(d, sm, key):\n  return d['whatever'], sm[key], sm[0]\n")
+  p = run("svcscan.py", tmp_path)
+  assert p.returncode == 0, p.stdout + p.stderr
+
+
 def test_unknown_service_in_sub_sock_flagged(tmp_path):
   _svc_bad(tmp_path, "messaging.sub_sock('badSubService', timeout=20)\n", "bad.py:1 badSubService")
 
