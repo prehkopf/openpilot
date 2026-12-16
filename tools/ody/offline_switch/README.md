@@ -81,6 +81,24 @@ The full portable PC matrix passed nine selections across all six directions and
 
 The sampled ext4 guest includes both pinned symlinks in the AGNOS compatibility chain. All 28 power-cut cases passed link and file verification and the clean-unmount filesystem check. All 22 pending cases recovered Kennesaw, including the four low-space cases. An independent comparison matched the sampled symlinks to the pinned Git blobs and matched the earlier settings and recovery outcomes. Report SHA-256 `1a1e79e0644929ed35c8ffb925e4739cb9a408d6dd21a07e091ed5fad83b6212`. [Symlink power-cut QA](portable-link-powercut-qa.json)
 
+### Shared files in the sealed build set
+
+```bash
+unshare --net --mount --propagation private -- env GIT_ALLOW_PROTOCOL= GIT_OPTIONAL_LOCKS=0 python -B tools/ody/offline_switch/run_app_exchange.py /path/to/three-worktree-parent --shared-sealed
+```
+
+The PC storage variant hardlinks matching verified regular files within one disposable sealed directory. Matching requires the same SHA-256, permissions, owner and group. LFS objects can share storage. Git refs, config and index files keep independent inodes. The runner rejects existing inode aliases before using the sealed set and mounts that directory read-only in its private mount namespace. The active app, reserve and staging copies use the existing copy and hash verification. Each active and reserved file must have a single link. [Linux read-only bind mounts](https://man7.org/linux/man-pages/man8/mount.8.html#DESCRIPTION)
+
+The bench corrupts a file in the writable candidate after its isolated settings write, then withholds readiness. The fallback must restore the independent Kennesaw reserve, and all sealed digests must still match. Storage measurements count each sealed inode once. The capacity estimate includes independent active, reserve and staging copies. A real comma still needs measurements for its ARM package and free storage.
+
+While the exchange runs, its stderr gives the path of the read-only source set. In another isolated bench process, use that path to test packaging and extraction.
+
+```bash
+unshare --net --mount --propagation private -- env GIT_ALLOW_PROTOCOL= GIT_OPTIONAL_LOCKS=0 python -B tools/ody/offline_switch/sealed_storage.py /path/to/rp75-real-app-run/sealed
+```
+
+The audit creates its own temporary gzip tar archive and unpacks it at a fresh path. It verifies the same file hashes, symlink targets, modes and inode groups, then checks each restored Git branch, origin, initialized submodule and hydrated LFS file. The archive is a PC fixture and its bytes are transient. [Python tar link and extraction rules](https://docs.python.org/3.12/library/tarfile.html#tarfile.TarFile)
+
 ## Exact-source Panda comparison
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.

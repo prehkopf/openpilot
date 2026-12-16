@@ -1,3 +1,4 @@
+import errno
 import hashlib
 import os
 import stat
@@ -10,6 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from sealed_storage import BenchError as StorageError, read_only_sealed, share_sealed_files, verify_private_copy
 from tools.ody.offline_switch import app_exchange, bench, powercut_guest
 
 
@@ -66,6 +68,64 @@ def assert_artifacts(directory, bundle):
 def assert_active(handoff_fs, build):
   handoff, bundles, _, _ = handoff_fs
   assert_artifacts(handoff.active, bundles[build])
+
+
+def test_sealed_sharing_preserves_git_state_modes_and_private_copies(handoff_fs, tmp_path):
+  _, bundles, _, _ = handoff_fs
+  sealed = bundles[BASELINE].root.parent
+  payload = b"Cold storage fixture" * 512
+  paths = (".git/index", ".git/lfs/objects/immutable", "mode-sensitive")
+  for name, bundle in bundles.items():
+    files = dict(bundle.files)
+    for relative in paths:
+      path = bundle.root / relative
+      path.parent.mkdir(parents=True, exist_ok=True)
+      path.write_bytes(payload)
+      path.chmod(0o750 if name == BASELINE and relative == "mode-sensitive" else 0o640)
+      files[relative] = hashlib.sha256(payload).hexdigest()
+    bundles[name] = replace(bundle, files=files)
+
+  stats = share_sealed_files(sealed, bundles.values())
+  assert stats["saved_bytes"] > 0
+  first, second = bundles[BASELINE].root, bundles[TEST_BUILD].root
+  assert (first / paths[0]).stat().st_ino != (second / paths[0]).stat().st_ino
+  assert (first / paths[1]).stat().st_ino == (second / paths[1]).stat().st_ino
+  assert (first / paths[2]).stat().st_ino != (second / paths[2]).stat().st_ino
+
+  active = tmp_path / "private-copy"
+  app_exchange._prepare_copy(bundles[BASELINE], active)
+  verify_private_copy(active, bundles[BASELINE])
+  with pytest.raises(StorageError, match="shares a file inode"):
+    verify_private_copy(first, bundles[BASELINE])
+  (active / paths[1]).write_bytes(b"fault in writable app")
+  for bundle in bundles.values():
+    bundle.verify()
+
+
+def test_sealed_sharing_rejects_preexisting_alias(handoff_fs, tmp_path):
+  _, bundles, _, _ = handoff_fs
+  root = bundles[BASELINE].root
+  external = tmp_path / "external"
+  os.link(root / APP, external)
+  with pytest.raises(StorageError, match="already has inode aliases"):
+    share_sealed_files(root.parent, bundles.values())
+  assert external.read_bytes() == BASELINE.encode()
+
+
+@pytest.mark.skipif(os.getenv("RP75_TEST_OVERLAY") != "1", reason="requires an opted-in private Linux mount namespace")
+def test_sealed_mount_blocks_writes_until_unmount(tmp_path):
+  session = tmp_path / "rp75-real-app-test"
+  session.mkdir(mode=0o700)
+  sealed = session / "sealed"
+  sealed.mkdir()
+  sentinel = sealed / "shared"
+  sentinel.write_bytes(b"sealed")
+  with read_only_sealed(sealed):
+    with pytest.raises(OSError) as blocked:
+      sentinel.write_bytes(b"mutation")
+    assert blocked.value.errno == errno.EROFS
+    assert sentinel.read_bytes() == b"sealed"
+  assert not sealed.is_mount()
 
 
 def test_manifest_links_survive_candidate_and_reserved_fallback(handoff_fs):
