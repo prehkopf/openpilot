@@ -1,6 +1,6 @@
 # ruff: noqa
 # Drive report part 1: engagements, disengage causes, events, errors.  usage: engagements.py <extract.json>
-import json, sys, numpy as np, collections
+import bisect, json, sys, numpy as np, collections
 
 FLAG_NAMES=['enable','noEntry','warning','userDisable','softDisable','immediateDisable','preEnable','permanent','ovLat','ovLong']
 MPH=2.23694
@@ -107,39 +107,75 @@ def tx_block_summary(D):
     lines.append(f"  {len(eps)} episodes, {sum(1 for e in eps if not e['edge'])} away from edges")
     return lines
 
+KMH_TO_MPH=0.621371
+BRAKE_BEFORE=0.5   # a brake or gas press this many seconds before a disengage (to BRAKE_AFTER after it) is the likely cause
+BRAKE_AFTER=0.05
+EVENT_WINDOW=0.6   # disengage-type events within this many seconds of a disengage are listed with it
+FAULT_GAP=0.5      # a fault row counts the time to the next row, at most this; a step over it starts a new episode
+FAULT_COLS=(('steerFaultTemporary',12),('steerFaultPermanent',13),('accFaulted',14))
+
+def engagement_list(D):
+    # Every engage and disengage from the sd rows (enabled flips), with times and windows from timestamps, not row counts.
+    # Returns {'events': [...], 'engaged_s', 'total_s'}. Engage: t, mph, set_mph_0_5, set_mph_2 (cruise set speed 0.5 s and
+    # 2 s later, from vCruise in km/h). Disengage: t, mph, brake, gas (any press from BRAKE_BEFORE s before to BRAKE_AFTER s
+    # after) and events (disengage-type onroad events within EVENT_WINDOW s). A drive that ends engaged counts to its last sd row.
+    cs=D['cs']; sd=D['sd']; ev=D.get('ev',[])
+    T=[r[0] for r in cs]
+    def at(tq, col):
+        return cs[min(bisect.bisect_left(T,tq),len(cs)-1)][col]
+    events=[]; engaged=0.0; start=None
+    for a,b in zip(sd,sd[1:]):
+        if bool(a[2])==bool(b[2]): continue
+        t=b[0]
+        if b[2]:
+            start=t
+            events.append({'kind':'engage','t':t,'mph':at(t,1)*MPH,'set_mph_0_5':at(t+0.5,8)*KMH_TO_MPH,'set_mph_2':at(t+2,8)*KMH_TO_MPH})
+        else:
+            if start is not None: engaged+=t-start
+            start=None
+            win=cs[bisect.bisect_left(T,t-BRAKE_BEFORE):bisect.bisect_right(T,t+BRAKE_AFTER)]
+            near=[e for e in ev if abs(e[0]-t)<EVENT_WINDOW and (e[5] or e[6] or e[7] or e[3])]
+            events.append({'kind':'disengage','t':t,'mph':at(t,1)*MPH,'brake':any(r[4] for r in win),'gas':any(r[3] for r in win),
+                           'events':sorted(set(e[1] for e in near))})
+    if sd and sd[-1][2] and start is not None: engaged+=sd[-1][0]-start
+    return {'events':events,'engaged_s':engaged,'total_s':T[-1] if T else 0.0}
+
+def fault_summary(D, gap=FAULT_GAP):
+    # Seconds and episodes for each fault flag in the cs rows. A flagged row counts the time to the next row, at most gap;
+    # an episode is a run of flagged rows with no step over gap. A flag still set on the last row adds nothing for that row.
+    cs=D.get('cs',[])
+    out={}
+    for name,col in FAULT_COLS:
+        secs=0.0; eps=0; prev=None
+        for i,r in enumerate(cs):
+            if not r[col]:
+                prev=None; continue
+            if prev is None or r[0]-prev>gap: eps+=1
+            if i+1<len(cs): secs+=min(max(cs[i+1][0]-r[0],0.0),gap)
+            prev=r[0]
+        out[name]={'seconds':secs,'episodes':eps}
+    return out
+
 def main(path):
     D=json.load(open(path))
-    MPH=2.23694
-    cs=D['cs']; T=np.array([r[0] for r in cs]); v=np.array([r[1] for r in cs]); a=np.array([r[2] for r in cs])
-    gasP=np.array([r[3] for r in cs]); brkP=np.array([r[4] for r in cs]); strP=np.array([r[5] for r in cs]); strT=np.array([r[6] for r in cs])
-    vc=np.array([r[8] for r in cs]); cru_av=np.array([r[10] for r in cs])
+    cs=D['cs']; T=np.array([r[0] for r in cs]); v=np.array([r[1] for r in cs])
+    cru_av=np.array([r[10] for r in cs])
     print(f"duration {T[-1]/60:.1f} min, max speed {v.max()*MPH:.0f} mph, gear set {set(r[15] for r in cs)}")
-    print("faults: steerTemp", sum(r[12] for r in cs), "steerPerm", sum(r[13] for r in cs), "accFaulted", sum(r[14] for r in cs), "cruise avail frac", cru_av.mean().round(3))
-    sd=D['sd']; st=np.array([r[0] for r in sd]); en=np.array([r[2] for r in sd])
+    fs=fault_summary(D)
+    print("faults:", ", ".join(f"{k} {f['seconds']:.1f} s ({f['episodes']} episodes)" for k,f in fs.items()), "| cruise avail frac", cru_av.mean().round(3))
+    sd=D['sd']
     print("experimental", collections.Counter(r[3] for r in sd), "personality", collections.Counter(r[4] for r in sd))
     print("states", collections.Counter(r[1] for r in sd))
     # engagement segments
-    def at(tq, arrT, arr):
-        i=min(np.searchsorted(arrT,tq),len(arr)-1); return arr[i]
-    ev=D['ev']
-    chg=np.flatnonzero(np.diff(en.astype(int)))+1
     print("\n== engagements ==")
-    eng_time=0; prev=None
-    for i in chg:
-        t=st[i]
-        if en[i]:
-            prev=t
-            vs=at(t,T,v)*MPH
-            # vCruise in km/h
-            print(f"ENGAGE  t={t/60:5.2f}m speed {vs:5.1f} mph  setspeed@+0.5s {at(t+0.5,T,vc)*0.621371:5.1f} mph @+2s {at(t+2,T,vc)*0.621371:5.1f} mph")
+    el=engagement_list(D)
+    for e in el['events']:
+        t=e['t']
+        if e['kind']=='engage':
+            print(f"ENGAGE  t={t/60:5.2f}m speed {e['mph']:5.1f} mph  setspeed@+0.5s {e['set_mph_0_5']:5.1f} mph @+2s {e['set_mph_2']:5.1f} mph")
         else:
-            if prev is not None: eng_time+=t-prev
-            near=[e for e in ev if abs(e[0]-t)<0.6 and (e[5] or e[6] or e[7] or e[3])]
-            names=sorted(set(e[1] for e in near))
-            win=(T>=t-1.0)&(T<=t+0.05)
-            print(f"DISENG  t={t/60:5.2f}m speed {at(t,T,v)*MPH:5.1f} mph  brake={brkP[win].any()} gas={gasP[win].any()} events={names}")
-    if en[-1] and prev is not None: eng_time+=st[-1]-prev
-    print(f"engaged {eng_time/60:.1f} of {T[-1]/60:.1f} min ({eng_time/T[-1]*100:.0f}%)")
+            print(f"DISENG  t={t/60:5.2f}m speed {e['mph']:5.1f} mph  brake={e['brake']} gas={e['gas']} events={e['events']}")
+    print(f"engaged {el['engaged_s']/60:.1f} of {el['total_s']/60:.1f} min ({el['engaged_s']/el['total_s']*100:.0f}%)")
     tx=tx_block_summary(D)
     if tx:
         print("\n== panda TX blocks ==")
