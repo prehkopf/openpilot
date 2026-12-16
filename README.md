@@ -23,21 +23,27 @@ If this build is useful to you, the thanks go to them. If you have an Odyssey an
 
 ## Branches
 
+Published branch snapshot checked 2026-12-15.
+
 | Branch | Status | Install URL |
 |---|---|---|
-| `ody-next` | My daily driver. Currently **Etowah**, promoted 2026-10-19 after driving it. | `installer.comma.ai/prehkopf/ody-next` |
-| `ody-test` | The next release, on test drives before it moves to `ody-next`. Currently **Etowah**, the same as `ody-next`, until the next release. | `installer.comma.ai/prehkopf/ody-test` |
+| `ody-next` | **Etowah**, `5fcbf52db`. Repository default and release branch. | `installer.comma.ai/prehkopf/ody-next` |
+| `ody-test` | **Ideal**, `d25ed6c59`. Test release last updated 2026-10-30. | `installer.comma.ai/prehkopf/ody-test` |
+| `ody-qa` | **Jasper**, `c8e2abd09`. QA candidate. | — |
+| `ody-dev` | **Kennesaw**, `a8522a146`. The December 15 drive log records this build on the van. | — |
 | MVL's branches (`sp-honda-*`, …) | Unchanged mirrors of [mvl-boston/openpilot](https://github.com/mvl-boston/openpilot) | through the branch switcher |
 
-Both branches have a **van load** setting (Empty / Family / Family + luggage) that adds gas for a heavier van; it is still being calibrated on loaded drives.
+The Christmas software hold is in effect. The RehkopfPilot dispatcher is paused. See the [Odyssey release and CI runbook](tools/ody/RUNBOOK.md) for approved release and branch procedures.
 
-The matching car code lives in [prehkopf/opendbc](https://github.com/prehkopf/opendbc) on branches of the same names.
+RehkopfPilot has a **van load** setting (Empty / Family / Family + luggage) that adds gas for a heavier van. It is still being calibrated on loaded drives.
+
+Each build pins its matching car code from [prehkopf/opendbc](https://github.com/prehkopf/opendbc) through the `opendbc_repo` submodule.
 
 ## Releases
 
 Each release is named after a place in Georgia, A to Z, and versioned by its release date (`YYYY.MM.DD`, with `.2`, `.3` for later releases the same day). The comma shows the name on the home screen and startup banner, for example "Buckhead • 5c3aa0d", and shows a short "what's new" card after an update.
 
-### Etowah (2026.10.18.6): on `ody-next` and `ody-test`
+### Etowah (2026.10.18.6) on `ody-next`
 
 Dahlonega plus navigation without comma prime (navigation step 1).
 

@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "drive_report"))
-import launch_metrics as lm  # noqa: E402
+import launch_metrics as lm
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
