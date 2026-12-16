@@ -32,6 +32,8 @@ flowchart TD
 
 The PC bench has verified artifact integrity, journaling, stale acknowledgements and fallback after process exits on either side of an atomic directory exchange. Its gate and updater lock are supplied by the test runner. The intended device's AGNOS and Panda state, actual parked signals, normal updater lifecycle and Qualcomm model startup need their own evidence. [Offline bench results](README.md)
 
+Inspect the declared AArch64 libraries from a verified AGNOS 19.9 filesystem before accepting any ARM bundle. Compare interpreter and provider paths, required version nodes and the actual target loader results. The Ubuntu check measures the bench-compiled CPU components. Its `GLIBC_2.38` Params and `GLIBCXX_3.4.32` Msgq and IPC requirements are inputs to the target audit. AGNOS compatibility, device Python and Qualcomm startup remain open. [Static library audit](README.md#declared-arm-libraries-and-version-nodes)
+
 ### App and settings pairing
 
 The PC readiness receipt checks that the model process resolves the same per-build settings directory reported by the native settings probe. A real child-process fixture rejects a retargeted settings symlink with identical contents and demonstrates return to the original Kennesaw settings directory. Production evidence still needs the same app and settings selection through a fresh launch and recovery, including fixed-path consumers such as the modem and bundled map helper. Observe those consumers from their actual process context. Derive a fresh filesystem identity after boot and use it only for that attempt. [Settings isolation bench](README.md#settings-isolation)

@@ -1,0 +1,561 @@
+{
+  "artifacts": {
+    "ody-dev/libparams_c.so": {
+      "interpreter": null,
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "5010d8f5d65f9ffc5c747fbf16046018353ee7ecc7ad9d94012ca5710fcc7827",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.38",
+          "GLIBC_2.33",
+          "GLIBC_2.32",
+          "GLIBC_2.34",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3.7",
+          "GLIBCXX_3.4.20",
+          "CXXABI_1.3.3",
+          "CXXABI_1.3.9",
+          "CXXABI_1.3.11",
+          "CXXABI_1.3.13",
+          "CXXABI_1.3.2",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.26",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.30",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.14",
+          "CXXABI_1.3.5",
+          "GLIBCXX_3.4.22",
+          "GLIBCXX_3.4.15",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-dev/msgq-tests-aarch64": {
+      "interpreter": "/lib/ld-linux-aarch64.so.1",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "9796b611e66c0fd8b1e435eac97cbd192d73b73a413300997d06742c40408890",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.33",
+          "GLIBC_2.34",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.11",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-dev/msgq/ipc_pyx.so": {
+      "interpreter": null,
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "ca892a26d215e30afd685ba7646c3d443624efc31637651970fa5112bb944985",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.34",
+          "GLIBC_2.33",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.29",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-dev/msgq/visionipc/visionipc_pyx.so": {
+      "interpreter": null,
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "53b327d4e1f77f3d80f47c591d9069027ff56f7dd91446e6b20aec7249ff6bdf",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.34",
+          "GLIBC_2.33",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.11",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.22",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-next/libparams_c.so": {
+      "interpreter": null,
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "c89f53ec74d24b182e2c25fd0bb9396fa85773e31479c2af2d1805eae19e0e95",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.38",
+          "GLIBC_2.33",
+          "GLIBC_2.32",
+          "GLIBC_2.34",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3.7",
+          "GLIBCXX_3.4.20",
+          "CXXABI_1.3.3",
+          "CXXABI_1.3.9",
+          "CXXABI_1.3.11",
+          "CXXABI_1.3.13",
+          "CXXABI_1.3.2",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.26",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.30",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.14",
+          "CXXABI_1.3.5",
+          "GLIBCXX_3.4.22",
+          "GLIBCXX_3.4.15",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-next/msgq-tests-aarch64": {
+      "interpreter": "/lib/ld-linux-aarch64.so.1",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "9796b611e66c0fd8b1e435eac97cbd192d73b73a413300997d06742c40408890",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.33",
+          "GLIBC_2.34",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.11",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-next/msgq/ipc_pyx.so": {
+      "interpreter": null,
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "ca892a26d215e30afd685ba7646c3d443624efc31637651970fa5112bb944985",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.34",
+          "GLIBC_2.33",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.29",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-next/msgq/visionipc/visionipc_pyx.so": {
+      "interpreter": null,
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "53b327d4e1f77f3d80f47c591d9069027ff56f7dd91446e6b20aec7249ff6bdf",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.34",
+          "GLIBC_2.33",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.11",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.22",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-test/libparams_c.so": {
+      "interpreter": null,
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "00e9dad87e0b766b78a10ae677b99aa53f5b1fb360c9a7a7aa18f6e0a834e2f4",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.38",
+          "GLIBC_2.33",
+          "GLIBC_2.32",
+          "GLIBC_2.34",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3.7",
+          "GLIBCXX_3.4.20",
+          "CXXABI_1.3.3",
+          "CXXABI_1.3.9",
+          "CXXABI_1.3.11",
+          "CXXABI_1.3.13",
+          "CXXABI_1.3.2",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.26",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.30",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.14",
+          "CXXABI_1.3.5",
+          "GLIBCXX_3.4.22",
+          "GLIBCXX_3.4.15",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-test/msgq-tests-aarch64": {
+      "interpreter": "/lib/ld-linux-aarch64.so.1",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "9796b611e66c0fd8b1e435eac97cbd192d73b73a413300997d06742c40408890",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.33",
+          "GLIBC_2.34",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.11",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-test/msgq/ipc_pyx.so": {
+      "interpreter": null,
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "ca892a26d215e30afd685ba7646c3d443624efc31637651970fa5112bb944985",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.34",
+          "GLIBC_2.33",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.29",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    "ody-test/msgq/visionipc/visionipc_pyx.so": {
+      "interpreter": null,
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "sha256": "53b327d4e1f77f3d80f47c591d9069027ff56f7dd91446e6b20aec7249ff6bdf",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.34",
+          "GLIBC_2.33",
+          "GLIBC_2.17"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.19",
+          "GLIBCXX_3.4.11",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.9",
+          "CXXABI_1.3",
+          "GLIBCXX_3.4.22",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4"
+        ]
+      }
+    }
+  },
+  "input_sha256": {
+    "arm-params-qa.json": "871f421b017883b4977f5e2a05bbf6cd22c013ee68ac02f2e879152a68c9b2aa",
+    "arm-python-ipc-qa.json": "e322af66b4ac7f1f53c4edf3d7ac0cadb6654a1a9f45023d688d8aff89965f67"
+  },
+  "interpreter": "/lib/ld-linux-aarch64.so.1",
+  "library_directories": [
+    "/lib"
+  ],
+  "providers": {
+    "ld-linux-aarch64.so.1": {
+      "needed": [],
+      "path": "/lib/ld-linux-aarch64.so.1",
+      "sha256": "142f02374792bf5f62293efc3500d472dbbe280dc658cc60480eff73ad46f33c",
+      "version_needs": {}
+    },
+    "libc.so.6": {
+      "needed": [
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/lib/libc.so.6",
+      "sha256": "101106b8ae66601234e0b61f6ba21bcf0fed952ed8ceaa22fb2ada993c25ec3c",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_PRIVATE",
+          "GLIBC_2.17"
+        ]
+      }
+    },
+    "libgcc_s.so.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "path": "/lib/libgcc_s.so.1",
+      "sha256": "97793ea6e34010bf86d8430c2d2648ec4f01ba8a43107bd85b4c35f80be62a44",
+      "version_needs": {
+        "libc.so.6": [
+          "GLIBC_2.35",
+          "GLIBC_2.34",
+          "GLIBC_2.17"
+        ]
+      }
+    },
+    "libm.so.6": {
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/lib/libm.so.6",
+      "sha256": "20a09d884f6247a2f352960d13212f90035e177e3324ccf332d6af384bf93c48",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_PRIVATE",
+          "GLIBC_2.17"
+        ]
+      }
+    },
+    "libstdc++.so.6": {
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1",
+        "libgcc_s.so.1"
+      ],
+      "path": "/lib/libstdc++.so.6.0.33",
+      "sha256": "3fa899cf66ce3c0070af0a84211f678bed2506fffe56b09b444cb79e0747af29",
+      "version_needs": {
+        "ld-linux-aarch64.so.1": [
+          "GLIBC_2.17"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.38",
+          "GLIBC_2.25",
+          "GLIBC_2.18",
+          "GLIBC_2.32",
+          "GLIBC_2.33",
+          "GLIBC_2.36",
+          "GLIBC_2.17",
+          "GLIBC_2.34"
+        ],
+        "libgcc_s.so.1": [
+          "GCC_4.2.0",
+          "GCC_3.3",
+          "GCC_3.0",
+          "GCC_4.5.0"
+        ],
+        "libm.so.6": [
+          "GLIBC_2.17"
+        ]
+      }
+    }
+  },
+  "scope": "static AArch64 ELF dependency names and version nodes from declared image directories"
+}

@@ -392,6 +392,18 @@ The read-only inventory verifies the source pin, hashes the selected launch, mod
 
 Architecture and static metadata are only part of the ARM gate. Check the target system's loader and dependencies, the exact Python imports and Qualcomm model artifacts on the approved platform. The AGNOS 19.9 system image from the checked-in manifest returned HTTP 200. The execution policy blocked the bench download command before it ran, so the root filesystem was unavailable for inspection.
 
+### Declared ARM libraries and version nodes
+
+`arm_loader_audit.py` checks a separately extracted filesystem against the archived ARM measurements or an exact runtime inventory. Supply the library directories as paths inside that filesystem. The audit resolves the AArch64 interpreter and transitive dependencies, and matches their SONAMEs and required version nodes. Absolute symlinks are resolved inside the image. It rejects ambiguous providers, incorrect machine types, missing libraries and version nodes, and embedded search paths that need target-loader verification.
+
+```bash
+unshare --net -- python -B tools/ody/offline_switch/arm_loader_audit.py /path/to/ubuntu-arm64-sysroot --library-dir /lib --bench-records
+```
+
+For target evidence, replace the Ubuntu control with the verified extracted AGNOS 19.9 root, pass its declared library directories and select `--runtime-inventory` with the full exact AArch64 report. Static version nodes are one prerequisite. Target-side symbol binding, loader search behavior, Python extension imports and Qualcomm execution still need their own checks. [ARM bundle readiness](rehearsal.md#evidence-before-activation)
+
+The Ubuntu control resolved all 12 recorded requirements through five ARM provider binaries. Each provider's digest independently matched its file in the corresponding checksum-verified Ubuntu package. The rebuilt CPU, IPC and Params reports exactly reproduced their published digests. A compiled AArch64 fault fixture rejected a missing transitive library, an older version node under the same SONAME, and an x86 replacement. All 123 focused tests and Ruff passed. Report SHA-256 `b57902af089fdcfba0f64a74fa4cbaeb39c97cf623389b1a0d4dfa3c5ac2649d`. [ARM static dependency QA](arm-loader-qa.json)
+
 ## AArch64 CPU and Msgq bench
 
 The bench extracted 22 Ubuntu Noble packages into an isolated toolchain after checking their SHA-256 hashes against the local APT index. The tested tools were GCC 13.3.0, QEMU user mode 8.2.2 and the Noble AArch64 glibc 2.39 runtime. The runner built the native Msgq implementation and its checked-in C++ tests from each exact, recursively verified checkout. It ran the executable under QEMU's Cortex-A57 CPU with networking disabled and a private shared-memory mount.
