@@ -139,7 +139,8 @@ def _hold_lock(path: Path) -> Iterator[int]:
 class DirectoryHandoff:
   """Exchange verified application copies in a private, single-owner scratch tree."""
 
-  def __init__(self, root: Path, baseline: str, bundles: dict[str, Bundle], status: Callable[[], HandoffStatus | None]):
+  def __init__(self, root: Path, baseline: str, bundles: dict[str, Bundle], status: Callable[[], HandoffStatus | None], *,
+               platform_guard: Callable[[], None] | None = None):
     if sys.platform != "linux" or Path("/AGNOS").exists():
       raise BenchError("directory handoff is for an off-device Linux bench")
     self.root = root.resolve()
@@ -151,19 +152,21 @@ class DirectoryHandoff:
     self.runtime_lock = self.root / "runtime.lock"
     self.overlay_flag = self.root / "finalized" / ".overlay_consistent"
     self.status = status
+    self.platform_guard = platform_guard
     self.bundles = {name: Bundle(bundle.root.resolve(), bundle.revision, dict(bundle.files), dict(bundle.links))
                     for name, bundle in bundles.items()}
     for name, bundle in self.bundles.items():
       if bundles[name].root.is_symlink() or bundle.root.is_relative_to(self.root) or self.root.is_relative_to(bundle.root):
         raise BenchError(f"sealed bundle must be outside the handoff scratch directory: {name}")
-    self.selector = BenchSelector(self.root, baseline, self.bundles)
+    self.selector = BenchSelector(self.root, baseline, self.bundles, platform_guard_required=platform_guard is not None)
 
   @classmethod
-  def create(cls, parent: Path, baseline: str, bundles: dict[str, Bundle], status: Callable[[], HandoffStatus | None]) -> "DirectoryHandoff":
+  def create(cls, parent: Path, baseline: str, bundles: dict[str, Bundle], status: Callable[[], HandoffStatus | None], *,
+             platform_guard: Callable[[], None] | None = None) -> "DirectoryHandoff":
     if sys.platform != "linux" or Path("/AGNOS").exists():
       raise BenchError("directory handoff is for an off-device Linux bench")
     root = Path(tempfile.mkdtemp(prefix="rp75-handoff-", dir=parent))
-    bench = cls(root, baseline, bundles, status)
+    bench = cls(root, baseline, bundles, status, platform_guard=platform_guard)
     protected = bench.bundles[baseline]
     protected.verify()
     _require_capacity(root, protected, protected)
@@ -191,6 +194,8 @@ class DirectoryHandoff:
     if os.path.lexists(self.overlay_flag):
       raise BenchError("a finalized update is staged")
     _require_unmounted_scratch(self.root)
+    if self.platform_guard is not None:
+      self.platform_guard()
 
   def choose(self, build: str) -> None:
     with self._locked():

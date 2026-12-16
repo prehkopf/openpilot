@@ -92,10 +92,12 @@ class _Selection:
 
 
 class BenchSelector:
-  def __init__(self, state_dir: Path, baseline: str, bundles: dict[str, Bundle]):
+  def __init__(self, state_dir: Path, baseline: str, bundles: dict[str, Bundle], *, platform_guard_required: bool = False):
     self.state = state_dir / "selection.json"
     self.baseline = baseline
     self.bundles = bundles.copy()
+    # A fresh controller must opt into the same guard even while recovering an unconfirmed attempt.
+    self.journal_version = 2 if platform_guard_required else 1
     if baseline not in self.bundles:
       raise BenchError("baseline bundle is required")
 
@@ -149,8 +151,10 @@ class BenchSelector:
       raise BenchError("selector state is unreadable") from exc
     if not isinstance(data, dict) or data.keys() != {"version", "baseline", "build", "attempt"}:
       raise BenchError("selector state schema is invalid")
-    if type(data["version"]) is not int or data["version"] != 1 or data["baseline"] != self.baseline:
+    if type(data["version"]) is not int or data["version"] not in (1, 2) or data["baseline"] != self.baseline:
       raise BenchError("selector state baseline or version differs")
+    if data["version"] != self.journal_version:
+      raise BenchError("selector platform guard does not match the journal")
     if not isinstance(data["build"], str) or data["build"] not in self.bundles:
       raise BenchError("selector state names an unknown build")
     token = data["attempt"]
@@ -163,7 +167,7 @@ class BenchSelector:
     temporary = Path(stream.name)
     try:
       with stream:
-        json.dump({"version": 1, "baseline": self.baseline, **asdict(selection)}, stream)
+        json.dump({"version": self.journal_version, "baseline": self.baseline, **asdict(selection)}, stream)
         stream.flush()
         os.fsync(stream.fileno())
       os.replace(temporary, self.state)

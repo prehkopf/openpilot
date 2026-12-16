@@ -1,0 +1,165 @@
+{
+  "builds": {
+    "ody-dev": {
+      "pandad_sha256": "25029c7ce90441054fa2db63ed8720d0a068a1ac35152fa504390be28ec5249b",
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "stock_startup_fixture_requests": {
+        "application_fails_to_leave_bootstub": [
+          "internal_reset_requested",
+          "application_flash_requested",
+          "internal_recovery_requested",
+          "bootstub_flash_requested",
+          "panda_service_start_requested"
+        ],
+        "matching_application": [
+          "internal_reset_requested",
+          "panda_service_start_requested"
+        ],
+        "matching_application_with_dfu_peer": [
+          "internal_reset_requested",
+          "dfu_recovery_requested",
+          "panda_service_start_requested"
+        ],
+        "same_log_prefix_different_application": [
+          "internal_reset_requested",
+          "application_flash_requested",
+          "panda_service_start_requested"
+        ]
+      }
+    },
+    "ody-next": {
+      "pandad_sha256": "25029c7ce90441054fa2db63ed8720d0a068a1ac35152fa504390be28ec5249b",
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "stock_startup_fixture_requests": {
+        "application_fails_to_leave_bootstub": [
+          "internal_reset_requested",
+          "application_flash_requested",
+          "internal_recovery_requested",
+          "bootstub_flash_requested",
+          "panda_service_start_requested"
+        ],
+        "matching_application": [
+          "internal_reset_requested",
+          "panda_service_start_requested"
+        ],
+        "matching_application_with_dfu_peer": [
+          "internal_reset_requested",
+          "dfu_recovery_requested",
+          "panda_service_start_requested"
+        ],
+        "same_log_prefix_different_application": [
+          "internal_reset_requested",
+          "application_flash_requested",
+          "panda_service_start_requested"
+        ]
+      }
+    },
+    "ody-test": {
+      "pandad_sha256": "25029c7ce90441054fa2db63ed8720d0a068a1ac35152fa504390be28ec5249b",
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "stock_startup_fixture_requests": {
+        "application_fails_to_leave_bootstub": [
+          "internal_reset_requested",
+          "application_flash_requested",
+          "internal_recovery_requested",
+          "bootstub_flash_requested",
+          "panda_service_start_requested"
+        ],
+        "matching_application": [
+          "internal_reset_requested",
+          "panda_service_start_requested"
+        ],
+        "matching_application_with_dfu_peer": [
+          "internal_reset_requested",
+          "dfu_recovery_requested",
+          "panda_service_start_requested"
+        ],
+        "same_log_prefix_different_application": [
+          "internal_reset_requested",
+          "application_flash_requested",
+          "panda_service_start_requested"
+        ]
+      }
+    }
+  },
+  "scope": "exact stock Panda decisions with inert endpoints and verified signed bench artifacts",
+  "selection_admission": {
+    "after_staging_mismatch_preserved_active_kennesaw": true,
+    "pending_trial_recoveries": {
+      "ody-next": {
+        "confirmation_refused": "the installed Panda application signature differs",
+        "recovery_refused_without_match": "the installed Panda application signature differs",
+        "reopened_without_observer_refused": "selector platform guard does not match the journal",
+        "reserved_kennesaw_restored_with_fresh_match": true
+      },
+      "ody-test": {
+        "confirmation_refused": "the installed Panda application signature differs",
+        "recovery_refused_without_match": "the installed Panda application signature differs",
+        "reopened_without_observer_refused": "selector platform guard does not match the journal",
+        "reserved_kennesaw_restored_with_fresh_match": true
+      }
+    },
+    "pre_exchange_refusals": {
+      "bootstub_mode": {
+        "before_exchange": "the observed internal H7 is outside application mode",
+        "selection": "the observed internal H7 is outside application mode"
+      },
+      "dfu_mode": {
+        "before_exchange": "the observed internal H7 is outside application mode",
+        "selection": "the observed internal H7 is outside application mode"
+      },
+      "external_panda": {
+        "before_exchange": "the observed internal H7 is outside application mode",
+        "selection": "the observed internal H7 is outside application mode"
+      },
+      "future": {
+        "before_exchange": "fresh platform evidence from this boot is required",
+        "selection": "fresh platform evidence from this boot is required"
+      },
+      "missing_bootstub_identity": {
+        "before_exchange": "the installed Panda bootstub identity is missing or differs",
+        "selection": "the installed Panda bootstub identity is missing or differs"
+      },
+      "missing_observation": {
+        "before_exchange": "fresh platform evidence from this boot is required",
+        "selection": "fresh platform evidence from this boot is required"
+      },
+      "previous_boot": {
+        "before_exchange": "fresh platform evidence from this boot is required",
+        "selection": "fresh platform evidence from this boot is required"
+      },
+      "same_prefix_wrong_signature": {
+        "before_exchange": "the installed Panda application signature differs",
+        "selection": "the installed Panda application signature differs"
+      },
+      "signature_prefix_only": {
+        "before_exchange": "the full installed Panda signature is required",
+        "selection": "the full installed Panda signature is required"
+      },
+      "stale": {
+        "before_exchange": "fresh platform evidence from this boot is required",
+        "selection": "fresh platform evidence from this boot is required"
+      },
+      "wrong_agnos": {
+        "before_exchange": "the observed AGNOS version differs from the selected bundle",
+        "selection": "the observed AGNOS version differs from the selected bundle"
+      },
+      "wrong_bootstub_identity": {
+        "before_exchange": "the installed Panda bootstub identity is missing or differs",
+        "selection": "the installed Panda bootstub identity is missing or differs"
+      }
+    }
+  },
+  "verified_bench_firmware": {
+    "app_sha256": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8",
+    "app_signature_sha256": "53af68001a56869973010480715d282391b3494b32dff40aa3d6fb538844cc9a",
+    "app_signature_verified_as": "debug",
+    "bootstub_embedded_trust_records": [
+      "release",
+      "debug"
+    ],
+    "bootstub_sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7",
+    "panda_revision": "9b969b15bf3e822567eb266cfae679353e167088",
+    "signed_footer_version": 2
+  }
+}

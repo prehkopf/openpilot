@@ -70,6 +70,23 @@ def assert_active(handoff_fs, build):
   assert_artifacts(handoff.active, bundles[build])
 
 
+def test_guarded_journal_refuses_reopen_without_platform_observer(handoff_fs):
+  legacy, bundles, status, _ = handoff_fs
+  guarded = app_exchange.DirectoryHandoff.create(legacy.root.parent, BASELINE, bundles, status, platform_guard=lambda: None)
+  guarded.choose(TEST_BUILD)
+  assert guarded.begin_boot().build == TEST_BUILD
+  journal = guarded.selector.state.read_bytes()
+  active = guarded.active.stat().st_ino
+  unguarded = app_exchange.DirectoryHandoff(guarded.root, BASELINE, bundles, status)
+  with pytest.raises(app_exchange.BenchError, match="platform guard does not match the journal"):
+    unguarded.begin_boot()
+  assert guarded.selector.state.read_bytes() == journal
+  assert guarded.active.stat().st_ino == active
+  with pytest.raises(app_exchange.BenchError, match="platform guard does not match the journal"):
+    app_exchange.DirectoryHandoff(legacy.root, BASELINE, bundles, status, platform_guard=lambda: None).begin_boot()
+  assert guarded.begin_boot().build == BASELINE
+
+
 def test_sealed_sharing_preserves_git_state_modes_and_private_copies(handoff_fs, tmp_path):
   _, bundles, _, _ = handoff_fs
   sealed = bundles[BASELINE].root.parent

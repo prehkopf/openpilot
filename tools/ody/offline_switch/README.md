@@ -382,6 +382,29 @@ The separately approved survey can stream a system snapshot into the existing Ke
 
 All 12 new checks passed in both 119-test WSL runs. The checks used a live Linux child for process and namespace evidence, a real local Git rewrite, and fixtures for registration redaction, changed settings and malformed inputs. The live command refused the PC. Report SHA-256 `1bd43e97e1c45a09f85b861bbbeb2904cc607c4f7443a2413bc16809bb33008c`. [System snapshot QA](device-survey-qa.json)
 
+### Platform evidence before selection and fallback
+
+The platform admission bench runs the exact stock Panda startup functions with inert endpoints. It records which reset, flash, bootstub and DFU recovery calls stock would request, while using the signature from the verified signed bench application. The handoff fixture separately checks a fresh, boot-bound AGNOS and internal H7 observation against the verified bundle before selection, after staging, at confirmation and before recovery.
+
+```bash
+unshare --net --mount --propagation private -- python -B tools/ody/offline_switch/panda_admission_bench.py /path/to/three-worktree-parent
+```
+
+```mermaid
+flowchart LR
+  sample["Fresh observation from the current boot"] --> match{"AGNOS, internal H7 mode, full signature and bootstub match?"}
+  match -->|No| freeze["Hold app and journal for review"]
+  match -->|Yes| stage["Stage the verified app and recheck platform"]
+  stage --> confirm["Confirm the trial only while evidence still matches"]
+  freeze --> recovery["Restore protected Kennesaw after a fresh match"]
+```
+
+The exact stock wrapper requested an internal reset even with a matching application. A mismatched signature with the same log prefix still requested a flash, and a DFU fixture still requested recovery with a matching application. The platform witness alone therefore leaves the stock reset and firmware-writing paths unresolved. The rehearsal gate requires exclusive ownership and a verified launch path that keeps those operations outside the approved selector trial. [Platform and updater ownership gates](rehearsal.md#evidence-before-activation)
+
+The guarded journal records its admission policy. A fresh controller that reopens a guarded journal without its platform observer refuses recovery. The fixture also leaves the trial pending after a late mismatch and checks the active Kennesaw directory before allowing recovery with fresh evidence.
+
+The repeat matched across all three exact pins. The fixture refused 24 early changes and one after staging. Both candidate trials refused confirmation after a signature change and refused recovery after reopening without the guard or with a mismatched observation. Each restored the reserved Kennesaw copy once fresh evidence matched. The actual Panda endpoints were replaced by inert fixtures. All 124 focused tests passed. Report SHA-256 `4eedab5321d02bb9e94a6f3cc66d8ccba078cb83d6987d039b2f77dbb28b5a0e`. [Panda startup and admission QA](panda-admission-qa.json)
+
 ## Runtime artifacts
 
 ```bash

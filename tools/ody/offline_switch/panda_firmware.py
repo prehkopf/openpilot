@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import struct
+from dataclasses import dataclass
 from pathlib import Path
 
 from bench import BenchError
@@ -13,6 +14,35 @@ PANDA_REVISION = "9b969b15bf3e822567eb266cfae679353e167088"
 SIGNATURE_SIZE = 128
 MIN_VERSION = 2
 MAX_SIGNED_LENGTH = 0x1000000 - 0x4000 - 4 - SIGNATURE_SIZE
+MAX_PLATFORM_SAMPLE_AGE = 2.0  # The isolated admission fixture supplies its own clock and boot scope.
+
+
+@dataclass(frozen=True)
+class InstalledPlatform:
+  observed_at: float
+  boot_scope: str
+  agnos_version: str
+  internal_h7: bool
+  mode: str
+  app_signature: bytes | None
+  bootstub_sha256: str | None
+
+
+def verify_installed_platform(sample: InstalledPlatform | None, *, now: float, boot_scope: str,
+                              expected_signature_sha256: str, expected_bootstub_sha256: str) -> None:
+  """Check evidence from the owning observer, using the already verified bundle fingerprints."""
+  if sample is None or sample.boot_scope != boot_scope or not 0 <= now - sample.observed_at <= MAX_PLATFORM_SAMPLE_AGE:
+    raise BenchError("fresh platform evidence from this boot is required")
+  if sample.agnos_version != "19.9":
+    raise BenchError("the observed AGNOS version differs from the selected bundle")
+  if sample.internal_h7 is not True or sample.mode != "application":
+    raise BenchError("the observed internal H7 is outside application mode")
+  if not isinstance(sample.app_signature, bytes) or len(sample.app_signature) != SIGNATURE_SIZE:
+    raise BenchError("the full installed Panda signature is required")
+  if hashlib.sha256(sample.app_signature).hexdigest() != expected_signature_sha256:
+    raise BenchError("the installed Panda application signature differs")
+  if sample.bootstub_sha256 != expected_bootstub_sha256:
+    raise BenchError("the installed Panda bootstub identity is missing or differs")
 
 
 def _signed_parts(app: bytes) -> tuple[bytes, bytes, int]:
