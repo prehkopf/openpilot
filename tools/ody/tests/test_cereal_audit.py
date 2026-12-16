@@ -68,6 +68,113 @@ class TestCompare(unittest.TestCase):
     self.assertEqual(fails, ["t.capnp:A.B @0 was y :Bool, now y :Int32"])
 
 
+def audit_full(old, new):
+  return ca.compare_full({"t.capnp": old}, {"t.capnp": new})
+
+
+class TestReservedSlots(unittest.TestCase):
+  def test_claiming_a_reserved_struct_slot_is_info(self):
+    old = "struct Event { union { customReserved10 @136 :Custom.CustomReserved10; } }"
+    new = "struct Event { union { passAdvice @136 :Custom.PassAdvice; } }"
+    fails, warns, infos = audit_full(old, new)
+    self.assertEqual((fails, warns), ([], []))
+    self.assertEqual(infos, ["t.capnp:Event @136 claimed reserved slot (was customReserved10 :Custom.CustomReserved10, now passAdvice :Custom.PassAdvice)"])
+    self.assertEqual(audit(old, new), ([], []))
+
+  def test_claiming_an_uppercase_reserved_name_is_info(self):
+    fails, warns, infos = audit_full("struct S { xRESERVED1 @4 :Bool; }", "struct S { speed @4 :Float32; }")
+    self.assertEqual((fails, warns, len(infos)), ([], [], 1))
+
+  def test_reserved_slot_with_void_type_can_be_claimed(self):
+    self.assertEqual(audit_full("struct S { reserved3 @3 :Void; }", "struct S { a @3 :Text; }")[0], [])
+
+  def test_reserved_name_on_a_real_struct_still_fails(self):
+    fails, _, infos = audit_full("struct S { reservedFoo @3 :Real.Thing; }", "struct S { a @3 :Other; }")
+    self.assertEqual(len(fails), 1)
+    self.assertEqual(infos, [])
+
+  def test_non_reserved_retype_still_fails(self):
+    fails, _, infos = audit_full("struct S { a @3 :Bool; }", "struct S { b @3 :Bool; }")
+    self.assertEqual((len(fails), infos), (1, []))
+
+  def test_replacing_a_real_field_with_a_reserved_one_fails(self):
+    fails, _, _ = audit_full("struct S { passAdvice @3 :Custom.PassAdvice; }", "struct S { customReserved3 @3 :Custom.CustomReserved3; }")
+    self.assertEqual(len(fails), 1)
+
+
+class TestTypeSpelling(unittest.TestCase):
+  def test_qualified_and_unqualified_are_equal(self):
+    self.assertEqual(audit("struct S { a @1 :Car.CarState; }", "struct S { a @1 :CarState; }"), ([], []))
+    self.assertEqual(audit("struct S { a @1 :CarState; }", "struct S { a @1 :Car.CarState; }"), ([], []))
+
+  def test_qualifier_inside_list_is_ignored(self):
+    self.assertEqual(audit("struct S { a @1 :List(Car.CarState); }", "struct S { a @1 :List(CarState); }"), ([], []))
+
+  def test_different_type_name_fails(self):
+    fails, _ = audit("struct S { a @1 :Car.CarState; }", "struct S { a @1 :Car.CarParams; }")
+    self.assertEqual(len(fails), 1)
+
+  def test_different_qualifier_fails(self):
+    fails, _ = audit("struct S { a @1 :Car.CarState; }", "struct S { a @1 :Other.CarState; }")
+    self.assertEqual(len(fails), 1)
+
+  def test_list_versus_plain_fails(self):
+    fails, _ = audit("struct S { a @1 :CarState; }", "struct S { a @1 :List(CarState); }")
+    self.assertEqual(len(fails), 1)
+
+  def test_struct_type_rename_at_same_ordinal_still_fails(self):
+    fails, _ = audit("struct S { a @1 :OldName; }", "struct S { a @1 :NewName; }")
+    self.assertEqual(fails, ["t.capnp:S @1 was a :OldName, now a :NewName"])
+
+
+class TestGroupMoves(unittest.TestCase):
+  OLD = "struct A { x @0 :Bool; g :group { y @1 :Int32; } }"
+
+  def test_move_out_of_group_with_type_change_fails(self):
+    fails, warns = audit(self.OLD, "struct A { x @0 :Bool; y @1 :Float32; }")
+    self.assertEqual(fails, ["t.capnp:A.g @1 was y :Int32, now y :Float32 (moved to A)"])
+    self.assertEqual(warns, [])
+
+  def test_move_into_group_with_type_change_fails(self):
+    fails, _ = audit("struct A { x @0 :Bool; y @1 :Int32; }", "struct A { x @0 :Bool; g :group { y @1 :Float32; } }")
+    self.assertEqual(fails, ["t.capnp:A @1 was y :Int32, now y :Float32 (moved to A.g)"])
+
+  def test_pure_move_out_of_group_passes(self):
+    self.assertEqual(audit(self.OLD, "struct A { x @0 :Bool; y @1 :Int32; }"), ([], []))
+
+  def test_pure_move_into_named_union_passes(self):
+    old = "struct A { x @0 :Bool; y @1 :Int32; }"
+    self.assertEqual(audit(old, "struct A { x @0 :Bool; u :union { y @1 :Int32; z @2 :Bool; } }"), ([], []))
+
+  def test_move_between_groups_with_type_change_fails(self):
+    old = "struct A { g :group { y @1 :Int32; } }"
+    fails, _ = audit(old, "struct A { h :group { y @1 :Bool; } }")
+    self.assertEqual(len(fails), 1)
+
+  def test_group_removed_with_ordinal_gone_still_warns(self):
+    fails, warns = audit(self.OLD, "struct A { x @0 :Bool; }")
+    self.assertEqual(fails, [])
+    self.assertEqual(warns, ["t.capnp:A.g removed (1 ordinals)"])
+
+  def test_nested_struct_ordinals_do_not_mix_with_parent(self):
+    old = "struct A { x @0 :Bool; struct B { y @0 :Bool; } }"
+    self.assertEqual(audit(old, old), ([], []))
+
+
+class TestStringLiterals(unittest.TestCase):
+  def test_hash_inside_string_is_not_a_comment(self):
+    text = 'struct A { x @0 :Bool; const c :Text = "a#b"; y @1 :Int32; }'
+    self.assertEqual(ca.parse_schema(text), {"A": {0: ("x", "Bool"), 1: ("y", "Int32")}})
+
+  def test_brace_and_semicolon_inside_string_are_ignored(self):
+    text = 'struct A { x @0 :Bool; const c :Text = "};{ z @9 :Bool;"; y @1 :Int32; }'
+    self.assertEqual(ca.parse_schema(text), {"A": {0: ("x", "Bool"), 1: ("y", "Int32")}})
+
+  def test_comment_after_string_still_stripped(self):
+    text = 'struct A { x @0 :Bool; # "unterminated @5 :Bool;\n y @1 :Int32; }'
+    self.assertEqual(ca.parse_schema(text), {"A": {0: ("x", "Bool"), 1: ("y", "Int32")}})
+
+
 class TestParse(unittest.TestCase):
   def test_nested_structs_are_separate_scopes(self):
     got = ca.parse_schema("struct A { x @0 :Bool; struct B { y @0 :Bool; } }")
