@@ -300,6 +300,52 @@ class TestRouteEngine(unittest.TestCase):
       set_banner(instruction, banners, distance)
       self.assertEqual((instruction.maneuverPrimaryText, instruction.maneuverSecondaryText, instruction.showFull), expected)
 
+  def ramp_route(self):
+    """Depart, on ramp, off ramp, arrive: each step is 0.001 degrees (111.195 m) long, the arrive step has no length."""
+    def step(start, maneuver, length=111.195):
+      step = {'geometry': {'coordinates': [[start, 0], [start + length / 111195, 0]]}, 'distance': length, 'duration': 10, 'bannerInstructions': []}
+      return step if maneuver is None else {**step, 'maneuver': maneuver}
+    return [step(0, {'type': 'depart', 'modifier': 'right'}), step(0.001, {'type': 'on ramp', 'modifier': 'slight right'}),
+            step(0.002, {'type': 'off ramp', 'modifier': 'right'}), step(0.003, {'type': 'arrive', 'modifier': 'right'}, 0)]
+
+  def maneuvers_at(self, longitude):
+    self.engine.last_position = (longitude, 0)
+    self.engine.send_instruction()
+    return [(m['type'], m['modifier'], m['distance']) for m in self.last_message('navInstruction').navInstruction.to_dict().get('allManeuvers', [])]
+
+  def assert_maneuvers(self, actual, expected):
+    self.assertEqual([m[:2] for m in actual], [m[:2] for m in expected])
+    for (_, _, distance), (_, _, expected_distance) in zip(actual, expected, strict=True):
+      self.assertAlmostEqual(distance, expected_distance, delta=0.05)
+
+  def test_all_maneuvers(self):
+    self.response.json.return_value['routes'][0]['legs'][0]['steps'] = self.ramp_route()
+    self.load_route()
+    # Every maneuver ahead of the ego, nearest first, at the distance to the next one plus the steps in between.
+    self.assert_maneuvers(self.maneuvers_at(0), [('on ramp', 'slight right', 111.195), ('off ramp', 'right', 222.39), ('arrive', 'right', 333.585)])
+    self.assertEqual(self.engine.step_idx, 0)
+    self.assert_maneuvers(self.maneuvers_at(0.0005), [('on ramp', 'slight right', 55.6), ('off ramp', 'right', 166.8), ('arrive', 'right', 278)])
+    # Just past the on ramp, before the step transition: it is behind the ego and dropped.
+    self.assert_maneuvers(self.maneuvers_at(0.00105), [('off ramp', 'right', 111.195 - 5.55), ('arrive', 'right', 222.39 - 5.55)])
+    self.assertEqual(self.engine.step_idx, 0)
+    # Past the transition threshold: this message still comes from the first step, and the next from the second.
+    self.assert_maneuvers(self.maneuvers_at(0.0012), [('off ramp', 'right', 111.195 - 22.2), ('arrive', 'right', 222.39 - 22.2)])
+    self.assertEqual(self.engine.step_idx, 1)
+    self.assert_maneuvers(self.maneuvers_at(0.0012), [('off ramp', 'right', 111.195 - 22.2), ('arrive', 'right', 222.39 - 22.2)])
+    self.assert_maneuvers(self.maneuvers_at(0.0025), [('arrive', 'right', 111.195 - 55.6)])
+    self.engine.step_idx = 3  # on the arrive step there is nothing left ahead
+    self.assert_maneuvers(self.maneuvers_at(0.003), [])
+
+  def test_all_maneuvers_without_maneuver_fields(self):
+    steps = self.ramp_route()
+    del steps[1]['maneuver']  # a step without a maneuver keeps its place, with empty type and modifier
+    steps[2]['maneuver'] = None
+    del steps[3]['maneuver']['modifier']
+    self.response.json.return_value['routes'][0]['legs'][0]['steps'] = steps
+    self.load_route()
+    self.assert_maneuvers(self.maneuvers_at(0), [('', '', 111.195), ('', '', 222.39), ('arrive', '', 333.585)])
+    self.assertTrue(self.last_message('navInstruction').valid)
+
   def test_route_sent_on_change_and_periodically(self):
     sent = lambda: sum(call.args[0] == 'navRoute' for call in self.pm.send.call_args_list)  # noqa: E731
     self.sm.frame = 1

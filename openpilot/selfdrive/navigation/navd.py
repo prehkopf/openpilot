@@ -33,6 +33,22 @@ def set_banner(instruction, banners, distance_to_maneuver):
     instruction.maneuverSecondaryText = banner['secondary']['text']
 
 
+def set_all_maneuvers(instruction, route, step_idx, distance_to_maneuver):
+  """Fill allManeuvers with every maneuver still ahead of the ego, nearest first. A step's 'maneuver' is the one at
+  the start of that step, so the next is route[step_idx + 1], distance_to_maneuver ahead, and each later one is
+  further by the distances of the steps in between. type and modifier are '' when the step has none."""
+  maneuvers = []
+  distance = distance_to_maneuver
+  for step in route[step_idx + 1:]:
+    if distance >= 0:  # one just passed, before the step transition, is behind the ego
+      maneuver = step.get('maneuver') or {}
+      maneuvers.append((distance, maneuver.get('type') or '', maneuver.get('modifier') or ''))
+    distance += step['distance']
+  out = instruction.init('allManeuvers', len(maneuvers))
+  for item, (distance, maneuver_type, modifier) in zip(out, maneuvers, strict=True):
+    item.distance, item.type, item.modifier = distance, maneuver_type, modifier
+
+
 class RouteEngine:
   def __init__(self, sm, pm, params=None):
     self.sm = sm
@@ -164,6 +180,7 @@ class RouteEngine:
     # Current instruction
     msg.navInstruction.maneuverDistance = distance_to_maneuver_along_geometry
     set_banner(msg.navInstruction, banner_step['bannerInstructions'], distance_to_maneuver_along_geometry)
+    set_all_maneuvers(msg.navInstruction, self.route, self.step_idx, distance_to_maneuver_along_geometry)
 
     # Total remaining distance and time: the rest of this step, then every step after it
     remaining = 1.0 - along_geometry / max(step['distance'], 1)
