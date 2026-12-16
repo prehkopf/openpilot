@@ -14,11 +14,14 @@ default_rlogs() {  # first <users dir>/*/Documents/openpilot/rlogs that exists (
     [ -d "$d" ] && { echo "$d"; return; }
   done
 }
-FULL=0; TARGET=""; RLOGS="${RLOGS:-$(default_rlogs)}"
+release_line() {  # is $1 a published release line (a branch a push is judged against)?
+  case "$1" in ody-dev|ody-qa|ody-test|ody-next) return 0 ;; *) return 1 ;; esac
+}
+FULL=0; TARGET=""; TARGET_EXPLICIT=0; RLOGS="${RLOGS:-$(default_rlogs)}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --full) FULL=1 ;;
-    --target) TARGET="$2"; shift ;;
+    --target) TARGET="$2"; TARGET_EXPLICIT=1; shift ;;
     --rlogs) RLOGS="$2"; shift ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac; shift
@@ -84,10 +87,10 @@ step honda_safety env PYTHONPATH="$ROOT/opendbc_repo:$ROOT" python -m pytest -q 
 step ody_tests python -m pytest -q -p no:cacheprovider tools/ody/tests
 
 # 5. card + controlsd + plannerd + selfdrived from this build on a recorded Odyssey drive (newest pulled segment with openpilot long)
-#    With a target branch (a real push) a missing segment fails the run; without one it only warns.
+#    A real push (--target given, or the upstream is a release line) fails the run on a missing segment; any other run only warns.
 SEG=$(python tools/ody/replay_segments.py --pick-newest-long "$RLOGS" 2>/dev/null | tail -1)
 if [ -n "$SEG" ]; then step replay python tools/ody/replay_segments.py "$SEG"
-elif [ -n "$TARGET" ]; then
+elif [ -n "$TARGET" ] && { [ "$TARGET_EXPLICIT" = 1 ] || release_line "$TARGET"; }; then
   printf "  FAIL  %-22s no segment with openpilot long under '%s' (pass --rlogs DIR), so the own-drive replay did not run for a push to %s\n" replay "$RLOGS" "$TARGET"
   FAILS+=("replay")
 else warn "no segment with openpilot long under '$RLOGS', skipped own-drive replay"; fi

@@ -223,20 +223,43 @@ class TestPrepushMissingSegment(unittest.TestCase):
   # step 5 of prepush.sh with stubs: python finds no segment
   STUBS = 'python() { return 0; }\nstep() { echo "STEP $*"; }\nwarn() { echo "WARN $*"; WARNS+=("$*"); }\nFAILS=(); WARNS=(); RLOGS=/nonexistent\n'
 
-  def run_block(self, target):
+  def run_block(self, target, explicit=False):
+    """target / explicit as the option parser leaves them (explicit: --target was given)."""
     block = cut(r"^SEG=\$\(.*?^else warn .*?; fi$")
-    return prepush_bash(f'{self.STUBS}TARGET="$1"\n{block}\necho "FAILS=${{FAILS[*]}} WARNS=${{#WARNS[@]}}"', target)[1]
+    func = cut(r"^release_line\(\) \{.*?^\}") if "release_line()" in PREPUSH else ""  # absent: judge the block's behaviour alone
+    return prepush_bash(f'{self.STUBS}{func}\nTARGET="$1"; TARGET_EXPLICIT="$2"\n{block}\necho "FAILS=${{FAILS[*]}} WARNS=${{#WARNS[@]}}"',
+                        target, "1" if explicit else "0")[1]
 
-  def test_push_fails(self):
-    out = self.run_block("ody-next")
+  def assert_fails(self, out, target):
     self.assertIn("FAIL  replay", out)
-    self.assertIn("ody-next", out)
+    self.assertIn(target, out)
     self.assertIn("FAILS=replay WARNS=0", out)
 
-  def test_no_target_only_warns(self):
-    out = self.run_block("")
+  def assert_warns(self, out):
     self.assertIn("WARN no segment with openpilot long", out)
     self.assertIn("FAILS= WARNS=1", out)
+
+  def test_release_line_upstream_fails(self):
+    for line in ("ody-dev", "ody-qa", "ody-test", "ody-next"):
+      self.assert_fails(self.run_block(line), line)
+
+  def test_explicit_target_fails(self):
+    self.assert_fails(self.run_block("some-other-branch", explicit=True), "some-other-branch")
+
+  def test_work_branch_upstream_only_warns(self):
+    # RP-60 resolves TARGET to a work branch's own upstream (origin/t/... -> t/...): not a push to a release line
+    self.assert_warns(self.run_block("t/RP-30-swarm"))
+
+  def test_no_target_only_warns(self):
+    self.assert_warns(self.run_block(""))
+
+  def test_empty_explicit_target_only_warns(self):
+    self.assert_warns(self.run_block("", explicit=True))
+
+  def test_release_line_names_are_exact(self):
+    func = cut(r"^release_line\(\) \{.*?^\}")
+    for name, want in (("ody-next", 0), ("ody-next-old", 1), ("t/ody-next", 1), ("main", 1), ("", 1)):
+      self.assertEqual(prepush_bash(func + '\nrelease_line "$1"', name)[0], want, name)
 
 
 def scan(files):
