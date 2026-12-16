@@ -144,7 +144,10 @@ python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # ti
 python tools/ody/drive_report/stop_launch_report.py ~/rlogs/<route> [...]  # Brake Hold, op-long stops and launches
 python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires, what is in front, and how the van responded (peak aEgo, jerk, cmd, time to 2 m/s)
 python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph
+python tools/ody/drive_report/bookmarks.py ~/rlogs/<route> [...]           # every userBookmark: segment, minute, speed, engaged / op long, DEC, alert, the 10 s before; lost wheel bookmarks
 ```
+
+`bookmarks.py` lists the bookmarks (steering-wheel double-tap of CANCEL, or a screen tap) so each moment is easy to find in the logs later. It uses the same segment glob and numeric segment sort as `stop_launch_report.py`. One line per bookmark shows the segment, minutes into the drive (counted from the first message the report reads), speed, engaged (`selfdriveState.enabled`), op long (`carControl.longActive`), DEC (`off`, `idle`, or state and reason) and the alert on screen (`alertText1 / alertText2`, or `none`). The 10 s before shows min to max aEgo, brake pressed, gas pressed and steering override (`steeringPressed`), or "no carState" if the window is empty. A `wheelBookmarkCount` step (selfdriveStateSP) with no `userBookmark` within 1 s is listed as a lost wheel bookmark; a count that drops back to 0 (selfdrived restarted) is not a step. A route with no bookmarks prints `bookmarks: none`.
 
 What to look at after a drive:
 
