@@ -1,0 +1,10 @@
+{
+  "_comment": "Upstream PRs that README.md (Roadmap: 'Watching upstream', 'Later', 'Decided against') is waiting on. Read by watch_upstream.py. Each entry: repo (owner/name), pr (number), reason (one line). Add 'expect': 'open' only if you want something else than the default.",
+  "prs": [
+    {"repo": "commaai/opendbc", "pr": 3165, "reason": "keeps openpilot accelerating while the gas is pressed; changes panda safety for every brand, waits for comma to merge it"},
+    {"repo": "commaai/openpilot", "pr": 39105, "reason": "would revert AccelBoost, which this build has; stays until comma explains the revert"},
+    {"repo": "commaai/openpilot", "pr": 39108, "reason": "calibration hysteresis experiment, watched for later"},
+    {"repo": "sunnypilot/sunnypilot", "pr": 1767, "reason": "detailed onroad view for the comma four, watched for later"},
+    {"repo": "sunnypilot/sunnypilot", "pr": 2049, "reason": "lane change: a nudge can override the road-edge block (README 'Later')"}
+  ]
+}
