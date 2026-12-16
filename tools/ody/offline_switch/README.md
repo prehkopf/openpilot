@@ -32,12 +32,22 @@ flowchart LR
   source["Verified local Git pins"] --> objects["Shallow Git objects and verified LFS cache"]
   objects --> restored["Relocated, hydrated source checkout"]
   restored --> verify["Recursive pin, Git diff and LFS checks"]
-  verify --> updater["Pinned PC updater with isolated OverlayFS"]
+  verify --> runtime["Add and verify native PC artifacts"]
+  runtime --> updater["Updater and native Params from the relocated checkout"]
+  updater --> teardown["Unmount and reverify the source and runtime"]
 ```
 
 All three relocated checkouts retained their published branch and origin, initialized all seven exact submodules, and rehydrated 295 LFS files each. The stock updater's Git diff was clean on all three. The same native updater fixture then mounted each recovered checkout, reported its exact commit and origin, and returned to idle after the blocked Git check. This runs the pinned native updater from the verified PC build against the relocated checkout. The direct updater regression retained its earlier checksum.
 
 Kennesaw and Ideal each needed two checkout-local LFS attribute entries under `.git/info/attributes` for the large driving warps. Etowah needed none. The three source checkouts, including Git metadata and private LFS caches, used 5,981,937,664 allocated bytes on PC ext4. Git metadata outside the LFS stores used 71,225,344 bytes and the three independent caches used 2,825,445,376 bytes. A checksum inventory found 302 distinct LFS objects across the three pins, or 1,751,519,232 bytes of file blocks if stored once on the same filesystem, before directory overhead. That is a shared-cache estimate. The final ARM runtime still needs its prebuilt artifacts and measured allocation with the chosen layout. Report SHA-256 `1edd72bcb8aab55120044f40ab675f54ad514ab7031ea30430d69c64b0dc1bf8`. [Portable source and updater QA](portable-source-qa.json)
+
+### Native updater from the relocated checkout
+
+Run the same bench with `--native-runtime` to assemble the inventoried PC binaries and generated models inside the relocated checkout. It compares the staged files to the verified native worktree, checks where the updater and native Params loaded from, and verifies the artifact inventory and recursive Git state again after explicit OverlayFS unmount. The host Python environment still supplies Python packages. [Portable native runtime QA](portable-native-runtime-qa.json)
+
+All three pins passed. A separate `sha256sum` pass over the original worktrees matched all 29 inventoried artifacts per build. The three combined PC checkouts used 6,752,313,344 allocated bytes with their individual Git and LFS caches, before active and recovery copies. The report records startup and the offline update check. The model execution and handoff matrix below used the separate sealed model smoke layout. Report SHA-256 `bc112db25a55c4f0819d905b76dc446056b1f61a5f08a3842a9b2f71c577c367`.
+
+The stock updater creates an empty `.overlay_init` canary in the active app root at startup and removes it after the offline Git check fails. The overlay remains mounted even after the marker disappears and the updater exits. Keep the marker out of the sealed recovery copy and verify mount state directly before any exchange. [OverlayFS changes to underlying filesystems](https://docs.kernel.org/filesystems/overlayfs.html#changes-to-underlying-filesystems)
 
 ## Exact-source Panda comparison
 

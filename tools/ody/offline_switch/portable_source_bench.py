@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 from bench import BenchError
 from run_source_bench import REVISIONS
+from runtime_inventory import inventory
 from source_inventory import InventoryError, verify_checkout
 from updater_bench import ENV, ORIGIN, _require_bench, _verify_updater
 
@@ -145,7 +146,18 @@ def _materialize(root: Path, snapshot: dict) -> dict:
           "attribute_overrides": sorted(overrides), "children": children}
 
 
-def _verify_build(source: Path, parent: Path, branch: str, revision: str) -> dict:
+def _stage_runtime(source: Path, recovered: Path, branch: str) -> dict:
+  expected = inventory(source, branch, "x86_64")
+  for name in expected["artifacts"]:
+    destination = _path(recovered, name)
+    if not destination.exists():
+      destination.parent.mkdir(parents=True, exist_ok=True)
+      shutil.copy2(_path(source, name), destination)
+  _require(inventory(recovered, branch, "x86_64") == expected, "relocated runtime artifacts differ from the verified native build")
+  return expected
+
+
+def _verify_build(source: Path, parent: Path, branch: str, revision: str, *, native_runtime: bool) -> dict:
   manifest = verify_checkout(source, revision)
   prepared = parent / "prepared"
   recovered = parent / "active"
@@ -161,24 +173,39 @@ def _verify_build(source: Path, parent: Path, branch: str, revision: str) -> dic
   for item in recovered.rglob("*"):
     if item.is_symlink():
       _require(not item.readlink().is_absolute() and item.resolve().is_relative_to(recovered), "tracked link escaped the portable snapshot")
-  allocated = _files_bytes(recovered)
-  updater = _verify_updater(parent, source, branch, revision)
-  return {"inventory": manifest, "storage": storage, "allocated_bytes": allocated,
-          "git_diff_clean": True, "initialized_submodules": len(status), "shallow_without_external_objects": True, "updater": updater}
+  report = {"inventory": manifest, "storage": storage, "allocated_bytes": _files_bytes(recovered), "git_diff_clean": True,
+            "initialized_submodules": len(status), "shallow_without_external_objects": True}
+  if not native_runtime:
+    return {**report, "updater": _verify_updater(parent, source, branch, revision)}
+
+  runtime = _stage_runtime(source, recovered, branch)
+  combined_bytes = _files_bytes(recovered)
+  _require(not os.path.lexists(recovered / ".overlay_init"), "fresh portable checkout already has an updater canary")
+  updater = _verify_updater(parent, recovered, branch, revision)
+  _require(inventory(recovered, branch, "x86_64") == runtime, "runtime or recursive source changed during updater startup")
+  _require(not _git(recovered, "diff", "--submodule=diff"), "stock updater left a source diff in the selected app")
+  return {**report, "updater": updater, "native_runtime": {
+    "allocated_bytes_with_git_and_lfs": combined_bytes, "artifacts": runtime["artifacts"],
+    "updater_and_native_params_loaded_from_relocated_app": True,
+    "active_root_canary_created_on_start_and_removed_on_offline_check_failure": True,
+    "runtime_and_git_verified_after_unmount": True,
+  }}
 
 
 def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("checkouts", type=Path, help="parent of the three exact hydrated worktrees")
+  parser.add_argument("--native-runtime", action="store_true", help="stage verified Linux x86-64 artifacts and run the updater from the relocated app")
   args = parser.parse_args()
   try:
     _require_bench()
     reports = {}
     for branch, revision in REVISIONS.items():
       with TemporaryDirectory(prefix="rp75-updater-portable-") as scratch:
-        reports[branch] = _verify_build(args.checkouts.resolve() / branch, Path(scratch), branch, revision)
-    print(json.dumps({"scope": "relocated exact Git/LFS source snapshots with isolated native updater startup", "builds": reports},
-                     indent=2, sort_keys=True))
+        reports[branch] = _verify_build(args.checkouts.resolve() / branch, Path(scratch), branch, revision, native_runtime=args.native_runtime)
+    scope = ("exact local Git/LFS source and inventoried PC artifacts with updater startup from the same relocated app" if args.native_runtime
+             else "relocated exact Git/LFS source snapshots with isolated native updater startup")
+    print(json.dumps({"scope": scope, "builds": reports}, indent=2, sort_keys=True))
   except (BenchError, InventoryError, OSError, subprocess.SubprocessError) as exc:
     parser.exit(1, f"RP-75 portable source bench failed: {exc}\n")
 

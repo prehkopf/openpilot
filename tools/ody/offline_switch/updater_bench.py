@@ -79,6 +79,7 @@ def _verify_build(root: Path, checkout: Path, build: str, revision: str) -> dict
 def _verify_updater(root: Path, checkout: Path, build: str, revision: str) -> dict:
   app, stage, lock = (root / name for name in ("active", "staging", "updater.lock"))
   merged = stage / "merged"
+  canary = app / ".overlay_init"
   env = _bench_environment(root, checkout)
   argv = [sys.executable, "-B", str(Path(__file__).resolve()), "--child", str(root), str(checkout), build, revision]
 
@@ -97,6 +98,8 @@ def _verify_updater(root: Path, checkout: Path, build: str, revision: str) -> di
       _require(ready == {"phase": "ready", "build": build, "revision": revision, "origin": ORIGIN, "state": "idle", "failures": 0},
                f"unexpected updater startup receipt: {ready}")
       _require(merged.is_mount(), "stock updater did not mount the selected app")
+      _require(canary.is_file() and not canary.is_symlink() and canary.stat().st_size == 0,
+               "stock updater did not create the expected active-root canary")
       try:
         with _hold_lock(lock):
           raise BenchError("updater did not keep its lock while idle")
@@ -107,6 +110,7 @@ def _verify_updater(root: Path, checkout: Path, build: str, revision: str) -> di
       child.send_signal(signal.SIGUSR1)
       offline = _read_report(reader, logs)
       _require(offline == {**ready, "phase": "offline-check", "failures": 1}, f"unexpected offline updater receipt: {offline}")
+      _require(not os.path.lexists(canary), "the failed stock update check left the active-root canary behind")
       _require(not os.path.lexists(stage / "finalized/.overlay_consistent"), "offline updater finalized an app")
       _require(_git(app, "rev-parse", "HEAD") == revision and _git(app, "remote", "get-url", "origin") == ORIGIN,
                "offline updater changed the active selection")
@@ -137,9 +141,12 @@ def _configure_updater(root: Path, checkout: Path, build: str, revision: str, wr
            and os.environ.get("UPDATER_STAGING_ROOT") == str(stage) and os.environ.get("UPDATER_LOCK_FILE") == str(lock)
            and os.environ.get("GIT_ALLOW_PROTOCOL") == "", "updater environment escaped scratch")
 
+  from openpilot.common import params as params_module
   from openpilot.system.updated import updated
 
   _require(Path(updated.__file__).resolve() == checkout / UPDATED and not updated.AGNOS, "the wrong updater module was imported")
+  _require(Path(params_module.lib._name).resolve() == checkout / "openpilot/common/libparams_c.so",
+           "the updater loaded native Params outside the selected checkout")
   _require(updated.STAGING_ROOT == str(stage) and updated.LOCK_FILE == str(lock), "the updater opened paths outside scratch")
   updated.BASEDIR = str(app)
   updated.OVERLAY_INIT = app / ".overlay_init"
