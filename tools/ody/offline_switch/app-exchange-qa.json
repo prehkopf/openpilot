@@ -1,0 +1,178 @@
+{
+  "regular_files_per_bundle": {
+    "ody-dev": 4358,
+    "ody-next": 4327,
+    "ody-test": 4344
+  },
+  "scope": "native x86 model smoke from exchanged scratch application directories",
+  "selected": [
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 285 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "native_settings_verified": true,
+        "phase": "initialize",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    },
+    {
+      "build": "ody-test",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 258 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "settings": {
+        "build": "ody-test",
+        "native_settings_verified": true,
+        "phase": "initialize",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    },
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 261 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    },
+    {
+      "build": "ody-next",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 263 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "settings": {
+        "build": "ody-next",
+        "native_settings_verified": true,
+        "phase": "initialize",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+      }
+    },
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 295 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    },
+    {
+      "build": "ody-test",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 285 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "settings": {
+        "build": "ody-test",
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    },
+    {
+      "build": "ody-next",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 256 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "settings": {
+        "build": "ody-next",
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+      }
+    },
+    {
+      "build": "ody-test",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 285 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "settings": {
+        "build": "ody-test",
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    },
+    {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 287 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      }
+    }
+  ],
+  "unconfirmed_trial_fallbacks": {
+    "ody-next": {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 331 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      },
+      "unconfirmed_settings_write": {
+        "build": "ody-next",
+        "native_settings_verified": true,
+        "phase": "unconfirmed",
+        "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+      }
+    },
+    "ody-test": {
+      "build": "ody-dev",
+      "model_smoke": [
+        "driver monitoring: 553 outputs, 286 ms, finite=True",
+        "driving model: 21 outputs, finite=True"
+      ],
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "settings": {
+        "build": "ody-dev",
+        "native_settings_verified": true,
+        "phase": "resume",
+        "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+      },
+      "unconfirmed_settings_write": {
+        "build": "ody-test",
+        "native_settings_verified": true,
+        "phase": "unconfirmed",
+        "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+      }
+    }
+  }
+}

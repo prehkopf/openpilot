@@ -13,8 +13,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from app_exchange import DirectoryHandoff, HandoffStatus
-from bench import BenchError, BootAttempt, Bundle
+from bench import PANDA_APP, PANDA_BOOTSTUB, BenchError, BootAttempt, Bundle
 from bench_lifecycle import RUNTIME_MANIFEST, run_models
+from panda_firmware import verify_h7
 from run_source_bench import BASELINE, PLATFORM_FILES, REVISIONS
 from runtime_inventory import inventory
 from settings_native import run_settings
@@ -55,6 +56,10 @@ def _stage(checkout: Path, name: str, destination: Path) -> Bundle:
       raise BenchError(f"artifact changed during staging: {source}")
     hashes[relative] = digest
   verify_checkout(checkout, REVISIONS[name])
+  for bundled, runtime in PLATFORM_FILES.items():
+    if hashes[bundled] != hashes[runtime]:
+      raise BenchError(f"staged platform record differs from the app's runtime file: {runtime}")
+  verify_h7(checkout / "panda", (destination / PANDA_APP).read_bytes(), (destination / PANDA_BOOTSTUB).read_bytes())
   manifest = json.dumps({"build": name, "revision": REVISIONS[name], "artifacts": hashes}, sort_keys=True).encode()
   (destination / RUNTIME_MANIFEST).write_bytes(manifest)
   hashes[RUNTIME_MANIFEST] = hashlib.sha256(manifest).hexdigest()

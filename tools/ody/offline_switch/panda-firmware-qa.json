@@ -1,0 +1,235 @@
+{
+  "handoffs": [
+    {
+      "build": "ody-dev",
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+    },
+    {
+      "build": "ody-test",
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+    },
+    {
+      "build": "ody-dev",
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+    },
+    {
+      "build": "ody-next",
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+    },
+    {
+      "build": "ody-dev",
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+    },
+    {
+      "build": "ody-test",
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+    },
+    {
+      "build": "ody-next",
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b"
+    },
+    {
+      "build": "ody-test",
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124"
+    },
+    {
+      "build": "ody-dev",
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+    }
+  ],
+  "inventories": {
+    "ody-dev": {
+      "lfs_bytes": 945829543,
+      "lfs_files": 295,
+      "panda_firmware": {
+        "app_sha256": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8",
+        "app_signature_sha256": "53af68001a56869973010480715d282391b3494b32dff40aa3d6fb538844cc9a",
+        "app_signature_verified_as": "debug",
+        "bootstub_embedded_trust_records": [
+          "release",
+          "debug"
+        ],
+        "bootstub_sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7",
+        "panda_revision": "9b969b15bf3e822567eb266cfae679353e167088",
+        "signed_footer_version": 2
+      },
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "submodules": {
+        "msgq_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+          "submodules": {}
+        },
+        "opendbc_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "46fce3bb38e166dd6e2ff04877e0da089670350b",
+          "submodules": {}
+        },
+        "openpilot/sunnypilot/neural_network_data": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "03cac2d30e111e0689c0429cb8c1fe6cb5a905af",
+          "submodules": {}
+        },
+        "panda": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "9b969b15bf3e822567eb266cfae679353e167088",
+          "submodules": {}
+        },
+        "rednose_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "28d4a7f69e80e1c3e0d24ca0733d7daeaeade3d0",
+          "submodules": {}
+        },
+        "teleoprtc_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "1aa8fc433bef1519a95c0700c96258c3be6dfb34",
+          "submodules": {}
+        },
+        "tinygrad_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "92b742f711c7d216fd3ed7a46a30a959e3c43bd4",
+          "submodules": {}
+        }
+      }
+    },
+    "ody-next": {
+      "lfs_bytes": 926033247,
+      "lfs_files": 295,
+      "panda_firmware": {
+        "app_sha256": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8",
+        "app_signature_sha256": "53af68001a56869973010480715d282391b3494b32dff40aa3d6fb538844cc9a",
+        "app_signature_verified_as": "debug",
+        "bootstub_embedded_trust_records": [
+          "release",
+          "debug"
+        ],
+        "bootstub_sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7",
+        "panda_revision": "9b969b15bf3e822567eb266cfae679353e167088",
+        "signed_footer_version": 2
+      },
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "submodules": {
+        "msgq_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+          "submodules": {}
+        },
+        "opendbc_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "6c9f3cdae26b73d537f5f092dcea104d5c2cf5c5",
+          "submodules": {}
+        },
+        "openpilot/sunnypilot/neural_network_data": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "03cac2d30e111e0689c0429cb8c1fe6cb5a905af",
+          "submodules": {}
+        },
+        "panda": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "9b969b15bf3e822567eb266cfae679353e167088",
+          "submodules": {}
+        },
+        "rednose_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "28d4a7f69e80e1c3e0d24ca0733d7daeaeade3d0",
+          "submodules": {}
+        },
+        "teleoprtc_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "1aa8fc433bef1519a95c0700c96258c3be6dfb34",
+          "submodules": {}
+        },
+        "tinygrad_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "69fd4d34d4430036378aba2b43f9d339cdd6ea73",
+          "submodules": {}
+        }
+      }
+    },
+    "ody-test": {
+      "lfs_bytes": 945829543,
+      "lfs_files": 295,
+      "panda_firmware": {
+        "app_sha256": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8",
+        "app_signature_sha256": "53af68001a56869973010480715d282391b3494b32dff40aa3d6fb538844cc9a",
+        "app_signature_verified_as": "debug",
+        "bootstub_embedded_trust_records": [
+          "release",
+          "debug"
+        ],
+        "bootstub_sha256": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7",
+        "panda_revision": "9b969b15bf3e822567eb266cfae679353e167088",
+        "signed_footer_version": 2
+      },
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "submodules": {
+        "msgq_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "e7396e76dadbb49e374d4b664ff6bbb43a39bcb0",
+          "submodules": {}
+        },
+        "opendbc_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "0005f6b5cadd4d673159a581d66273ddcdea24e5",
+          "submodules": {}
+        },
+        "openpilot/sunnypilot/neural_network_data": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "03cac2d30e111e0689c0429cb8c1fe6cb5a905af",
+          "submodules": {}
+        },
+        "panda": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "9b969b15bf3e822567eb266cfae679353e167088",
+          "submodules": {}
+        },
+        "rednose_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "28d4a7f69e80e1c3e0d24ca0733d7daeaeade3d0",
+          "submodules": {}
+        },
+        "teleoprtc_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "1aa8fc433bef1519a95c0700c96258c3be6dfb34",
+          "submodules": {}
+        },
+        "tinygrad_repo": {
+          "lfs_bytes": 0,
+          "lfs_files": 0,
+          "revision": "92b742f711c7d216fd3ed7a46a30a959e3c43bd4",
+          "submodules": {}
+        }
+      }
+    }
+  },
+  "platform_sha256": {
+    "platform/agnos.json": "c581f89ea1fa16814c4f1965cb2113d2e8c628dfa88d5f210bf2f0917cad6693",
+    "platform/bootstub.panda_h7.bin": "6080d2165b23330aafd8a76f41e7bac808938e0fa70e31588b8d725d55ef0fd7",
+    "platform/panda_h7.bin.signed": "77300e8bbcfb9d2c043a88c27ed5bc0af8c9734761389d2e8546b3ee5aeb4ce8"
+  },
+  "scope": "offline source preflight with bench firmware artifacts",
+  "unconfirmed_trial_fallbacks": {
+    "ody-next": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+    "ody-test": "a8522a1463ddb8236a3ca867e056b7043fd79e31"
+  }
+}

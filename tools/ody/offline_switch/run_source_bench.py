@@ -12,6 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from bench import AGNOS_MANIFEST, PANDA_APP, PANDA_BOOTSTUB, BenchError, BenchSelector, Bundle
+from panda_firmware import verify_h7
 from source_inventory import InventoryError, verify_checkout
 
 
@@ -33,6 +34,7 @@ def _source_bundle(checkout: Path, output: Path, revision: str) -> tuple[Bundle,
   (output / "platform").mkdir(parents=True)
   for name, source in PLATFORM_FILES.items():
     shutil.copyfile(checkout / source, output / name)
+  report["panda_firmware"] = verify_h7(checkout / "panda", (output / PANDA_APP).read_bytes(), (output / PANDA_BOOTSTUB).read_bytes())
   (output / "source.json").write_text(json.dumps(report, sort_keys=True), encoding="utf-8")
   hashes = {}
   for name in (*PLATFORM_FILES, "source.json"):

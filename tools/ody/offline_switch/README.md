@@ -23,6 +23,10 @@ The regular sunnypilot LFS endpoint returned 404 for two `ody-next` objects. The
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.
 
+The source and application runners now verify the H7 signed length, version footer and full app signature against the pinned public trust keys. The application runner also compares its platform records with the copies at the active runtime paths. All three exact apps verified under the debug key only. The separately hashed bootstubs contained both pinned public trust records. The pinned Panda C verifier independently confirmed the signer and rejected an altered signature across all three builds. The bench verifier additionally rejected a changed payload, length, footer, trailing data and missing bootstub trust record. The source handoff report SHA-256 is `df28b316ce84da3dd1f3c5923188ab4b87b2126a488bc6f1a47c2ec8c10a5c02`. [Source handoff report](panda-firmware-qa.json)
+
+The locally cached stock comma four staging package at `4cbaf87aa42dba546c8b9cc019bf1a6a6733d2e7` served as a release-signed control. Its app passed under the same pinned release key. The stock bootstub also embedded both public records. Actual boot policy depends on the bootstub code and build configuration. Stock app SHA-256 `05438547248ecc4d14fdec82f22f28704119d76b6dc3eac6768f5664a3d53b00`, stock bootstub SHA-256 `abe5fde542d4acac98677d00f78d8abf9776ad8f5f04fbd2f142b495b8766427`.
+
 The bench extracted the two package archives into its own directory. The archive hashes matched the Ubuntu package index. GCC `15:13.2.rel1-2` was `519a5d0e5292a4b4861f69ae96e8918149bfd1646072ca53451ccfb8c5a91948`. Binutils `2.42-1ubuntu1+23` was `2aab2d6a7e4c21ce33462f8b52b972e2a8e4597e79b5add5502e2d1f3e543472`.
 
 | Artifact | Bytes | Common SHA-256 |
@@ -59,6 +63,8 @@ This runs the exact checked-in Python settings profiles with in-memory stores an
 The application exchange runner also checks settings from the selected x86 payload under its runtime lease. Each child loads the active app's native Params library and uses a distinct scratch `PARAMS_ROOT` with the default `d` name. The probe checks startup clears, invokes the device migration on synthetic values, fills defaults and applies the exact profile. A fresh process then reopens that build's store and verifies the typed overrides and the timer file before the handoff is acknowledged. Both unconfirmed candidate trials exercise a native timer write before the runner restores Kennesaw and checks its independent store. The model smoke has its own scratch Params root.
 
 With networking disabled, the exact three x86 payloads passed nine selections over all six directed switches. The bench verified three native settings initializations, six reopens, and both Kennesaw fallbacks. In the unconfirmed trials, Ideal wrote a synthetic timer of 121 minutes and Etowah wrote 46 minutes. Kennesaw reopened at its original 90-minute fixture on both fallbacks and passed the driving and monitoring smoke checks again. Report SHA-256 `79efa7a3550b2d08e69700c3d02f0ecadfefcec890b20ac2fd6fa5e40303c039`.
+
+A repeat with the firmware gate enabled passed the nine selections and both settings and model fallbacks again. All 80 focused tests passed. Repeat report SHA-256 `7d907629f4e6a71a04bcd2d69e6a8f733b2e5d31f58759501422767984e58ace`. [Application exchange report](app-exchange-qa.json)
 
 An off-device negative check supplied a different scratch root to the settings child. It exited before opening Params. The model-child regression test also verifies that an inherited Params root cannot override the intended scratch path.
 
