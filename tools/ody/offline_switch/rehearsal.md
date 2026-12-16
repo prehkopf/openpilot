@@ -45,6 +45,15 @@ An offline fixture used the exact updater lock-acquisition code and manager `Pyt
 
 The exact pins read the manager's `BLOCK` list once, at manager startup. The updater also reads `DisableUpdates` at startup and exits when the flag is set. Neither path provides a reversible pause in the same running manager. The launcher uses `/data/safe_staging` directly while the updater supports `UPDATER_STAGING_ROOT`. A private updater directory alone leaves the launcher's original staging check active.
 
+The isolated stock launcher bench reproduced the two moves on all three exact pins under the default updater lock. Killing the launcher after its first move left `/data/openpilot` absent in the fixture. An owned bench launch rejected both occupied leases and unresolved fixed staging. It proceeded only after the staging paths were clear and the selected app was present. [Stock launcher QA](README.md#exact-stock-launcher-and-update-staging)
+
+| Observed launcher state | Parked rehearsal gate |
+| --- | --- |
+| Launcher or updater is active, or an updater overlay remains mounted | Defer until the exclusive owner can verify process exit and unmount. |
+| Finalized marker or old backup remains | Preserve the staging and keep the selector closed. Identify the pending update and confirm the currently selected app. |
+| Active path is missing | Keep the launcher closed. Use the separately approved recovery path after verifying the sealed baseline. |
+| Selected app, ownership, storage and parked evidence all agree | Launch under the approved supervisor and verify the app, settings and manager before resuming the updater. |
+
 Keep updater target selection out of any per-build settings migration. `UpdaterTargetRemote` persists across manager starts. Exact Etowah applies that value to its overlay's Git origin without the fork allowlist check present in Kennesaw and Ideal. Verify the selected build's expected origin and branch before resuming the updater, with an explicit policy for pending online update requests. Etowah remains pinned for RP-75. RP-67 tracks the allowlist change separately.
 
 The scratch controller now checks its own process mount table before selecting or exchanging a build and before confirming readiness. The PC test leaves an actual updater-style OverlayFS mount present with an available lock and no finalized marker. The controller blocks while the mount exists and completes after clean unmount. A separate test inserts a mount record after staging and verifies protected Kennesaw recovery. On the device, the approved handoff still needs all writer processes accounted for and the mount state from their actual namespaces. A mount table shows only its process's namespace. [Linux mount table format](https://www.man7.org/linux/man-pages/man5/proc_pid_mountinfo.5.html) · [OverlayFS offline changes](https://docs.kernel.org/filesystems/overlayfs.html#changes-to-underlying-filesystems)

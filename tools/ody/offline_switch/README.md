@@ -159,6 +159,18 @@ A private pipe carries a bounded receipt with the current trial token, active ma
 
 With networking disabled, the leased runner passed all nine selected-directory smoke checks and both Kennesaw fallbacks. Each staged bundle added one manifest file to the earlier exchange payload. Report SHA-256 `82d4e9a13e682e523b99da70b9c05109850c6c955ae4c724e970838a24e29ffd`. The final focused tests also verify that duplicate receipt fields are rejected.
 
+## Exact stock launcher and update staging
+
+The launcher bench copies the three exact published launcher scripts into a disposable root for each build. Only the stock launcher and ordinary filesystem utilities run there. The launcher runs as an unprivileged child under a scratch `/data`, with a manager receipt fixture and no AGNOS or vehicle interfaces. The host starts the runner in a private network and mount namespace. [Linux chroot command](https://man7.org/linux/man-pages/man1/chroot.1.html)
+
+```bash
+unshare --net --mount --propagation private -- python -B tools/ody/offline_switch/launcher_bench.py /path/to/three-worktree-parent
+```
+
+All three stock launchers consumed a finalized fixture despite the default updater lock being held. Stopping the launcher process immediately after the first move left the active name missing, with the prior app and finalized update still present at their staging paths. The guarded bench launch checked both leases and fixed staging before starting the selected app. It refused either occupied lease, finalized staging and the interrupted restart. Clear staging reached the fixture manager with the expected revision and app path. The report includes the nine exact script checksums. Report SHA-256 `3538cba544263acb55b31320017db4be833e0c0ac9b39c4523e39a92f8ce2665`. [Launcher QA report](launcher-qa.json) · [Linux advisory locks](https://man7.org/linux/man-pages/man2/flock.2.html#NOTES)
+
+This proves the stock launcher and proposed ownership checks in an app-only fixture. Production still needs one supervisor to own every relevant launcher and updater entry point, apply the same checks to their actual paths and mounts, and verify the selected manager and normal updater resume. [Rehearsal decision criteria](rehearsal.md#updater-ownership-during-a-handoff)
+
 ## Runtime artifacts
 
 ```bash

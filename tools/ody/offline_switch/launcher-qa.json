@@ -1,0 +1,44 @@
+{
+  "builds": {
+    "ody-dev": {
+      "guarded_clean_launch": true,
+      "held_leases_and_finalized_stage_refused": true,
+      "interrupted_stage_refused": true,
+      "revision": "a8522a1463ddb8236a3ca867e056b7043fd79e31",
+      "scripts_sha256": {
+        "launch_chffrplus.sh": "a8ebaeddcbf7abe18928db25573f82bab097869b6e592e83c47f370223f1d6eb",
+        "launch_env.sh": "3317160d7c1f69b7abf3243a997720a68a37d6fda1e84b58c45567e0028ae4c8",
+        "launch_openpilot.sh": "4953c87b2246a0b7032eb78001043674aeca3b7da0e6566f0c12cfc96e69e91d"
+      },
+      "stock_can_install_with_updater_lock_held": true,
+      "stock_cut_leaves_active_path_missing": true
+    },
+    "ody-next": {
+      "guarded_clean_launch": true,
+      "held_leases_and_finalized_stage_refused": true,
+      "interrupted_stage_refused": true,
+      "revision": "5fcbf52db3f4962ec7ae6a04702169a00d00692b",
+      "scripts_sha256": {
+        "launch_chffrplus.sh": "f7b45eca535131c82747798f3cacbb9c79bed98db5d9ee5c343e19fc0a76bb6a",
+        "launch_env.sh": "3317160d7c1f69b7abf3243a997720a68a37d6fda1e84b58c45567e0028ae4c8",
+        "launch_openpilot.sh": "4953c87b2246a0b7032eb78001043674aeca3b7da0e6566f0c12cfc96e69e91d"
+      },
+      "stock_can_install_with_updater_lock_held": true,
+      "stock_cut_leaves_active_path_missing": true
+    },
+    "ody-test": {
+      "guarded_clean_launch": true,
+      "held_leases_and_finalized_stage_refused": true,
+      "interrupted_stage_refused": true,
+      "revision": "d25ed6c5947ab2881e14eede1e9e0228c7180124",
+      "scripts_sha256": {
+        "launch_chffrplus.sh": "f7b45eca535131c82747798f3cacbb9c79bed98db5d9ee5c343e19fc0a76bb6a",
+        "launch_env.sh": "3317160d7c1f69b7abf3243a997720a68a37d6fda1e84b58c45567e0028ae4c8",
+        "launch_openpilot.sh": "4953c87b2246a0b7032eb78001043674aeca3b7da0e6566f0c12cfc96e69e91d"
+      },
+      "stock_can_install_with_updater_lock_held": true,
+      "stock_cut_leaves_active_path_missing": true
+    }
+  },
+  "scope": "exact stock launcher scripts in isolated app-only staging fixtures"
+}
