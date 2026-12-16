@@ -116,7 +116,8 @@ sequenceDiagram
   participant E as Directory exchange
   participant M as Pinned manager controls
   participant U as Pinned updater
-  E->>M: Verify active app and its settings
+  E->>E: Verify the app, settings and updater destination
+  E->>M: Admit the pinned updater target
   M->>U: Start the selected updater
   E->>E: Refuse a switch while the updater holds its lock
   U->>U: Check with Git transports disabled
@@ -127,6 +128,16 @@ sequenceDiagram
 ```
 
 The stock updater ran after all nine selections and after both protected Kennesaw recoveries. The handoff refused all 22 probes, one while the updater held the lock and one while its overlay remained mounted after exit at each boot. The confirmed journal and settings directory stayed intact, and the bundle verified again after unmount. The updater receipts, settings and model results matched the earlier separate benches apart from model timing. Report SHA-256 `c2426207f8d8df5873f4d712ab75ab79ab330d9d4567b7ea9c33589539fd428a`. [Managed exchange QA](managed-exchange-qa.json)
+
+### Admit the selected updater destination
+
+```bash
+unshare --net --mount --propagation private -- env GIT_ALLOW_PROTOCOL= GIT_OPTIONAL_LOCKS=0 python -B tools/ody/offline_switch/run_app_exchange.py /path/to/three-worktree-parent --destination-faults
+```
+
+Before spawning the updater worker and again before its managed entry starts, the bench checks the selected Git branch and commit, the single configured origin, and the effective origin after Git URL rewrites. The selected Params directory must stay the same. A saved branch may be absent or match the selected branch. A saved remote may be absent, empty, or match the exact fork URL. A disabled updater stays stopped. An invalid or conflicting value leaves the confirmed journal and saved request intact. [Git effective remote URLs](https://git-scm.com/docs/git-remote)
+
+The fault matrix uses each pinned build's native Params to save a conflicting branch, an alternate remote and the updates-disabled preference. The stock remote behavior is observed in an isolated scratch Git directory under disabled transports. The real managed entry must refuse each request before startup. The fixture restores the previously verified synthetic values and proceeds with the normal selection and recovery matrix.
 
 ## Exact-source Panda comparison
 

@@ -17,10 +17,10 @@ from tempfile import TemporaryDirectory
 from app_exchange import _hold_lock
 from bench import BenchError
 from run_source_bench import REVISIONS
-from settings_native import scratch_store
 from source_inventory import InventoryError, verify_checkout
 from updater_bench import (
   ENV, ORIGIN, UPDATED, _bench_environment, _configure_updater, _git, _read_report, _require, _require_bench, _stage_checkout, _updater_paths,
+  verify_update_destination,
 )
 
 
@@ -154,8 +154,7 @@ def _exercise(checkout: Path, build: str, revision: str) -> dict:
 
 
 def exercise_active(active: Path, build: str, revision: str, observe: Callable[[bytes], None]) -> dict:
-  _require_bench()
-  scratch_store(active, build).identity()
+  verify_update_destination(active, build, revision)
   with TemporaryDirectory(prefix="rp75-updater-run-", dir=active.parent) as scratch:
     return _run_manager(Path(scratch), active, build, revision, observe)
 

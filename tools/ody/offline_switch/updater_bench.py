@@ -7,6 +7,7 @@ import os
 import select
 import signal
 import socket
+import stat
 import subprocess
 import sys
 from functools import partial
@@ -26,6 +27,10 @@ ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C", "GIT_CONFIG_GLOBA
        "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1", "GIT_LFS_SKIP_SMUDGE": "1", "GIT_OPTIONAL_LOCKS": "0", "GIT_ALLOW_PROTOCOL": ""}
 
 
+class DestinationRefused(BenchError):
+  """The owned updater must stay stopped with these settings or Git configuration."""
+
+
 def _require(condition: bool, message: str) -> None:
   if not condition:
     raise BenchError(message)
@@ -43,6 +48,49 @@ def _git(cwd: Path, *args: str, local_clone: bool = False) -> str:
     return subprocess.check_output(["git", *args], cwd=cwd, env=env, stderr=subprocess.STDOUT, text=True, timeout=45).strip()
   except subprocess.CalledProcessError as exc:
     raise BenchError(f"scratch git {args[0]} failed: {exc.output.strip()}") from exc
+
+
+def _setting_bytes(directory: int, key: str) -> bytes | None:
+  try:
+    fd = os.open(key, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+  except FileNotFoundError:
+    return None
+  except OSError as exc:
+    raise DestinationRefused(f"cannot read {key} from the selected settings store") from exc
+  with os.fdopen(fd, "rb") as stream:
+    info = os.fstat(stream.fileno())
+    if not stat.S_ISREG(info.st_mode) or info.st_size > 4096:
+      raise DestinationRefused(f"invalid {key} in the selected settings store")
+    return stream.read(4097)
+
+
+def verify_update_destination(active: Path, build: str, revision: str) -> None:
+  _require_bench()
+  store = scratch_store(active, build)
+  if REVISIONS.get(build) != revision or _git(active, "rev-parse", "HEAD") != revision or _git(active, "branch", "--show-current") != build:
+    raise DestinationRefused("the checked-out build differs from the selected updater pin")
+  origin = ORIGIN.encode()
+  origins = [(("config", "--local", "--null", "--get-all", "remote.origin.url"), origin + b"\0"),
+             (("remote", "get-url", "--all", "origin"), origin + b"\n")]
+  for command, expected in origins:
+    result = subprocess.run(["git", *command], cwd=active, env=ENV, capture_output=True, check=False, timeout=15)
+    if result.returncode or result.stdout != expected:
+      raise DestinationRefused("the configured or effective Git origin differs from the selected updater origin")
+
+  identity = store.identity()
+  directory = os.open(store.visible, os.O_RDONLY | os.O_DIRECTORY)
+  try:
+    info = os.fstat(directory)
+    if (info.st_dev, info.st_ino) != identity:
+      raise DestinationRefused("the settings directory changed before updater admission")
+    for key, permitted in {"UpdaterTargetBranch": (None, build.encode()), "UpdaterTargetRemote": (None, b"", origin),
+                           "DisableUpdates": (None, b"0")}.items():
+      if _setting_bytes(directory, key) not in permitted:
+        raise DestinationRefused(f"{key} prevents updater admission for the selected build")
+    if store.identity() != identity:
+      raise DestinationRefused("the settings directory changed during updater admission")
+  finally:
+    os.close(directory)
 
 
 def _stage_checkout(root: Path, checkout: Path, build: str, revision: str) -> None:
@@ -162,6 +210,8 @@ def _configure_updater(root: Path, checkout: Path, build: str, revision: str, wr
   _require(all(os.environ.get(name) == value for name, value in _params_environment(root, checkout, build).items())
            and os.environ.get("UPDATER_STAGING_ROOT") == str(stage) and os.environ.get("UPDATER_LOCK_FILE") == str(lock)
            and os.environ.get("GIT_ALLOW_PROTOCOL") == "", "updater environment escaped scratch")
+  if root.name.startswith("rp75-updater-run-"):
+    verify_update_destination(app, build, revision)
 
   from openpilot.common import params as params_module
   from openpilot.system.updated import updated

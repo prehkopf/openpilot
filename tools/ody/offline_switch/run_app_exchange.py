@@ -26,6 +26,7 @@ from sealed_storage import read_only_sealed, share_sealed_files, verify_private_
 from settings_native import run_settings, scratch_store
 from source_inventory import InventoryError, verify_checkout
 from updater_bench import ORIGIN, _require_bench
+from updater_destination_bench import verify_destination_faults
 
 
 class UnconfirmedTrial(Exception):
@@ -153,9 +154,12 @@ def _check_managed_resume(controller: DirectoryHandoff, attempt: BootAttempt, se
           "active_bundle_verified_after_unmount": True}
 
 
-def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, managed_updater: bool = False) -> dict:
+def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, managed_updater: bool = False,
+        destination_faults: bool = False) -> dict:
   if sys.platform != "linux" or Path("/AGNOS").exists() or platform.machine() != "x86_64":
     raise BenchError("the app exchange is for an off-device Linux x86 bench")
+  if destination_faults:
+    managed_updater = True
   if managed_updater:
     shared_sealed = True
   if shared_sealed:
@@ -178,6 +182,7 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, mana
     if shared_sealed:
       verify_private_copy(handoff.rollback, bundles[BASELINE])
     initialized_settings = set()
+    destination_checks = {}
 
     def checked_boot(expected: str, controller: DirectoryHandoff, *, choose: bool) -> dict:
       def check(attempt: BootAttempt, lease: int) -> tuple[dict, list[str], StoreIdentity]:
@@ -197,6 +202,8 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, mana
       attempt, (settings, model_smoke, identity) = controller.check_boot(check, build=expected if choose else None)
       initialized_settings.add(expected)
       result = {"build": attempt.build, "revision": attempt.revision, "settings": settings, "model_smoke": model_smoke}
+      if destination_faults and expected not in destination_checks:
+        destination_checks[expected] = verify_destination_faults(controller, attempt)
       if managed_updater:
         result["post_confirmation"] = _check_managed_resume(controller, attempt, identity)
       return result
@@ -255,6 +262,8 @@ def run(root: Path, *, portable: bool = False, shared_sealed: bool = False, mana
                                          "sealed_mount_read_only": True, "active_and_reserved_copies_verified_unshared": True}
     if managed_updater:
       report["scope"] += " with the exact stock updater controlled after each confirmed handoff"
+    if destination_faults:
+      report["updater_destination_faults"] = destination_checks
     return report
 
 
@@ -264,9 +273,11 @@ def main() -> None:
   parser.add_argument("--portable", action="store_true", help="include exact local Git, LFS and tracked symlinks in the validated exchange")
   parser.add_argument("--shared-sealed", action="store_true", help="share duplicate bytes inside the read-only portable sealed set")
   parser.add_argument("--managed-updater", action="store_true", help="verify stock updater interlocks after each confirmed shared-set handoff")
+  parser.add_argument("--destination-faults", action="store_true", help="exercise persisted updater destination faults before managed startup")
   args = parser.parse_args()
   try:
-    report = run(args.root, portable=args.portable, shared_sealed=args.shared_sealed, managed_updater=args.managed_updater)
+    report = run(args.root, portable=args.portable, shared_sealed=args.shared_sealed, managed_updater=args.managed_updater,
+                 destination_faults=args.destination_faults)
   except (BenchError, InventoryError, OSError, subprocess.SubprocessError) as exc:
     parser.exit(1, f"App exchange bench failed: {exc}\n")
   print(json.dumps(report, indent=2, sort_keys=True))
