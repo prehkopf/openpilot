@@ -18,3 +18,5 @@ git ls-remote --heads https://github.com/mvl-boston/openpilot | while read -r sh
   f=$(echo "$mine" | awk -v r="$ref" '$2==r{print $1}')
   if [ -z "$f" ]; then echo "MISSING ${ref#refs/heads/}"; elif [ "$f" != "$sha" ]; then echo "STALE ${ref#refs/heads/}"; fi
 done
+echo "== Upstream PRs the README is waiting on (tools/ody/upstream_watch.json; informational, needs no token)"
+python3 tools/ody/watch_upstream.py || true
