@@ -150,7 +150,7 @@ def _materialize(root: Path, snapshot: dict) -> dict:
           "attribute_overrides": sorted(overrides), "children": children}
 
 
-def _stage_runtime(source: Path, recovered: Path, branch: str) -> dict:
+def stage_runtime(source: Path, recovered: Path, branch: str) -> dict:
   expected = inventory(source, branch, "x86_64")
   for name in expected["artifacts"]:
     destination = _path(recovered, name)
@@ -188,13 +188,25 @@ def _run_shared_runtime(active: Path, branch: str, revision: str, runtime: dict)
   }
 
 
-def _verify_build(source: Path, parent: Path, branch: str, revision: str, *, native_runtime: bool, shared_runtime: bool) -> dict:
+def tracked_links(root: Path, manifest: dict) -> dict[str, str]:
+  revision = manifest["revision"]
+  links = {}
+  for record in _git(root, "ls-tree", "-rz", revision).split(b"\0"):
+    if record.startswith(b"120000 blob "):
+      metadata, name = record.split(b"\t", 1)
+      links[os.fsdecode(name)] = os.fsdecode(_git(root, "cat-file", "blob", metadata.split()[2].decode()))
+  for path, child in manifest["submodules"].items():
+    links.update({f"{path}/{name}": target for name, target in tracked_links(_path(root, path), child).items()})
+  return links
+
+
+def prepare_checkout(source: Path, recovered: Path, branch: str, revision: str) -> dict:
   manifest = verify_checkout(source, revision)
-  prepared = parent / "prepared"
-  recovered = parent / "active"
-  snapshot = _seed_snapshot(source, prepared, manifest, ORIGIN, branch)
-  # Move the metadata and cached objects before materializing any app files.
-  prepared.rename(recovered)
+  with TemporaryDirectory(prefix="rp75-source-import-", dir=recovered.parent) as scratch:
+    prepared = Path(scratch) / "source"
+    snapshot = _seed_snapshot(source, prepared, manifest, ORIGIN, branch)
+    # Move the metadata and cached objects before materializing any app files.
+    prepared.rename(recovered)
   storage = _materialize(recovered, snapshot)
   _require(verify_checkout(recovered, revision) == manifest, "relocated checkout failed recursive or LFS verification")
   _require(_git(recovered, "branch", "--show-current").decode().strip() == branch, "relocated root branch differs")
@@ -204,12 +216,17 @@ def _verify_build(source: Path, parent: Path, branch: str, revision: str, *, nat
   for item in recovered.rglob("*"):
     if item.is_symlink():
       _require(not item.readlink().is_absolute() and item.resolve().is_relative_to(recovered), "tracked link escaped the portable snapshot")
-  report = {"inventory": manifest, "storage": storage, "allocated_bytes": _files_bytes(recovered), "git_diff_clean": True,
-            "initialized_submodules": len(status), "shallow_without_external_objects": True}
+  return {"inventory": manifest, "storage": storage, "allocated_bytes": _files_bytes(recovered), "git_diff_clean": True,
+          "initialized_submodules": len(status), "shallow_without_external_objects": True}
+
+
+def _verify_build(source: Path, parent: Path, branch: str, revision: str, *, native_runtime: bool, shared_runtime: bool) -> dict:
+  recovered = parent / "active"
+  report = prepare_checkout(source, recovered, branch, revision)
   if not native_runtime:
     return {**report, "updater": _verify_updater(parent, source, branch, revision)}
 
-  runtime = _stage_runtime(source, recovered, branch)
+  runtime = stage_runtime(source, recovered, branch)
   combined_bytes = _files_bytes(recovered)
   _require(not os.path.lexists(recovered / ".overlay_init"), "fresh portable checkout already has an updater canary")
   if shared_runtime:

@@ -9,7 +9,7 @@ import tempfile
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TypeVar
 
@@ -66,11 +66,13 @@ def _sync_directory(path: Path) -> None:
 
 def _prepare_copy(bundle: Bundle, target: Path) -> None:
   shutil.copytree(bundle.root, target, symlinks=True)
-  Bundle(target, bundle.revision, bundle.files).verify()
+  replace(bundle, root=target).verify()
   for directory, _, files in os.walk(target, topdown=False):
     for name in files:
-      with (Path(directory) / name).open("rb") as stream:
-        os.fsync(stream.fileno())
+      path = Path(directory) / name
+      if not path.is_symlink():
+        with path.open("rb") as stream:
+          os.fsync(stream.fileno())
     _sync_directory(Path(directory))
   _sync_directory(target.parent)
 
@@ -82,14 +84,17 @@ def _require_capacity(root: Path, *copies: Bundle) -> None:
   need_inodes = JOURNAL_HEADROOM_INODES
   for bundle in copies:
     files = [Path(name) for name in bundle.files]
-    directories = {folder for name in files for folder in name.parents}
-    entries = len(files) + len(directories) + 1
+    links = [Path(name) for name in bundle.links]
+    directories = {folder for name in files + links for folder in name.parents}
+    entries = len(files) + len(links) + len(directories) + 1
     need_inodes += entries
     # Budget dense copies plus filesystem metadata, even for sparse sources.
     need_bytes += entries * block
     for name in files:
       size = (bundle.root / name).stat().st_size
       need_bytes += ((size + block - 1) // block) * block
+    for target in bundle.links.values():
+      need_bytes += ((len(os.fsencode(target)) + block - 1) // block) * block
   free_bytes = capacity.f_bavail * block
   if free_bytes < need_bytes:
     raise BenchError(f"insufficient scratch space: need {need_bytes} bytes, have {free_bytes}")
@@ -146,7 +151,8 @@ class DirectoryHandoff:
     self.runtime_lock = self.root / "runtime.lock"
     self.overlay_flag = self.root / "finalized" / ".overlay_consistent"
     self.status = status
-    self.bundles = {name: Bundle(bundle.root.resolve(), bundle.revision, dict(bundle.files)) for name, bundle in bundles.items()}
+    self.bundles = {name: Bundle(bundle.root.resolve(), bundle.revision, dict(bundle.files), dict(bundle.links))
+                    for name, bundle in bundles.items()}
     for name, bundle in self.bundles.items():
       if bundles[name].root.is_symlink() or bundle.root.is_relative_to(self.root) or self.root.is_relative_to(bundle.root):
         raise BenchError(f"sealed bundle must be outside the handoff scratch directory: {name}")
@@ -221,7 +227,7 @@ class DirectoryHandoff:
   def _matches_baseline(self, path: Path) -> bool:
     baseline = self.bundles[self.selector.baseline]
     try:
-      Bundle(path, baseline.revision, baseline.files).verify()
+      replace(baseline, root=path).verify()
     except BenchError:
       return False
     return True
@@ -281,7 +287,7 @@ class DirectoryHandoff:
     if current.attempt is None or attempt != BootAttempt(current.build, self.bundles[current.build].revision, current.attempt):
       raise BenchError("stale or mismatched boot acknowledgement")
     active = self.bundles[current.build]
-    Bundle(self.active, active.revision, active.files).verify()
+    replace(active, root=self.active).verify()
     self._require_safe(require_stopped=False)
     self.selector.confirm_boot(attempt)
 

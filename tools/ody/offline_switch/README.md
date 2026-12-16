@@ -59,6 +59,14 @@ Each relocated PC app initializes its synthetic settings with its native Params 
 
 All three PC checkouts passed both model smoke tests and the shared-settings checks. Their recorded updater receipts and all 29 runtime artifact hashes per build matched the preceding portable-native report. The model output counts matched the earlier exchange runs. The combined check uses one disposable startup per build. The handoff and power-cut matrices below cover application exchange and recovery. Report SHA-256 `06e5cf26368ec05dd99133d6a109945dd1077e1f2e376d00d80196550c532642`.
 
+### Exchange the complete portable checkout
+
+```bash
+unshare --net --mount --propagation private -- env GIT_ALLOW_PROTOCOL= GIT_OPTIONAL_LOCKS=0 python -B tools/ody/offline_switch/run_app_exchange.py /path/to/three-worktree-parent --portable
+```
+
+The portable exchange seals the Git objects, hydrated LFS files, native PC runtime and every tracked symlink in one local bundle. Symlink targets come from the exact recursive Git trees. The verifier compares the literal targets, rejects links that escape the bundle or fail to resolve, and checks file hashes after copying. The copy preserves the link and syncs its containing directory. The active checkout then reports its branch, commit and fork origin before the model and settings checks. Unconfirmed trials must restore the specific reserved Kennesaw directory. [Directory sync semantics](https://man7.org/linux/man-pages/man2/fsync.2.html#DESCRIPTION)
+
 ## Exact-source Panda comparison
 
 All three firmware targets were built using their checkout's opendbc headers, Panda's standalone SCons build, Ubuntu Noble ARM GCC `13.2.1` and binutils `2.42`, and the repository's debug signing mode. They all identify as `DEV-9b969b15-DEBUG` and the binaries match byte for byte. The firmware on the comma and any production signing inputs are separate checks.

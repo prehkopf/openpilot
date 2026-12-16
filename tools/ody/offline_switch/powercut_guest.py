@@ -6,6 +6,7 @@ import os
 import stat
 import time
 from contextlib import ExitStack
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -34,7 +35,7 @@ def _parked() -> HandoffStatus:
 def _active_build(handoff: DirectoryHandoff, modes: dict) -> str:
   for name, sealed in handoff.bundles.items():
     try:
-      Bundle(handoff.active, sealed.revision, sealed.files).verify()
+      replace(sealed, root=handoff.active).verify()
     except BenchError:
       continue
     if all(stat.S_IMODE((handoff.active / path).stat().st_mode) == mode for path, mode in modes[name].items()):
@@ -217,7 +218,7 @@ def main() -> None:
   args = parser.parse_args()
   data, sealed = Path("/state"), Path("/rp75/sealed")
   manifest = json.loads((sealed / "bundles.json").read_text())
-  bundles = {name: Bundle(sealed / name, entry["revision"], entry["files"]) for name, entry in manifest.items()}
+  bundles = {name: Bundle(sealed / name, entry["revision"], entry["files"], entry.get("links", {})) for name, entry in manifest.items()}
   modes = {name: entry["modes"] for name, entry in manifest.items()}
   settings = GuestSettings()
   if args.job == "initialize":

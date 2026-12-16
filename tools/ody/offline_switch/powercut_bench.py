@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from bench import PANDA_APP, PANDA_BOOTSTUB, BenchError
+from bench import AGNOS_MANIFEST, PANDA_APP, PANDA_BOOTSTUB, BenchError
 from panda_firmware import verify_h7
 from powercut_guest import BASELINE, CUTS
 from powercut_settings import MODEM, NATIVE_LIBRARY, PARAMS_WRAPPER
@@ -56,7 +56,9 @@ echo RP75_GUEST_CLEAN
 $b poweroff -f
 """
 ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C"}
-PAYLOADS = ("settings_profile.json", "openpilot/common/params_keys.h", "launch_chffrplus.sh", NATIVE_LIBRARY, PARAMS_WRAPPER, MODEM)
+PAYLOADS = ("settings_profile.json", "openpilot/common/params_keys.h", "launch_chffrplus.sh", NATIVE_LIBRARY, PARAMS_WRAPPER, MODEM,
+            PLATFORM_FILES[AGNOS_MANIFEST])
+LINK_PAYLOADS = ("openpilot/system/hardware/comma/agnos.json", "system/hardware/tici/agnos.json")
 
 
 def _sha(file: Path) -> str:
@@ -140,10 +142,15 @@ def _initramfs(scratch: Path, tools: Path, checkouts: Path) -> tuple[Path, dict]
       destination = target / relative
       destination.parent.mkdir(parents=True, exist_ok=True)
       shutil.copy2(checkout / source, destination)
+    links = {relative: os.readlink(checkout / relative) for relative in LINK_PAYLOADS}
+    for relative, link_target in links.items():
+      destination = target / relative
+      destination.parent.mkdir(parents=True, exist_ok=True)
+      destination.symlink_to(link_target)
     verify_h7(checkout / "panda", (target / PANDA_APP).read_bytes(), (target / PANDA_BOOTSTUB).read_bytes())
     (target / "identity.json").write_text(json.dumps({"name": name, "revision": revision}, sort_keys=True))
-    files = {file.relative_to(target).as_posix(): file for file in target.rglob("*") if file.is_file()}
-    bundles[name] = {"revision": revision, "files": {path: _sha(file) for path, file in files.items()},
+    files = {file.relative_to(target).as_posix(): file for file in target.rglob("*") if not file.is_symlink() and file.is_file()}
+    bundles[name] = {"revision": revision, "files": {path: _sha(file) for path, file in files.items()}, "links": links,
                      "modes": {path: stat.S_IMODE(file.stat().st_mode) for path, file in files.items()}}
   (sealed / "bundles.json").write_text(json.dumps(bundles, sort_keys=True))
   output = scratch / "guest.cpio.gz"

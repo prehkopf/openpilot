@@ -11,7 +11,7 @@ import os
 import re
 import tempfile
 import uuid
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 
@@ -29,6 +29,24 @@ class Bundle:
   root: Path
   revision: str
   files: dict[str, str]
+  links: dict[str, str] = field(default_factory=dict)
+
+  def _verify_link(self, path: Path, relative: str, root: Path) -> None:
+    target = os.readlink(path)
+    target_path = Path(target)
+    if self.links.get(relative) != target or target_path.is_absolute():
+      raise BenchError(f"unexpected symlink in bundle: {relative}")
+    depth = len(Path(relative).parent.parts)
+    for component in target_path.parts:
+      depth += -1 if component == ".." else 1
+      if depth < 0:
+        raise BenchError(f"symlink leaves bundle: {relative}")
+    try:
+      destination = path.resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+      raise BenchError(f"unresolvable bundle symlink: {relative}") from exc
+    if not destination.is_relative_to(root):
+      raise BenchError(f"symlink leaves bundle: {relative}")
 
   def verify(self) -> None:
     if re.fullmatch(r"[0-9a-f]{40}", self.revision) is None:
@@ -37,22 +55,27 @@ class Bundle:
       raise BenchError("bundle must be a local directory")
     if not {AGNOS_MANIFEST, PANDA_APP, PANDA_BOOTSTUB} <= self.files.keys():
       raise BenchError("bundle does not account for all platform files")
+    if self.files.keys() & self.links.keys():
+      raise BenchError("bundle entry is both a file and a symlink")
 
+    root = self.root.resolve()
     found = set()
     for path in self.root.rglob("*"):
       relative = path.relative_to(self.root).as_posix()
       if path.is_symlink():
-        raise BenchError(f"symlink in bundle: {relative}")
-      if path.is_dir():
+        self._verify_link(path, relative, root)
+      elif path.is_dir():
         continue
-      if relative not in self.files or not path.is_file():
-        raise BenchError(f"unexpected bundle entry: {relative}")
-      with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != self.files[relative]:
-          raise BenchError(f"bundle digest mismatch: {relative}")
+      else:
+        if relative not in self.files or not path.is_file():
+          raise BenchError(f"unexpected bundle entry: {relative}")
+        with path.open("rb") as stream:
+          if hashlib.file_digest(stream, "sha256").hexdigest() != self.files[relative]:
+            raise BenchError(f"bundle digest mismatch: {relative}")
       found.add(relative)
-    if found != self.files.keys():
-      raise BenchError(f"missing bundle files: {sorted(self.files.keys() - found)}")
+    expected = self.files.keys() | self.links.keys()
+    if found != expected:
+      raise BenchError(f"missing bundle files: {sorted(expected - found)}")
 
 
 @dataclass(frozen=True)

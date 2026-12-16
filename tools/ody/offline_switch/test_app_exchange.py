@@ -68,6 +68,51 @@ def assert_active(handoff_fs, build):
   assert_artifacts(handoff.active, bundles[build])
 
 
+def test_manifest_links_survive_candidate_and_reserved_fallback(handoff_fs):
+  old, bundles, status, _ = handoff_fs
+  links = {"entry": "app/manager", "app/current-assets": "assets", "app/current-model": "current-assets/model"}
+  for name, bundle in bundles.items():
+    for path, target in links.items():
+      (bundle.root / path).symlink_to(target)
+    bundles[name] = replace(bundle, links=links)
+  handoff = app_exchange.DirectoryHandoff.create(old.root.parent, BASELINE, bundles, status)
+  reserved = handoff.rollback.stat().st_ino
+  handoff.choose(TEST_BUILD)
+  trial = handoff.begin_boot()
+  assert trial.build == TEST_BUILD
+  assert (handoff.active / "entry").read_bytes() == TEST_BUILD.encode()
+  assert (handoff.active / "app/current-model").read_bytes() == f"model bytes for {TEST_BUILD}".encode()
+  (handoff.active / "entry").unlink()
+  (handoff.active / "entry").symlink_to("app/./manager")
+  with pytest.raises(app_exchange.BenchError, match="unexpected symlink"):
+    handoff.confirm_boot(trial)
+
+  recovered = app_exchange.DirectoryHandoff(handoff.root, BASELINE, bundles, status)
+  attempt = recovered.begin_boot()
+  assert attempt.build == BASELINE
+  assert recovered.active.stat().st_ino == reserved
+  recovered.confirm_boot(attempt)
+  assert (recovered.active / "entry").read_bytes() == BASELINE.encode()
+  assert {path: os.readlink(recovered.active / path) for path in links} == links
+
+
+@pytest.mark.parametrize("target, sealed, diagnostic", [
+  ("app/manager", None, "unexpected symlink"),
+  ("app/./manager", "app/manager", "unexpected symlink"),
+  ("/app/manager", "/app/manager", "unexpected symlink"),
+  ("../ody-dev/app/manager", "../ody-dev/app/manager", "symlink leaves bundle"),
+  ("missing", "missing", "unresolvable bundle symlink"),
+  ("entry", "entry", "unresolvable bundle symlink"),
+], ids=["undeclared", "retargeted", "absolute", "exit-and-return", "dangling", "cycle"])
+def test_symlink_rejection(handoff_fs, target, sealed, diagnostic):
+  _, bundles, _, _ = handoff_fs
+  bundle = bundles[BASELINE]
+  (bundle.root / "entry").symlink_to(target)
+  linked = replace(bundle, links={} if sealed is None else {"entry": sealed})
+  with pytest.raises(bench.BenchError, match=diagnostic):
+    linked.verify()
+
+
 @pytest.mark.parametrize("cut,active,second_intent,recovery_cut", [
   ("both-parents-synced", BASELINE, False, False),
   ("exchanged", NEXT_BUILD, False, False),

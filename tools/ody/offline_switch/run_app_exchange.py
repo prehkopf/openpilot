@@ -16,10 +16,12 @@ from app_exchange import DirectoryHandoff, HandoffStatus
 from bench import PANDA_APP, PANDA_BOOTSTUB, BenchError, BootAttempt, Bundle
 from bench_lifecycle import RUNTIME_MANIFEST, run_models
 from panda_firmware import verify_h7
+from portable_source_bench import _files_bytes, _git, prepare_checkout, stage_runtime, tracked_links
 from run_source_bench import BASELINE, PLATFORM_FILES, REVISIONS
 from runtime_inventory import inventory
 from settings_native import run_settings
 from source_inventory import InventoryError, verify_checkout
+from updater_bench import ORIGIN, _require_bench
 
 
 class UnconfirmedTrial(Exception):
@@ -66,17 +68,64 @@ def _stage(checkout: Path, name: str, destination: Path) -> Bundle:
   return Bundle(destination, REVISIONS[name], hashes)
 
 
+def _stage_portable(checkout: Path, name: str, destination: Path) -> Bundle:
+  revision = REVISIONS[name]
+  source = prepare_checkout(checkout, destination, name, revision)
+  runtime = stage_runtime(checkout, destination, name)
+  for bundled, original in PLATFORM_FILES.items():
+    target = destination / bundled
+    target.parent.mkdir(exist_ok=True)
+    shutil.copy2(destination / original, target)
+  verify_h7(destination / "panda", (destination / PANDA_APP).read_bytes(), (destination / PANDA_BOOTSTUB).read_bytes())
+
+  links = tracked_links(destination, source["inventory"])
+  hashes = {}
+  for path in destination.rglob("*"):
+    if path.is_symlink() or path.is_dir():
+      continue
+    if not path.is_file():
+      raise BenchError(f"unexpected portable bundle entry: {path.relative_to(destination)}")
+    with path.open("rb") as stream:
+      hashes[path.relative_to(destination).as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
+  if any(hashes[name] != artifact["sha256"] for name, artifact in runtime["artifacts"].items()):
+    raise BenchError("portable bundle differs from the inventoried native runtime")
+  if any(hashes[bundled] != hashes[original] for bundled, original in PLATFORM_FILES.items()):
+    raise BenchError("portable platform record differs from runtime files")
+  manifest = json.dumps({"build": name, "revision": revision, "artifacts": hashes, "symlinks": links}, sort_keys=True).encode()
+  with (destination / RUNTIME_MANIFEST).open("xb") as stream:
+    stream.write(manifest)
+  hashes[RUNTIME_MANIFEST] = hashlib.sha256(manifest).hexdigest()
+  return Bundle(destination, revision, hashes, links)
+
+
+def _check_git_identity(active: Path, build: str, revision: str) -> None:
+  identity = {
+    ("rev-parse", "HEAD"): revision,
+    ("branch", "--show-current"): build,
+    ("remote", "get-url", "origin"): ORIGIN,
+  }
+  for args, expected in identity.items():
+    if _git(active, *args).decode().strip() != expected:
+      raise BenchError(f"active portable checkout lost Git identity: {args[0]}")
+  status = _git(active, "submodule", "status", "--recursive").splitlines()
+  if not status or not all(line.startswith(b" ") for line in status):
+    raise BenchError("active portable checkout lost an initialized recursive pin")
+
+
 def _parked_fixture() -> HandoffStatus:
   return HandoffStatus(parked=True, runtime_stopped=True, observed_at=time.monotonic())
 
 
-def run(root: Path) -> dict:
+def run(root: Path, *, portable: bool = False) -> dict:
   if sys.platform != "linux" or Path("/AGNOS").exists() or platform.machine() != "x86_64":
     raise BenchError("the app exchange is for an off-device Linux x86 bench")
+  if portable:
+    _require_bench()
   root = root.resolve()
   with TemporaryDirectory(prefix="rp75-real-app-") as scratch:
     session = Path(scratch)
-    bundles = {name: _stage(root / name, name, session / name) for name in REVISIONS}
+    stage = _stage_portable if portable else _stage
+    bundles = {name: stage(root / name, name, session / name) for name in REVISIONS}
     handoff = DirectoryHandoff.create(session, BASELINE, bundles, _parked_fixture)
     initialized_settings = set()
 
@@ -84,6 +133,8 @@ def run(root: Path) -> dict:
       def check(attempt: BootAttempt, lease: int) -> tuple[dict, list[str]]:
         if (attempt.build, attempt.revision) != (expected, REVISIONS[expected]):
           raise BenchError(f"wrong active application: expected {expected}, got {attempt.build} {attempt.revision}")
+        if portable:
+          _check_git_identity(controller.active, expected, attempt.revision)
         phase = "resume" if expected in initialized_settings else "initialize"
         settings, directory_identity = run_settings(controller.active, expected, attempt.revision, lease, phase=phase)
         models = run_models(controller.active, attempt, lease, bundles[expected].files[RUNTIME_MANIFEST], session / "cache" / expected,
@@ -100,10 +151,14 @@ def run(root: Path) -> dict:
       selected.append(checked_boot(build, handoff, choose=True))
 
     interrupted = {}
+    reserved_inodes = {}
 
     def interrupt_trial(attempt: BootAttempt, lease: int) -> None:
       settings, _ = run_settings(handoff.active, attempt.build, attempt.revision, lease, phase="unconfirmed")
       interrupted[attempt.build] = settings
+      if portable:
+        _check_git_identity(handoff.active, attempt.build, attempt.revision)
+        reserved_inodes[attempt.build] = handoff.rollback.stat().st_ino
       raise UnconfirmedTrial
 
     recovered = {}
@@ -115,20 +170,30 @@ def run(root: Path) -> dict:
           raise BenchError(f"unexpected active build in unconfirmed trial for {candidate}") from None
       handoff = DirectoryHandoff(handoff.root, BASELINE, bundles, _parked_fixture)
       recovered[candidate] = {"unconfirmed_settings_write": interrupted[candidate], **checked_boot(BASELINE, handoff, choose=False)}
+      if portable:
+        if handoff.active.stat().st_ino != reserved_inodes[candidate]:
+          raise BenchError("portable fallback did not restore the reserved baseline directory")
+        recovered[candidate]["restored_reserved_directory"] = True
 
     for bundle in bundles.values():
       bundle.verify()
-    return {"scope": "native x86 model smoke from exchanged scratch application directories",
-            "selected": selected, "unconfirmed_trial_fallbacks": recovered,
-            "regular_files_per_bundle": {name: len(bundle.files) for name, bundle in bundles.items()}}
+    report = {"scope": "native x86 model smoke from exchanged scratch application directories",
+              "selected": selected, "unconfirmed_trial_fallbacks": recovered,
+              "regular_files_per_bundle": {name: len(bundle.files) for name, bundle in bundles.items()}}
+    if portable:
+      report["scope"] += " including portable Git, LFS and exact tracked symlinks"
+      report["portable_bundles"] = {name: {"symlinks": bundle.links, "runtime_manifest_sha256": bundle.files[RUNTIME_MANIFEST],
+                                           "allocated_bytes": _files_bytes(bundle.root)} for name, bundle in bundles.items()}
+    return report
 
 
 def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("root", type=Path, help="directory containing the three verified and built x86 worktrees")
+  parser.add_argument("--portable", action="store_true", help="include exact local Git, LFS and tracked symlinks in the validated exchange")
   args = parser.parse_args()
   try:
-    report = run(args.root)
+    report = run(args.root, portable=args.portable)
   except (BenchError, InventoryError, OSError, subprocess.SubprocessError) as exc:
     parser.exit(1, f"App exchange bench failed: {exc}\n")
   print(json.dumps(report, indent=2, sort_keys=True))
