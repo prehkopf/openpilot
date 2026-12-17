@@ -1,4 +1,5 @@
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ def good_procs():
     rc.ProcResult("card", valid=True, counts={"carState": 10, "sendcan": 5}),
     rc.ProcResult("controlsd", valid=True, counts={"carControl": 10}),
     rc.ProcResult("plannerd", valid=True, counts={"longitudinalPlan": 5}),
+    rc.ProcResult("selfdrived", valid=True, counts={"selfdriveState": 10, "onroadEvents": 10}),
   ]
 
 
@@ -59,6 +61,19 @@ class TestCompareSeries(unittest.TestCase):
     self.assertEqual(r, {"matched": 0, "total": 1, "max_abs": None, "mean_abs": None})
 
 
+class TestCompareStates(unittest.TestCase):
+  def test_values(self):
+    rep = [(0, (True, "enabled")), (10, (False, "disabled")), (20, (True, "enabled"))]
+    rec = [(0, (True, "enabled")), (10, (True, "enabled")), (1000, (True, "enabled"))]
+    self.assertEqual(rc.compare_states(rep, rec, 1), {"matched": 2, "equal": 1, "total": 3})
+
+  def test_empty(self):
+    self.assertEqual(rc.compare_states([], [], 5), {"matched": 0, "equal": 0, "total": 0})
+
+  def test_tolerance_entry(self):
+    self.assertIn("selfdrived", rc.MATCH_TOL_NS)
+
+
 class TestSegmentFailures(unittest.TestCase):
   def test_all_good(self):
     self.assertEqual(run(), [])
@@ -101,6 +116,24 @@ class TestSegmentFailures(unittest.TestCase):
     procs[2] = rc.ProcResult("plannerd", crash="KeyError: x")
     self.assertEqual(run(procs), ["plannerd: crash KeyError: x"])
 
+  def test_selfdrived_crash(self):
+    procs = good_procs()
+    procs[3] = rc.ProcResult("selfdrived", crash="AttributeError: x")
+    self.assertEqual(run(procs), ["selfdrived: crash AttributeError: x"])
+
+  def test_selfdrived_invalid(self):
+    procs = good_procs()
+    procs[3].valid = False
+    self.assertEqual(run(procs), ["selfdrived: check_most_messages_valid is false"])
+
+  def test_selfdrived_no_output(self):
+    procs = good_procs()
+    procs[3].counts = {"onroadEvents": 3}
+    self.assertEqual(run(procs), ["selfdrived: no selfdriveState output"])
+
+  def test_without_selfdrived(self):
+    self.assertEqual(run(good_procs()[:3]), [])
+
   def test_custom_expectations(self):
     self.assertEqual(run(fp="OTHER", safety=[("honda", 1)], expect_fingerprint="OTHER", expect_safety=("honda", 1)), [])
     self.assertEqual(len(run(fp="OTHER", expect_fingerprint="OTHER", expect_safety=("honda", 1))), 1)
@@ -119,11 +152,16 @@ class TestWiring(unittest.TestCase):
       self.assertIn(needle, s)
     for needle in ("len(cs) == len(rec_cs)", "rec_cc[:len(cc)]"):
       self.assertNotIn(needle, s)
+    self.assertRegex(s, r'(?m)^PROCS = \(.*"selfdrived"')
+    self.assertIn("compare_states", s)
 
   def test_prepush(self):
     s = (ROOT / "tools/ody/prepush.sh").read_text()
     self.assertIn("--pick-newest-long", s)
     self.assertNotIn("tail -40", s)
+    self.assertIn("/mnt/c/Users/*/Documents/openpilot/rlogs", s)
+    self.assertNotIn("head -1)/Documents", s)
+    self.assertIn('FAILS+=("replay")', s)
 
   def test_prepush_runs_ody_tests(self):
     s = (ROOT / "tools/ody/prepush.sh").read_text()
