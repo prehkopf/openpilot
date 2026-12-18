@@ -8,15 +8,13 @@ from concurrent.futures import ProcessPoolExecutor
 
 from launch_metrics import launch_response, summarize
 
-from openpilot.selfdrive.controls.lib.launch_boost import LAUNCH_DISARM_SPEED, GreenLightLaunch
-from openpilot.tools.lib.logreader import LogReader
-
 ACTION_T = 0.55
 PRE_S = 2.0
 POST_S = 5.0
 
 
 def read_seg(fn):
+  from openpilot.tools.lib.logreader import LogReader  # lazy: the episode logic is testable without the log tooling
   out = []
   st = {"cs": None, "e2e": False, "plan_a": 0.0, "long": False, "lead": None, "cmd": 0.0}
   try:
@@ -54,43 +52,63 @@ def fmt_t(x):
   return "-" if x is None else f"{x:.1f} s"
 
 
+def launch_episodes(rows, action_t, launch=None):
+  """Green-light launch episodes over one route's rows (read_seg tuples, time-ordered).
+  launch: object with update(standstill, v, e2e, a_e2e, stop, mv, ma, action_t) -> ask and an .active flag;
+  default GreenLightLaunch(). Returns (episodes, active_s)."""
+  if launch is None:
+    from openpilot.selfdrive.controls.lib.launch_boost import GreenLightLaunch  # lazy: pulls in long_mpc (casadi, acados, cereal)
+    launch = GreenLightLaunch()
+  if not rows:
+    return [], 0.0
+  t0, episode, episodes, active_s = rows[0][0], None, [], 0.0
+  for i, (t, standstill, v, _a, gas, e2e, long_on, a_e2e, stop, mv, ma, plan_a, lead, _cmd) in enumerate(rows):
+    boosted = launch.update(standstill, v, e2e, a_e2e, stop, mv, ma, action_t)
+    if launch.active and long_on:
+      if i + 1 < len(rows):
+        active_s += rows[i + 1][0] - t
+      if episode is None:
+        episode = {"t": t - t0, "asks": [], "e2e": [], "plan": [], "lead": lead, "gas": False, "v_end": v, "i0": i, "t_abs": t, "start": t}
+      episode["asks"].append(boosted)
+      episode["e2e"].append(a_e2e)
+      episode["plan"].append(plan_a)
+      episode["gas"] |= gas
+      episode["v_end"] = v
+    elif episode is not None and not launch.active:
+      episode["end"] = t
+      episode["duration"] = t - episode["start"]
+      episodes.append(episode)
+      episode = None
+  if episode is not None:
+    episode["end"] = rows[-1][0]
+    episode["duration"] = episode["end"] - episode["start"]
+    episodes.append(episode)
+  return episodes, active_s
+
+
 def main():
-  total_active, firing = 0, []
+  from openpilot.selfdrive.controls.lib.launch_boost import LAUNCH_DISARM_SPEED  # lazy: heavy planner imports
+  total_active_s, firing = 0.0, []
   for prefix in sys.argv[1:]:
     files = sorted(glob.glob(f"{prefix}--*/rlog.zst"), key=lambda f: int(f.split("--")[-1].split("/")[0]))
     with ProcessPoolExecutor() as ex:
       rows = [r for seg in ex.map(read_seg, files) for r in seg]
     if not rows:
       continue
-    g = GreenLightLaunch()
-    t0, episode, route_eps = rows[0][0], None, []
-    for i, (t, standstill, v, _a, gas, e2e, long_on, a_e2e, stop, mv, ma, plan_a, lead, _cmd) in enumerate(rows):
-      boosted = g.update(standstill, v, e2e, a_e2e, stop, mv, ma, ACTION_T)
-      if g.active and long_on:
-        total_active += 1
-        if episode is None:
-          episode = {"t": t - t0, "route": prefix.rsplit("/", 1)[-1], "asks": [], "e2e": [], "plan": [], "lead": lead, "gas": False,
-                     "v_end": v, "i0": i, "t_abs": t}
-        episode["asks"].append(boosted)
-        episode["e2e"].append(a_e2e)
-        episode["plan"].append(plan_a)
-        episode["gas"] |= gas
-        episode["v_end"] = v
-      elif episode is not None and not g.active:
-        route_eps.append(episode)
-        episode = None
-    if episode is not None:
-      route_eps.append(episode)
+    route_eps, active_s = launch_episodes(rows, ACTION_T)
+    total_active_s += active_s
     for e in route_eps:
+      e["route"] = prefix.rsplit("/", 1)[-1]
       w = [r for r in rows[max(0, e["i0"] - 80):e["i0"] + 200] if e["t_abs"] - PRE_S <= r[0] <= e["t_abs"] + POST_S]
       e["resp"] = launch_response([r[0] for r in w], [r[2] for r in w], [r[3] for r in w], [r[1] for r in w], [r[13] for r in w],
                                   e["t_abs"], LAUNCH_DISARM_SPEED)
     firing.extend(route_eps)
-  print(f"model frames with launch active (op long on): {total_active} ({total_active * 0.05:.1f} s)")
+  total_frames = sum(len(e["asks"]) for e in firing)
+  print(f"model frames with launch active (op long on): {total_frames} ({total_active_s:.1f} s)")
   for e in firing:
     r = e["resp"]
     lead = f"lead {e['lead'][0]:.0f} m @ {e['lead'][1] * 2.237:.0f} mph" if e["lead"] else "no lead"
-    print(f"  {e['route']} {e['t'] / 60:6.1f} min | {len(e['asks']) * 0.05:3.1f} s | model asked {max(e['e2e']):.2f} -> launch asks " +
+    print(f"  {e['route']} {e['t'] / 60:6.1f} min | {e['duration']:3.1f} s | model asked {max(e['e2e']):.2f} -> launch asks " +
           f"{max(e['asks']):.2f} | logged plan max {max(e['plan']):.2f} | ended at {e['v_end'] * 2.237:.1f} mph | {lead} | gas {e['gas']}" +
           f" | van: peak aEgo {r['peak_a']:.2f} jerk p95 {r['jerk_p95']:.1f} peak cmd {r['peak_cmd']:.2f} to 2 m/s {fmt_t(r['t_to_target'])}")
   if firing:
