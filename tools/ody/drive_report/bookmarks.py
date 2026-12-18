@@ -2,7 +2,7 @@
 # Also counts steering-wheel bookmarks (CANCEL double-taps counted in selfdriveStateSP.wheelBookmarkCount) that never became a userBookmark.
 # usage: bookmarks.py <route prefix> [<route prefix> ...]
 import glob
-import pathlib
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -12,7 +12,8 @@ MATCH = 1.0  # a wheel step counts as saved when a userBookmark lies within this
 
 
 def seg_number(path):
-  return int(pathlib.Path(path).parent.name.rsplit("--", 1)[-1])
+  folder = re.split(r"[/\\]", str(path))[-2]
+  return int(folder.rsplit("--", 1)[-1])
 
 
 def segment_files(prefix):
@@ -82,10 +83,12 @@ def bookmark_lines(route, samples, bookmarks, wheel):
       amin = min((f["a"] for f in window), default=None)
       amax = max((f["a"] for f in window), default=None)
       a_txt = f"{amin:5.2f}..{amax:5.2f}" if window else "-"
-      head = (f'{ctx["v"] * MPH:5.1f} mph | engaged {yn(ctx["enabled"])} op long {yn(ctx["long"])} | '
-              f'DEC {ctx["dec_state"]}/{ctx["dec_reason"]} | alert "{ctx["alert"] or "-"}"')
-      tail = (f'aEgo {a_txt} brake {yn(any(f["brake"] for f in window))} gas {yn(any(f["gas"] for f in window))} '
-              f'steer override {yn(any(f["steer"] for f in window))}')
+      head = " | ".join([f'{ctx["v"] * MPH:5.1f} mph',
+                         f'engaged {yn(ctx["enabled"])} op long {yn(ctx["long"])}',
+                         f'DEC {ctx["dec_state"]}/{ctx["dec_reason"]}',
+                         f'alert "{ctx["alert"] or "-"}"'])
+      tail = " ".join([f"aEgo {a_txt}", f'brake {yn(any(f["brake"] for f in window))}', f'gas {yn(any(f["gas"] for f in window))}',
+                       f'steer override {yn(any(f["steer"] for f in window))}'])
     else:
       head = '    - mph | engaged - op long - | DEC - | alert "-"'
       tail = "aEgo - brake N gas N steer override N"
