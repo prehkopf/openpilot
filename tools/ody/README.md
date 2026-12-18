@@ -9,7 +9,7 @@ A change goes onto the comma only after every layer below passes. Then it gets a
 | 1. opendbc suite | `opendbc_test.sh [ref]` | Panda safety C tests, MISRA, lint, and every car test, including `test_odyssey_port.py` |
 | 2. Full build | `build_pc.sh [branch]` | The whole tree compiles. Prints the Honda tuning it builds (delay, ki) |
 | 3. A/B replay | `replay_ab.sh [base]` | Replays comma's Honda test routes on a sunnypilot base and on this build. Every difference must trace to a deliberate change |
-| 4. Own-route replay | `replay_segments.py <segment>` | card, controlsd and plannerd from this build run cleanly on my own Odyssey drives |
+| 4. Own-route replay | `replay_segments.py <segment>` | card, controlsd, plannerd and selfdrived from this build run cleanly on my own Odyssey drives |
 | 5. Van model + sims | `fit_plant.py`, opendbc `odyssey_load_sim.py` | Closed-loop check of gas changes against a van model fitted from real drives |
 | 6. Freshness | `freshness.sh` | How far behind comma, sunnypilot, MVL and brikowski this build is |
 | 7. Drive report | `drive_report/` | What actually happened on the road |
@@ -17,7 +17,7 @@ A change goes onto the comma only after every layer below passes. Then it gets a
 ## 0. Pre-push checklist
 
 ```bash
-tools/ody/prepush.sh            # ~90 s: build, models on PC, scans, tests, Honda car + safety, own-drive replay, pins, release bump
+tools/ody/prepush.sh            # ~90 s: build, models on PC, scans, tests, Honda car + safety, own-drive replay, pins, pins pushed, release bump
 tools/ody/prepush.sh --full     # + opendbc's whole suite and the A/B replay
 ```
 
@@ -31,9 +31,10 @@ What it checks, and why:
 - **label_fit:** unit tests for that measuring logic (`checks/label_fit.py`, pure Python).
 - **honda_car / honda_safety:** opendbc's Honda car tests (including `test_odyssey_port.py`) and panda safety tests.
 - **honda_car_parallel:** the same car tests split across workers. The Odyssey `get_params` sets class-level `CarControllerParams` values, so a test can pass serially only because an earlier test built Odyssey params in the same process. A downhill test did exactly that from Atlanta through Buckhead.
-- **replay:** card + controlsd + plannerd from this build on the newest recorded Odyssey segment with openpilot long (`--rlogs DIR`, default `Documents\openpilot\rlogs`). Fails on a crash, invalid messages, wrong fingerprint, missing safety config, empty sendcan or no controlsd/plannerd output.
+- **replay:** card + controlsd + plannerd + selfdrived from this build on the newest recorded Odyssey segment with openpilot long (`--rlogs DIR`, default the first `C:\Users\*\Documents\openpilot\rlogs` that exists). Fails on a crash, invalid messages, wrong fingerprint, missing safety config, empty sendcan, no controlsd/plannerd output or no selfdriveState output. With a target branch (a real push) a missing segment fails the run; without one it only warns.
 - **ody_tests:** tests for these tools (`tests/`), e.g. that `opendbc_test.sh` fails when opendbc's suite fails, and that `tracking.py` lines up carState, carControl, carOutput and controlsState by time.
 - **pins (informational):** whether our tinygrad contains the pin comma master expects, and how msgq/rednose/panda compare.
+- **pins_pushed:** fetches every submodule pin (`git rev-parse HEAD:<path>`) with `--depth=1` from its `.gitmodules` URL into a throwaway repo (`checks/pins_pushed.py`). Fails when the remote doesn't have it ("push prehkopf/opendbc first"): a device update runs `git submodule update` against those URLs, so one unpushed opendbc commit breaks every update. Warns when a remote can't be reached, when the opendbc pin isn't on prehkopf/opendbc's branch named like `--target`, or when `.gitmodules`' `branch=` differs from `--target`.
 - **release_audit:** compares with the published branch (`checks/release_audit.py`). Fails if a params key changed type, and lists every reader of that key. Fails if a key present on both sides lost `DONT_LOG` (its value would start going into logs, e.g. `AccessToken`, `SecOCKey`). Fails on any commit authored as `root` or with an empty email, in openpilot or in the opendbc pin range. Warns about params keys added or removed, other flag changes, and when the opendbc pin range isn't available locally. Tests: `tests/test_release_audit.py`.
 - **release bump (warning):** a push should carry the next codename in `BUILD_NAME` and today's date as the version.
 
@@ -91,7 +92,7 @@ This builds the base in `~/spbase`, records its outputs on comma's Honda test ro
 python tools/ody/replay_segments.py ~/rlogs/00000008--83edc4fea4--10
 ```
 
-This runs card, controlsd and plannerd from this build on a recorded segment and exits 1 on any of:
+This runs card, controlsd, plannerd and selfdrived from this build on a recorded segment and exits 1 on any of:
 
 - a crash in any process
 - `check_most_messages_valid` is false
@@ -99,8 +100,9 @@ This runs card, controlsd and plannerd from this build on a recorded segment and
 - the safety config is missing (`--safety-model` / `--safety-param`, default `hondaBosch` 259)
 - no sendcan frame carries messages
 - no `carControl` from controlsd, or no `longitudinalPlan` from plannerd
+- no `selfdriveState` from selfdrived
 
-`vEgo`, controlsd accel and plannerd `aTarget` are compared with the recording by `logMonoTime`. They are reported (matched count, max and mean difference), not enforced.
+`vEgo`, controlsd accel and plannerd `aTarget` are compared with the recording by `logMonoTime`. They are reported (matched count, max and mean difference), not enforced. So is selfdrived `enabled`/`state` (count of frames equal to the recording).
 
 `python tools/ody/replay_segments.py --pick-newest-long DIR` prints the newest segment under DIR whose `carParams` has openpilot longitudinal control; prepush uses it.
 
@@ -141,7 +143,7 @@ python tools/ody/drive_report/uphill.py /tmp/r8.json [...]  # shortfall against 
 # straight from rlogs, any number of routes (route prefix = rlogs/<route>, without the segment number)
 python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # time at the 2560 steering limit / opened to 3840, by speed band
 python tools/ody/drive_report/stop_launch_report.py ~/rlogs/<route> [...]  # Brake Hold, op-long stops and launches
-python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires and what is in front
+python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires, what is in front, and how the van responded (peak aEgo, jerk, cmd, time to 2 m/s)
 python tools/ody/drive_report/bookmarks.py ~/rlogs/<route> [...]            # every bookmark: segment, minute, speed, engaged/long, DEC, alert, 10 s before; lost wheel bookmarks
 python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph
 ```
@@ -161,7 +163,7 @@ What to look at after a drive:
 1. Run `freshness.sh` to see what's new.
 2. Merge, in this order: sunnypilot sync, then MVL dev, then comma master, then brikowski's Odyssey commits.
 3. Run layers 1 through 4.
-4. Push code only: `GIT_LFS_SKIP_PUSH=1 git push origin <branch>`. In my clone this is the `git push-code` alias. Models come from sunnypilot's Hugging Face store, so they never need to go to GitHub.
+4. Push code only: `GIT_LFS_SKIP_PUSH=1 git push origin <branch>`. In my clone this is the `git push-code` alias. Models come from sunnypilot's Hugging Face store, so they never need to go to GitHub. If `opendbc_repo` has new commits, push them to `prehkopf/opendbc` first (`git -C opendbc_repo push origin HEAD:<branch>`). `pins_pushed` fails otherwise.
 
 ## Lessons learned
 
@@ -180,4 +182,5 @@ Add one line each time Q/A finds something new. Turn it into a prepush check whe
 - **Settings pages only exist once the UI builds them.** Unit tests didn't catch a crash on first render (a `ui_state` attribute that the UI main loop sets at startup). Covered by `settings_ui`. To review a layout, open the PNGs it writes; scrolled screenshots cut cards in half.
 - **Settings card labels fit about 9 characters per line next to the icon.** Longer first lines run into the icon; longer second lines get cut to "...". Check the `settings_ui` renders after renaming anything. Covered by `settings_ui` (a line counts as next to the icon when its vertical middle is at the icon's height).
 - **The `replay` step runs plannerd, but only checks that it works.** It checks for a crash, valid messages, output, and the `aTarget` comparison. Judging *behaviour* of a planner change (like Dahlonega's green-light launch), such as where the launch fires and what is in front, still needs `drive_report/launch_eval.py` over recorded drives.
+- **Push opendbc before openpilot.** Prepush tests the local opendbc_repo, but the device fetches the pin from GitHub; an unpushed pin makes every device update fail. Covered by pins_pushed.
 - **Check upstream fixes against your own drives before porting.** Dahlonega dropped two of three candidates that way (stops were already gentle; Brake Hold never turned on). `drive_report/stop_launch_report.py` does that check.

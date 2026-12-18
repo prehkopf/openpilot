@@ -2,13 +2,13 @@
 # Pre-push checklist for RehkopfPilot releases. Run from a PC build of this fork (WSL / Ubuntu 24.04).
 # usage: tools/ody/prepush.sh [--full] [--target ody-next|ody-test] [--rlogs DIR]
 #   default (~4 min): build, models on PC, code scans, unit/UI tests, Honda car + safety tests,
-#                     replay of a recorded Odyssey segment, submodule pins, release bump
+#                     replay of a recorded Odyssey segment, submodule pins, pins pushed, release bump
 #   --full          : also opendbc's whole suite on the pinned opendbc commit (tools/ody/opendbc_test.sh) and the A/B replay
 # Exits non-zero if any required check fails. Warnings never fail the run.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 ROOT=$PWD
-FULL=0; TARGET=""; RLOGS="${RLOGS:-/mnt/c/Users/$(ls /mnt/c/Users 2>/dev/null | grep -v -E '^(Public|Default|All Users|Default User|desktop.ini)$' | head -1)/Documents/openpilot/rlogs}"
+FULL=0; TARGET=""; RLOGS="${RLOGS:-}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --full) FULL=1 ;;
@@ -18,6 +18,8 @@ while [ $# -gt 0 ]; do
   esac; shift
 done
 [ -z "$TARGET" ] && TARGET=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null | sed 's#^origin/##')
+# rlogs default: the first /mnt/c/Users/*/Documents/openpilot/rlogs that exists (--rlogs or $RLOGS override)
+if [ -z "$RLOGS" ]; then for d in /mnt/c/Users/*/Documents/openpilot/rlogs; do if [ -d "$d" ]; then RLOGS=$d; break; fi; done; fi
 source .venv/bin/activate
 export PYTHONPATH="$ROOT"
 CHECKS="$ROOT/tools/ody/checks"
@@ -77,13 +79,22 @@ step honda_safety env PYTHONPATH="$ROOT/opendbc_repo:$ROOT" python -m pytest -q 
 #    tests for the tools in tools/ody
 step ody_tests python -m pytest -q -p no:cacheprovider tools/ody/tests
 
-# 5. card + controlsd + plannerd from this build on a recorded Odyssey drive (newest pulled segment with openpilot long)
+# 5. card + controlsd + plannerd + selfdrived from this build on a recorded Odyssey drive (newest pulled segment with openpilot long);
+#    a missing segment fails when a target branch is known
 SEG=$(python tools/ody/replay_segments.py --pick-newest-long "$RLOGS" 2>/dev/null | tail -1)
-if [ -n "$SEG" ]; then step replay python tools/ody/replay_segments.py "$SEG"; else warn "no segment with openpilot long under $RLOGS, skipped own-drive replay"; fi
+if [ -n "$SEG" ]; then step replay python tools/ody/replay_segments.py "$SEG"
+elif [ -n "$TARGET" ]; then
+  printf "  FAIL  %-22s       no segment with openpilot long under %s (a push needs the own-drive replay; use --rlogs DIR)\n" replay "${RLOGS:-/mnt/c/Users/*/Documents/openpilot/rlogs}"
+  FAILS+=("replay")
+else warn "no segment with openpilot long under ${RLOGS:-/mnt/c/Users/*/Documents/openpilot/rlogs}, skipped own-drive replay (no target branch)"; fi
 
 # 6. submodule pins: does our tinygrad contain the pin comma's current master expects? (informational)
 python "$CHECKS/pin_check.py" > "$LOG/pins.log" 2>&1; sed 's/^/        /' "$LOG/pins.log"
 grep -q "^WARN" "$LOG/pins.log" && warn "submodule pins: see above"
+
+# 6b. every submodule pin must be on its .gitmodules remote (a device update fetches from there)
+step pins_pushed python -I "$CHECKS/pins_pushed.py" "$ROOT" --target "$TARGET"
+while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/pins_pushed.log" | sed 's/^WARN //')
 
 # 7. release audit vs the published branch: params keys whose type changed (and their readers), commits with
 #    no real author identity in openpilot or in the opendbc pin range

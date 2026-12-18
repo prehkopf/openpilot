@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "tools" / "ody" / "checks"))
-import release_audit as ra  # noqa: E402
+import release_audit as ra
 
 ENV = dict(os.environ)
 ENV.update({
