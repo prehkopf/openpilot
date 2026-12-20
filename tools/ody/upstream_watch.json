@@ -1,5 +1,5 @@
 {
-  "_comment": "Upstream PRs that README.md (Roadmap: 'Watching upstream', 'Later', 'Decided against') is waiting on. Read by watch_upstream.py. Each entry: repo (owner/name), pr (number), reason (one line). Add 'expect': 'open' only if you want something else than the default.",
+  "_comment": "Upstream PRs that README.md (Roadmap: 'Watching upstream', 'Later', 'Decided against') is waiting on. Read by watch_upstream.py. Each entry: repo (owner/name), pr (number), reason (one line).",
   "prs": [
     {"repo": "commaai/opendbc", "pr": 3165, "reason": "keeps openpilot accelerating while the gas is pressed; changes panda safety for every brand, waits for comma to merge it"},
     {"repo": "commaai/openpilot", "pr": 39105, "reason": "would revert AccelBoost, which this build has; stays until comma explains the revert"},
