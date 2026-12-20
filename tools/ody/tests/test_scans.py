@@ -138,6 +138,41 @@ def test_unresolvable_service_lists_skipped(tmp_path):
   assert "unknown names used: 0" in p.stdout, p.stdout + p.stderr
 
 
+def test_dynamic_names_in_other_scopes_skipped(tmp_path):
+  make_tree(tmp_path)
+  text = "\n".join([
+    "module_services = ['shadowed']",
+    "def first():",
+    "  services = ['notUsedHere']",
+    "def second(services):",
+    "  return SubMaster(services)",
+    "def third():",
+    "  for services in make():",
+    "    PubMaster(services)",
+    "def fourth(module_services):",
+    "  def inner():",
+    "    return SubMaster(module_services)",
+    "",
+  ])
+  write(tmp_path, "openpilot/selfdrive/ok.py", text)
+  p = run("svcscan.py", tmp_path)
+  assert p.returncode == 0, p.stdout + p.stderr
+
+
+def test_same_name_in_distinct_scopes_checked(tmp_path):
+  text = "\n".join([
+    "def first():",
+    "  services = ['can']",
+    "  return SubMaster(services)",
+    "",
+    "def second():",
+    "  services = ['badLocal']",
+    "  return PubMaster(services)",
+    "",
+  ])
+  _svc_bad(tmp_path, text, "bad.py:7 badLocal")
+
+
 def test_known_services_in_new_forms_pass(tmp_path):
   make_tree(tmp_path)
   text = "\n".join([
