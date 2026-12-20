@@ -167,6 +167,47 @@ class TestWiring(unittest.TestCase):
   def test_prepush_step(self):
     self.assertTrue(any(line.lstrip().startswith("step replay_ab tools/ody/replay_ab.sh") for line in self.lines("tools/ody/prepush.sh")))
 
+  def test_replay_ab_uses_each_checkouts_pythonpath(self):
+    bash = find_bash()
+    self.assertIsNotNone(bash)
+    # Stub the expensive commands and exercise the shell wrapper with the
+    # candidate PYTHONPATH inherited from prepush.
+    script = r"""
+root=$(cd "$1" && pwd)
+candidate="$root/candidate"
+reference="$root/reference"
+printf 'build %s\nreplay %s\nreplay %s\nverdict %s\n' "$reference" "$reference" "$candidate" "$candidate" > "$root/expected-paths"
+for checkout in "$candidate" "$reference"; do
+  mkdir -p "$checkout/.venv/bin" "$checkout/openpilot/selfdrive/test/process_replay/fakedata"
+  printf 'deactivate() { :; }\n' > "$checkout/.venv/bin/activate"
+done
+git() {
+  case "$*" in
+    'rev-parse --show-toplevel') echo "$candidate" ;;
+    *'rev-parse FETCH_HEAD') echo BASE ;;
+    *'rev-parse HEAD') echo NEW ;;
+  esac
+}
+uv() { :; }
+scons() { printf 'build %s\n' "$PYTHONPATH" >> "$root/paths"; }
+python() {
+  if [ "$1" = test_processes.py ]; then
+    printf 'replay %s\n' "$PYTHONPATH" >> "$root/paths"
+    touch "fakedata/fixture_card_$([ "$PWD" = "$reference/openpilot/selfdrive/test/process_replay" ] && echo BASE || echo NEW).zst"
+  else
+    printf 'verdict %s\n' "$PYTHONPATH" >> "$root/paths"
+  fi
+}
+export PYTHONPATH="$candidate"
+source tools/ody/replay_ab.sh master "$reference"
+"""
+    with tempfile.TemporaryDirectory() as tmp:
+      proc = subprocess.run([bash, "-c", script, "bash", pathlib.Path(tmp).as_posix()],
+                            cwd=REPO, capture_output=True, text=True, timeout=30)
+      self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+      paths = (pathlib.Path(tmp) / "paths").read_text()
+      self.assertEqual(paths, (pathlib.Path(tmp) / "expected-paths").read_text())
+
   def test_bash_syntax(self):
     bash = find_bash()
     if bash is None:

@@ -11,11 +11,14 @@ BASE=$(git -C "$HERE" rev-parse FETCH_HEAD)
 echo "base $BASE"
 [ -d "$BASE_DIR" ] || git -C "$HERE" worktree add -f --detach "$BASE_DIR" "$BASE"
 cd "$BASE_DIR"
+BASE_DIR=$PWD
 git checkout -q --detach "$BASE"
 git submodule update --init --recursive --jobs 8 >/dev/null 2>&1
 git lfs pull
 uv sync --frozen --all-extras -q
 source .venv/bin/activate
+# prepush exports the candidate checkout; each replay must import its own tree.
+export PYTHONPATH="$BASE_DIR"
 scons -j"$(nproc)" > "$BASE_DIR/scons.log" 2>&1 || { tail -40 "$BASE_DIR/scons.log"; exit 1; }
 cd openpilot/selfdrive/test/process_replay
 rm -f fakedata/*_"$BASE".zst
@@ -30,6 +33,7 @@ mkdir -p "$PR/fakedata"
 rm -f "$PR"/fakedata/*_"$NEW".zst
 cp fakedata/*_"$BASE".zst "$PR/fakedata/" || echo "no base logs were written: see $BASE_DIR/replay.log"
 cd "$HERE" && source .venv/bin/activate
+export PYTHONPATH="$HERE"
 echo "$BASE" > "$PR/ref_commit"
 cd "$PR"
 rm -f diff.txt
