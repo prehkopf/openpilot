@@ -107,6 +107,8 @@ This runs card, controlsd, plannerd and selfdrived from this build on a recorded
 
 `python tools/ody/replay_segments.py --pick-newest-long DIR` prints the newest segment under DIR whose `carParams` has openpilot longitudinal control; prepush uses it.
 
+The card replay feeds CAN at the recorded rate, so real ECU-query timeouts can finish during a mid-route recording even when the startup response is absent. Expect about one minute per full segment for card alone. The query, recorded inputs and required validity checks are preserved.
+
 **Known quirk:** the replay harness drops a random number of card frames each run (3 to 725 seen, on any branch). This no longer skips the comparison, because values are matched by time, not by index.
 
 ## 5. Van model and load sims

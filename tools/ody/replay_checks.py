@@ -2,6 +2,7 @@
 import bisect
 import os
 import re
+import time
 from dataclasses import dataclass, field
 
 DEFAULT_FINGERPRINT = "HONDA_ODYSSEY_5G_MMR"
@@ -10,6 +11,26 @@ DEFAULT_SAFETY_PARAM = 259
 MATCH_TOL_NS = {"card": 5_000_000, "controlsd": 5_000_000, "plannerd": 25_000_000, "selfdrived": 5_000_000}
 
 _SEG_RE = re.compile(r"^([0-9a-f]+)--([0-9a-z]+)--(\d+)$")
+
+
+def pace_can_callback(callback, *, clock_ns=time.monotonic_ns, sleep=time.sleep):
+  """Pace card's CAN input by recorded time so real ECU-query deadlines can expire during replay."""
+  first_log_ns = first_clock_ns = None
+
+  def receive(msg, config, frame):
+    nonlocal first_log_ns, first_clock_ns
+    if msg.which() == "can":
+      now_ns = clock_ns()
+      if first_log_ns is None:
+        first_log_ns = msg.logMonoTime
+        first_clock_ns = now_ns
+      else:
+        remaining_ns = first_clock_ns + msg.logMonoTime - first_log_ns - now_ns
+        if remaining_ns > 0:
+          sleep(remaining_ns / 1e9)
+    return callback(msg, config, frame)
+
+  return receive
 
 
 @dataclass

@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import replay_checks as rc
@@ -20,6 +21,38 @@ def good_procs():
 
 def run(procs=None, fp="HONDA_ODYSSEY_5G_MMR", safety=(("hondaBosch", 259),), sendcan=3, **kw):
   return rc.segment_failures(procs if procs is not None else good_procs(), fp, list(safety), sendcan, **kw)
+
+
+class TestPaceCan(unittest.TestCase):
+  def test_pacing_preserves_callback_and_uses_recorded_offsets(self):
+    clock = [1_000_000_000]
+    sleeps = []
+    received = []
+
+    def sleep(seconds):
+      sleeps.append(seconds)
+      clock[0] += round(seconds * 1e9)
+
+    def callback(msg, config, frame):
+      received.append((msg, config, frame))
+      return msg.which() == "can"
+
+    paced = rc.pace_can_callback(callback, clock_ns=lambda: clock[0], sleep=sleep)
+    messages = [SimpleNamespace(which=lambda topic=topic: topic, logMonoTime=ts)
+                for topic, ts in (("carControl", 50), ("can", 100), ("can", 10_000_100),
+                                  ("pandaStates", 15_000_100), ("can", 20_000_100), ("can", 35_000_100))]
+    config = object()
+    self.assertFalse(paced(messages[0], config, 0))
+    clock[0] += 100_000_000  # pre-CAN inputs must not establish the pacing origin
+    self.assertTrue(paced(messages[1], config, 1))
+    self.assertEqual(sleeps, [])
+    self.assertTrue(paced(messages[2], config, 2))
+    self.assertFalse(paced(messages[3], config, 3))
+    clock[0] += 15_000_000  # processing is now behind schedule
+    self.assertTrue(paced(messages[4], config, 4))
+    self.assertTrue(paced(messages[5], config, 5))
+    self.assertEqual(sleeps, [0.01, 0.01])
+    self.assertEqual(received, [(msg, config, frame) for frame, msg in enumerate(messages)])
 
 
 class TestMatchByTime(unittest.TestCase):

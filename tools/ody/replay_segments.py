@@ -8,10 +8,11 @@
 import argparse
 import os
 import sys
+from dataclasses import replace
 from openpilot.tools.lib.logreader import LogReader
-from openpilot.selfdrive.test.process_replay.process_replay import replay_process_with_name, check_most_messages_valid
+from openpilot.selfdrive.test.process_replay.process_replay import get_process_config, replay_process, replay_process_with_name, check_most_messages_valid
 from replay_checks import (DEFAULT_FINGERPRINT, DEFAULT_SAFETY_MODEL, DEFAULT_SAFETY_PARAM, MATCH_TOL_NS,
-                           ProcResult, compare_series, compare_states, newest_first, segment_failures)
+                           ProcResult, compare_series, compare_states, newest_first, pace_can_callback, segment_failures)
 
 PROCS = ("card", "controlsd", "plannerd", "selfdrived")
 
@@ -59,7 +60,15 @@ def replay_segment(seg, args):
   fingerprint, safety, sendcan_with_msgs = None, [], 0
   for proc in PROCS:
     try:
-      out = replay_process_with_name(proc, lr, disable_progress=True)
+      if proc == "card":
+        # Mid-route logs do not necessarily include the ECU's startup response.
+        # Give the real ECU-query timeouts recorded time to elapse, without
+        # changing the query, inventing a response or skipping any CAN input.
+        cfg = get_process_config(proc)
+        paced_cfg = replace(cfg, should_recv_callback=pace_can_callback(cfg.should_recv_callback))
+        out = replay_process(paced_cfg, lr, disable_progress=True)
+      else:
+        out = replay_process_with_name(proc, lr, disable_progress=True)
     except Exception as e:
       res = ProcResult(proc, crash=f"{type(e).__name__}: {str(e)[:300]}")
       print(f"  {proc}: CRASH {res.crash}")
