@@ -10,6 +10,7 @@ FAIL (exit 1):
   - a commit in either repo (openpilot, or opendbc between the old and new pin) authored as root or with an
     empty email: the WSL git identity was not set for that repo.
   - a params key that exists on both sides lost the DONT_LOG flag (its value would start going into logs).
+  - a params key that exists on both sides has DONT_LOG and gained BACKUP (its value would start going into sunnylink backups).
 WARN (exit 0): params keys added or removed, other flag changes on a key, opendbc pin range not available locally.
 """
 import re
@@ -70,6 +71,8 @@ def main():
     old_flags, new_flags = old_params[key][0], new_params[key][0]
     if "DONT_LOG" in old_flags and "DONT_LOG" not in new_flags:
       fails.append(f"param {key} lost DONT_LOG ({fmt(old_flags)} -> {fmt(new_flags)}); its value would now be written to logs")
+    elif {"DONT_LOG", "BACKUP"} <= new_flags and "BACKUP" not in old_flags:
+      fails.append(f"param {key} gained BACKUP ({fmt(old_flags)} -> {fmt(new_flags)}); its value would now go into sunnylink backups")
     elif old_flags != new_flags:
       warns.append(f"param {key} flags changed {fmt(old_flags)} -> {fmt(new_flags)}")
   added, removed = sorted(new.keys() - old.keys()), sorted(old.keys() - new.keys())

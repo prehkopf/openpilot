@@ -20,6 +20,7 @@ ENV.update({
 LINES = [
   '{"Foo", {PERSISTENT, BOOL}},',
   '{"Secret", {PERSISTENT | DONT_LOG, STRING}},',
+  '{"ExistingBackup", {PERSISTENT | DONT_LOG | BACKUP, STRING}},',
   '{"Old", {PERSISTENT, INT, "0"}},',
   '{"Spaced", {CLEAR_ON_MANAGER_START , BOOL}},  // a  // b  // c',
 ]
@@ -116,6 +117,21 @@ class TestReleaseAudit(unittest.TestCase):
     self.commit_header([l.replace("CLEAR_ON_MANAGER_START ,", "CLEAR_ON_MANAGER_START | DONT_LOG,") for l in lines])
     proc, msg = self.run_audit()
     self.assertEqual(proc.returncode, 0, msg)
+
+  def test_dont_log_gains_backup_fails(self):
+    self.commit_header(self.with_line("Secret", '{"Secret", {PERSISTENT | DONT_LOG | BACKUP, STRING}},'))
+    proc, msg = self.run_audit()
+    self.assertEqual(proc.returncode, 1, msg)
+    self.assertIn("FAIL param Secret gained BACKUP", proc.stdout, msg)
+    self.assertIn("its value would now go into sunnylink backups", proc.stdout, msg)
+    self.assertNotIn("FAIL param ExistingBackup", proc.stdout, msg)
+
+  def test_new_dont_log_backup_key_warns(self):
+    self.commit_header(LINES + ['{"NewSecret", {DONT_LOG | BACKUP, STRING}},'])
+    proc, msg = self.run_audit()
+    self.assertEqual(proc.returncode, 0, msg)
+    self.assertIn("WARN params added: NewSecret", proc.stdout, msg)
+    self.assertNotIn("FAIL", proc.stdout, msg)
 
   def test_root_author_fails(self):
     self.commit_header(self.with_line("Foo", '{"Foo", {PERSISTENT | BACKUP, BOOL}},'), author="root <root@localhost>")
