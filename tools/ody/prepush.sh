@@ -8,11 +8,11 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 ROOT=$PWD
-FULL=0; TARGET=""; RLOGS="${RLOGS:-}"
+FULL=0; TARGET=""; AUDIT_ARGS=(); RLOGS="${RLOGS:-}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --full) FULL=1 ;;
-    --target) TARGET="$2"; shift ;;
+    --target) TARGET="$2"; AUDIT_ARGS=("--target=$2"); shift ;;
     --rlogs) RLOGS="$2"; shift ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac; shift
@@ -33,7 +33,11 @@ step() {  # name, command...   (required)
 }
 warn() { printf "  WARN  %s\n" "$*"; WARNS+=("$*"); }
 
-echo "RehkopfPilot pre-push: $(git log --oneline -1) -> ${TARGET:-<no target>}"
+AUDIT_RC=0
+AUDIT_REF=$(python -I "$CHECKS/audit_target.py" "$ROOT" "${AUDIT_ARGS[@]}" 2> "$LOG/audit_target.log") || AUDIT_RC=$?
+while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/audit_target.log" | sed 's/^WARN //')
+
+echo "RehkopfPilot pre-push: $(git log --oneline -1) -> ${TARGET:-<no target>} (audit: ${AUDIT_REF:-<no audit ref>})"
 echo "build: $(cat BUILD_NAME 2>/dev/null) $(grep -o '"[^"]*"' openpilot/sunnypilot/common/version.h)"
 
 # 1. build (params keys are compiled in, so a stale build gives false UnknownKeyName failures)
@@ -98,17 +102,21 @@ while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/pins_pushed.log" | se
 
 # 7. release audit vs the published branch: params keys whose type changed (and their readers), commits with
 #    no real author identity in openpilot or in the opendbc pin range, cereal fields whose ordinal changed name or type
-if [ -n "$TARGET" ] && git rev-parse -q --verify "origin/$TARGET" >/dev/null; then
-  step release_audit python -I "$CHECKS/release_audit.py" "$ROOT" "origin/$TARGET"
+if [ "$AUDIT_RC" -ne 0 ]; then
+  printf "  FAIL  %-22s  (log: %s)\n" release_audit "$LOG/audit_target.log"
+  sed 's/^/        | /' "$LOG/audit_target.log"
+  FAILS+=(release_audit)
+elif [ -n "$AUDIT_REF" ]; then
+  step release_audit python -I "$CHECKS/release_audit.py" "$ROOT" "$AUDIT_REF"
   while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/release_audit.log" | sed 's/^WARN //')
-  step cereal_audit python -I "$CHECKS/cereal_audit.py" "$ROOT" "origin/$TARGET"
+  step cereal_audit python -I "$CHECKS/cereal_audit.py" "$ROOT" "$AUDIT_REF"
   while read -r w; do warn "$w"; done < <(grep "^WARN" "$LOG/cereal_audit.log" | sed 's/^WARN //')
 fi
 
 # 8. release bump: a push to ody-next/ody-test should carry a new codename + release-date version
-if [ -n "$TARGET" ] && git rev-parse -q --verify "origin/$TARGET" >/dev/null; then
-  git diff --quiet "origin/$TARGET" HEAD -- BUILD_NAME && warn "BUILD_NAME unchanged vs origin/$TARGET (next codename? see NOTES)"
-  git diff --quiet "origin/$TARGET" HEAD -- openpilot/sunnypilot/common/version.h && warn "version.h unchanged vs origin/$TARGET (should be today's date YYYY.MM.DD)"
+if [ "$AUDIT_RC" -eq 0 ] && [ -n "$AUDIT_REF" ]; then
+  git diff --quiet "$AUDIT_REF" HEAD -- BUILD_NAME && warn "BUILD_NAME unchanged vs $AUDIT_REF (next codename? see NOTES)"
+  git diff --quiet "$AUDIT_REF" HEAD -- openpilot/sunnypilot/common/version.h && warn "version.h unchanged vs $AUDIT_REF (should be today's date YYYY.MM.DD)"
   today=$(date +%Y.%m.%d); grep -q "\"$today" openpilot/sunnypilot/common/version.h || warn "version is not today's date ($today)"
 fi
 
