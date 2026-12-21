@@ -142,6 +142,7 @@ python tools/ody/drive_report/tracking.py /tmp/r8.json      # accel tracking by 
 python tools/ody/drive_report/uphill.py /tmp/r8.json [...]  # shortfall against grade (the known ~0.2 m/s² uphill gap)
 
 # straight from rlogs, any number of routes (route prefix = rlogs/<route>, without the segment number)
+python tools/ody/drive_report/follow_report.py ~/rlogs/<route>  # manual candidate vs assisted follow, lead response and pedal use
 python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # time at the 2560 steering limit / opened to 3840, by speed band
 python tools/ody/drive_report/stop_launch_report.py ~/rlogs/<route> [...]  # Brake Hold, op-long stops and launches
 python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires, what is in front, and how the van responded (peak aEgo, jerk, cmd, time to 2 m/s)
@@ -150,6 +151,8 @@ python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC
 ```
 
 What to look at after a drive:
+
+- **Following.** The report uses valid, recent radar and vehicle messages and separates manual candidates, other cruise and assisted driving. Pass `--driver-confirmed` only for routes whose driver you have confirmed. The measured headway and response distributions describe the selected recordings. Lead identity, road class and incomplete episodes still need review before drawing conclusions about a driver's preferences.
 
 - **Long tracking rms.** brikowski ody-op routes ran 0.18 to 0.21.
 - **Uphill shortfall.**
