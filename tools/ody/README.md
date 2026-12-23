@@ -10,7 +10,7 @@ A change goes onto the comma only after every layer below passes. Then it gets a
 | 2. Full build | `build_pc.sh [branch]` | The whole tree compiles. Prints the Honda tuning it builds (delay, ki) |
 | 3. A/B replay | `replay_ab.sh [base]` | Replays comma's Honda test routes on a sunnypilot base and on this build. Every difference must trace to a deliberate change |
 | 4. Own-route replay | `replay_segments.py <segment>` | card, controlsd, plannerd and selfdrived from this build run cleanly on my own Odyssey drives |
-| 5. Van model + sims | `fit_plant.py`, opendbc `odyssey_load_sim.py` | Closed-loop check of gas changes against a van model fitted from real drives |
+| 5. Van model + sims | `fit_plant.py`, `load_estimate.py`, opendbc `odyssey_load_sim.py` | Closed-loop check of gas changes against a van model fitted from real drives |
 | 6. Freshness | `freshness.sh` | How far behind comma, sunnypilot, MVL and brikowski this build is |
 | 7. Drive report | `drive_report/` | What actually happened on the road |
 
@@ -126,6 +126,14 @@ The fit uses routes 7 and 8 (empty van, rmse 0.11 m/s²), and its best delay is 
 On `ody-test`, `opendbc/car/honda/tests/odyssey_load_sim.py` runs the real Honda CarController in closed loop against this model. It covers each true load against each preset setting, over level pull-aways, 4% climbs and cruise.
 
 To calibrate the load presets: run `fit_plant.py` on a loaded drive and compare `c_gas` and `b` with the empty fit. If needed, update `ODYSSEY_LOAD_FACTORS` and the sim's plant.
+
+```bash
+python tools/ody/drive_report/load_estimate.py ~/rlogs/<route> [...]
+```
+
+Per route it prints the logged `OdysseyLoadPreset` (start of route only), the fit samples and rmse, `c_gas` and `b` at 0.5 s,
+`c_gas` relative to the empty fit 0.00111, and the nearest preset by `ODYSSEY_LOAD_FACTORS` (gas scale needed = 0.00111 / `c_gas`).
+It gives no suggestion under 3000 samples. It only reports: it writes no params and changes no controller code.
 
 ## 6. Freshness
 
