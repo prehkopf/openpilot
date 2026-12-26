@@ -17,6 +17,13 @@ def run(n, mph=70, t0=0.0, **kw):
   return [mk(t0 + i * DT, mph, **kw) for i in range(n)]
 
 
+def highway_rows():
+  return (run(3, reason="curve", lead=True) + [mk(0.15, 70, state="acc")]
+          + [mk(0.2, 70), mk(0.25, 70)]
+          + [mk(0.3, 70, reason="collision"), mk(0.35, 70, reason="collision")]
+          + run(2, reason="slowing", route="r2") + [mk(0.1, 70, state="acc", counted=False, brake=True, route="r2")])
+
+
 class TestDecReport(unittest.TestCase):
   def test_empty(self):
     s = dec_report.summarize([])
@@ -93,6 +100,53 @@ class TestDecReport(unittest.TestCase):
   def test_docs_and_prepush(self):
     self.assertIn("tools/ody/tests", (ROOT / "tools/ody/prepush.sh").read_text())
     self.assertIn("drive_report/dec_report.py", (ROOT / "tools/ody/README.md").read_text())
+
+  def test_dropped_frame(self):
+    report = dec_report.summarize([mk(t, 70) for t in (0, 0.05, 0.15, 0.2)])
+    band = report["bands"][">55 mph"]
+    self.assertAlmostEqual(band["blended_s_by_reason"]["stopAhead"], 0.25)
+    self.assertAlmostEqual(band["active_min"], 0.25 / 60)
+    (episode,) = report["episodes"]
+    self.assertAlmostEqual(episode["duration_s"], 0.25)
+
+  def test_doubled_frame(self):
+    report = dec_report.summarize([mk(t, 70) for t in (0, 0.05, 0.05, 0.1)])
+    self.assertAlmostEqual(report["bands"][">55 mph"]["blended_s_by_reason"]["stopAhead"], 0.15)
+    (episode,) = report["episodes"]
+    self.assertAlmostEqual(episode["duration_s"], 0.15)
+
+  def test_gap_stops_duration(self):
+    report = dec_report.summarize([mk(t, 70) for t in (0, 0.05, 0.5, 0.55)])
+    self.assertAlmostEqual(report["bands"][">55 mph"]["blended_s_by_reason"]["stopAhead"], 0.2)
+    self.assertEqual(len(report["episodes"]), 2)
+    for episode in report["episodes"]:
+      self.assertAlmostEqual(episode["duration_s"], 0.1)
+
+  def test_highway_rule(self):
+    rows = highway_rows()
+    rule = dec_report.highway_rule(rows)
+    acc, blended = rule["to_acc"], rule["stay_blended"]
+    for result, expected in [(acc, {"curve": 0.15, "slowing": 0.1}), (blended, {"stopAhead": 0.1, "collision": 0.1})]:
+      self.assertEqual(set(result["s_by_reason"]), set(expected))
+      for reason, seconds in expected.items():
+        self.assertAlmostEqual(result["s_by_reason"][reason], seconds)
+    self.assertEqual((acc["episodes"], acc["with_lead"], acc["with_pedal"]), (2, 1, 1))
+    self.assertEqual(blended["episodes"], 1)
+
+    rule = dec_report.highway_rule(rows, keep=())
+    self.assertEqual(set(rule["stay_blended"]["s_by_reason"]), {"collision"})
+    self.assertAlmostEqual(rule["stay_blended"]["s_by_reason"]["collision"], 0.1)
+    self.assertAlmostEqual(rule["to_acc"]["s_by_reason"]["stopAhead"], 0.1)
+
+    rule = dec_report.highway_rule(rows, min_mph=80)
+    for key in ("to_acc", "stay_blended"):
+      self.assertEqual(rule[key]["s_by_reason"], {})
+      self.assertEqual(rule[key]["episodes"], 0)
+
+  def test_format_report_highway_rule(self):
+    lines = dec_report.format_report(dec_report.summarize(highway_rows()))
+    self.assertTrue(any("highway rule" in line for line in lines))
+    self.assertTrue(any(line.startswith("  would be ACC:") for line in lines))
 
 
 if __name__ == "__main__":

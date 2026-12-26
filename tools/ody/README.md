@@ -156,7 +156,7 @@ python tools/ody/drive_report/steer_cap_report.py ~/rlogs/<route> [...]     # ti
 python tools/ody/drive_report/stop_launch_report.py ~/rlogs/<route> [...]  # Brake Hold, op-long stops and launches
 python tools/ody/drive_report/launch_eval.py ~/rlogs/<route> [...]         # where the green-light launch fires, what is in front, and how the van responded (peak aEgo, jerk, cmd, time to 2 m/s)
 python tools/ody/drive_report/bookmarks.py ~/rlogs/<route> [...]            # every bookmark: segment, minute, speed, engaged/long, DEC, alert, 10 s before; lost wheel bookmarks
-python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph
+python tools/ody/drive_report/dec_report.py ~/rlogs/<route> [...]          # DEC: time in blended by speed band and reason, model share, blended episodes >= 55 mph, what 'stay in ACC >= 55 mph unless stop/collision' would change
 ```
 
 What to look at after a drive:
